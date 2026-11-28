@@ -7,11 +7,16 @@
   flex-flow: row nowrap;
 }
 
+.slideInner {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
 .slideWrapper {
   display: grid;
   grid-template-columns: 0fr;
   opacity: 0;
-  transform: translateX(100vw);
+  transform: translateX(2.5vw);
   pointer-events: none;
   transition:
     grid-template-columns 150ms ease,
@@ -26,9 +31,8 @@
   opacity: 1;
   transform: translateX(0);
   pointer-events: auto;
-}
 
-.slideInner {
-  overflow: hidden;
-  white-space: nowrap;
+  & .slideInner {
+    overflow: visible;
+  }
 }

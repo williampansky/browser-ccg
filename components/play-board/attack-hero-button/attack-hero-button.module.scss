@@ -1,11 +1,13 @@
 .button {
   margin-left: 1rem;
-  padding: 0.5rem 1.2rem;
-  border-radius: 6px;
+  padding: var(--mid-by, 8px) var(--mid-bx, 19px);
+  border-radius: var(--mid-br, 6px);
   border: 1px solid #ff8a8a;
   background: #b83a3a;
   color: inherit;
-  font-weight: 700;
+  font-weight: var(--mid-bw, 700);
   cursor: pointer;
   white-space: nowrap;
+  font-size: calc(1em * var(--mid-bs, 1));
+  box-shadow: 0 0 var(--mid-bg, 0px) #b83a3a;
 }
