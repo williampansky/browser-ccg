@@ -6,12 +6,13 @@ import type { MinionInstance } from '../../engine';
  */
 export interface StatusBadge {
   kind:
-    | 'rush'
-    | 'onslaught'
+    | 'asleep'
     | 'disabled'
     | 'expiring'
-    | 'asleep'
     | 'noAttack'
+    | 'onDeath'
+    | 'onslaught'
+    | 'rush'
     | 'silenced';
   label: string;
   /**

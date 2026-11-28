@@ -200,6 +200,7 @@
 }
 
 // Guard: a steel shield standing a little bigger than the oval, behind it.
+// default svg
 .guardShield {
   position: absolute;
   left: 50%;
@@ -208,6 +209,30 @@
   height: calc(var(--m-h, 128px) + 1.35rem);
   transform: translateX(-50%);
   z-index: 0;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+  pointer-events: none;
+}
+// png variant background
+.guardShieldPngBg {
+  position: absolute;
+  left: 50%;
+  top: 0rem;
+  width: calc(var(--m-w) + 1.2rem);
+  height: calc(var(--m-h, 128px) + 1.05rem);
+  transform: translateX(-50%);
+  z-index: -1;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+  pointer-events: none;
+}
+// png variant foreground
+.guardShieldPngFg {
+  position: absolute;
+  left: 50%;
+  top: -0.05rem;
+  width: calc(var(--m-w) + 0.45rem);
+  height: calc(var(--m-h, 128px) + 1.15rem);
+  transform: translateX(-50%);
+  z-index: 1;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
   pointer-events: none;
 }
@@ -305,9 +330,15 @@
   color: #a0e4ff;
 }
 .badge_asleep {
-  border-color: #6f7ca8;
-  color: #9db0ff;
-  font-style: italic;
+  border-color: #6d8eff;
+  color: transparent;
+  font-size: 0.75rem;
+  text-shadow: 0 0 0 #ffffff;
+}
+.badge_onDeath {
+  border-color: #6d8eff;
+  color: transparent;
+  text-shadow: 0 0 0 #ffffff;
 }
 
 // Attack (sword) bottom left, Health (shield) bottom right, the PNG badges the framed cards use.

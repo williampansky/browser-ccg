@@ -21,12 +21,13 @@ import cx from '../../utils/cx';
 
 const GLYPH: Record<StatusBadge['kind'], string> = {
   rush: '⚡',
-  onslaught: '×2',
-  disabled: '⛔',
+  onslaught: 'x2',
+  disabled: '🕸️',
   expiring: '⌛',
-  asleep: 'z',
-  noAttack: '⊘',
-  silenced: '∅',
+  asleep: '💤',
+  noAttack: '🚫',
+  silenced: '⛔',
+  onDeath: '☠️',
 };
 
 /** How long the shake itself runs (`minionShake` in board-minion.module.scss) */
@@ -52,7 +53,9 @@ const useHurtFlash = (health: number): boolean => {
   return flash;
 };
 
-const GuardShield = () => (
+const GAURD_VARIANT: 'svg' | 'png' = 'png';
+
+const GuardShieldSVG = () => (
   <svg
     className={styles.guardShield}
     viewBox="0 0 120 150"
@@ -81,6 +84,22 @@ const GuardShield = () => (
       opacity="0.55"
     />
   </svg>
+);
+
+const GuardShieldPngBg = () => (
+  <img
+    alt=""
+    className={styles.guardShieldPngBg}
+    src="/images/minion-frames/GUARD_bg.png"
+  />
+);
+
+const GuardShieldPngFg = () => (
+  <img
+    alt=""
+    className={styles.guardShieldPngFg}
+    src="/images/minion-frames/GUARD_fg.png"
+  />
 );
 
 interface Props {
@@ -112,7 +131,7 @@ export const MinionFace = ({ card, m, turn, sick, doomed }: Props) => {
       <FloatDelta value={m.health} />
       {/* Everything that is part of the minion's body shakes as one piece. */}
       <span className={cx(styles.body, hurt ? styles.shake : '')}>
-        {card?.rarity === 'MYTHIC' && (
+        {card?.elite === true && (
           <img
             alt=""
             className={styles.mythicFrame}
@@ -120,7 +139,7 @@ export const MinionFace = ({ card, m, turn, sick, doomed }: Props) => {
             src="/images/minion-frames/MYTHIC.png"
           />
         )}
-        {m.keywords.guard && <GuardShield />}
+        {m.keywords.guard && <GuardShieldPngBg />}
         <span
           className={cx(
             styles.oval,
@@ -168,6 +187,9 @@ export const MinionFace = ({ card, m, turn, sick, doomed }: Props) => {
             ))}
           </span>
         )}
+        {m.keywords.guard &&
+          GAURD_VARIANT === 'png' &&
+          card?.elite === false && <GuardShieldPngFg />}
         <span
           className={cx(
             styles.stat,
