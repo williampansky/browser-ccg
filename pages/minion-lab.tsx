@@ -478,8 +478,8 @@ const buildSamples = (): Sample[] => {
       c.name &&
       (c.attack ?? 0) > 0,
   );
-  const mythic = cards.find(
-    (c) => c.rarity === 'MYTHIC' && c.type === 'minion' && !c.isToken && c.name,
+  const elite = cards.find(
+    (c) => c.elite === true && c.type === 'minion' && !c.isToken && c.name,
   );
   const make = (
     i: number,
@@ -496,13 +496,13 @@ const buildSamples = (): Sample[] => {
   return [
     { label: 'Plain', ...make(0), sick: false },
     {
-      label: 'Mythic',
-      ...tweak(0, () => undefined, mythic),
+      label: 'Elite',
+      ...tweak(0, () => undefined, elite),
       sick: false,
     },
     {
-      label: 'Mythic + Guard',
-      ...tweak(1, (m) => (m.keywords.guard = true), mythic),
+      label: 'Elite + Guard',
+      ...tweak(1, (m) => (m.keywords.guard = true), elite),
       sick: false,
     },
     {

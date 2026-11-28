@@ -18,9 +18,9 @@ describe('deck rules', () => {
     expect(checkDeck(ids(5), byId).ok).toBe(true);
     expect(checkDeck([], byId).ok).toBe(true);
   });
-  it('two copies of a card are allowed, three are not; a MYTHIC card is limited to one', () => {
-    expect(maxCopies({ rarity: 'COMMON' })).toBe(2);
-    expect(maxCopies({ rarity: 'MYTHIC' })).toBe(1);
+  it('two copies of a card are allowed, three are not; an elite card is limited to one', () => {
+    expect(maxCopies({ elite: false })).toBe(2);
+    expect(maxCopies({ elite: true })).toBe(1);
     expect(checkDeck(['CORE_001', 'CORE_001'], byId).ok).toBe(true);
     expect(checkDeck(['CORE_001', 'CORE_001', 'CORE_001'], byId).ok).toBe(
       false,

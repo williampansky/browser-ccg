@@ -10,8 +10,8 @@ export const MAX_DECK_SIZE = 30;
  * How many copies of one card a deck may hold: one for a MYTHIC card,
  * otherwise two.
  */
-export const maxCopies = (card: Pick<Card, 'rarity'>): number => {
-  return card.rarity === 'MYTHIC' ? 1 : 2;
+export const maxCopies = (card: Pick<Card, 'elite'>): number => {
+  return card.elite === true ? 1 : 2;
 };
 
 /** Result of the checkDeck function */
