@@ -1,4 +1,4 @@
-import styles from './guard-shield.module.scss';
+import styles from '../minion.module.scss';
 
 export const GuardShieldPngBg = () => (
   <img

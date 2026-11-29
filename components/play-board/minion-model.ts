@@ -55,6 +55,8 @@ export const statusBadges = (
   return out;
 };
 
+export type StatTone = 'up' | 'down' | 'same';
+
 /**
  * How a stat compares with the card's printed number: `up` when buffed above
  * it, `down` when below it, `same` otherwise.
@@ -64,7 +66,7 @@ export const statusBadges = (
 export const statTone = (
   current: number,
   printed: number | undefined,
-): 'up' | 'down' | 'same' =>
+): StatTone =>
   printed === undefined || current === printed
     ? 'same'
     : current > printed

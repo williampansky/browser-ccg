@@ -3,7 +3,7 @@ import { StatusBadge } from '../play-board/minion-model';
 export interface MinionConfig {
   guardVariant: 'svg' | 'png';
   glyphs: Record<StatusBadge['kind'], string>;
-  /** How long the shake itself runs (`minionShake` in board-minion.module.scss) */
+  /** How long the shake itself runs (`minionShake` in minion.module.scss) */
   shakeMs: number;
 }
 

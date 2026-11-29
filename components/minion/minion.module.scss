@@ -158,6 +158,62 @@
   transform: scale(var(--port-sel, 1));
 }
 
+// Elite: the crest and wing spikes of the red rarity frame (cut from the card
+// frame art) rise behind the oval. Sized so the frame's own window lines up
+// with the oval, which hides the middle.
+.eliteFrame {
+  position: absolute;
+  left: 50%;
+  top: calc(
+    0.45rem - var(--m-h, 128px) * 0.4 + 12px
+  ); // lfy=12 from the minion lab
+  width: calc(var(--m-w) * 1.74);
+  transform: translateX(-50%);
+  transform-origin: 50% 40%;
+  z-index: 0;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.6));
+  pointer-events: none;
+}
+
+// (deprecated) guard shield - svg variant
+.guardShield {
+  position: absolute;
+  left: 50%;
+  top: -0.35rem;
+  width: calc(var(--m-w) + 1.7rem);
+  height: calc(var(--m-h, 128px) + 1.35rem);
+  transform: translateX(-50%);
+  z-index: 0;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+  pointer-events: none;
+}
+
+// guard shield - png variant - background
+.guardShieldPngBg {
+  position: absolute;
+  left: 50%;
+  top: 0rem;
+  width: calc(var(--m-w) + 1.2rem);
+  height: calc(var(--m-h, 128px) + 1.05rem);
+  transform: translateX(-50%);
+  z-index: -1;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+  pointer-events: none;
+}
+
+// guard shield - png variant - foreground
+.guardShieldPngFg {
+  position: absolute;
+  left: 50%;
+  top: -0.05rem;
+  width: calc(var(--m-w) + 0.45rem);
+  height: calc(var(--m-h, 128px) + 1.15rem);
+  transform: translateX(-50%);
+  z-index: 1;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+  pointer-events: none;
+}
+
 .veiled {
   filter: grayscale(0.7) brightness(0.45) blur(1.2px);
 }

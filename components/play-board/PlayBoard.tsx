@@ -499,7 +499,7 @@ interface Ghost {
 
 /**
  * How long a death plays before the slot is gone (see `minionDie` in
- * board-minion.module.scss).
+ * minion.module.scss).
  */
 const DEATH_MS = 750;
 

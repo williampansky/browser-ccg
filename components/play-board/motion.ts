@@ -261,7 +261,7 @@ export const lungeBy = (
 };
 
 const FIGURE = '[class*="hero-variants_figure__"]';
-const MINION_OVAL = '[class*="board-minion_oval__"]';
+const MINION_OVAL = '[class*="minion_oval__"]';
 
 /**
  * Runs the shadow animation where the attacker's default shadow lives: on the

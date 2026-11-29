@@ -9,7 +9,7 @@ import { one, row } from './lab-model';
 import popStyles from '../play-board/float-delta.module.scss';
 
 const HERO_ROOT = '[class*="hero-variants_root__"]';
-const MINION_SLOT = '[class*="board-minion_slot__"]';
+const MINION_SLOT = '[class*="minion_slot__"]';
 
 /** The URL key that picks what the preview swing aims at. */
 export const SWING_TARGET_KEY = 'lswpv';
@@ -58,7 +58,7 @@ const SHAKE_MS = 450;
 const JOLT_FROM = 4;
 const LOOP_PAUSE_MS = 700;
 
-const MINION_BODY = '[class*="board-minion_body__"]';
+const MINION_BODY = '[class*="minion_body__"]';
 
 /** Keyframes of the board's own hurt shake (`minionShake`), for the preview. */
 const shakeKeyframes = (): Keyframe[] => {

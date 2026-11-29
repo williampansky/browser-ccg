@@ -5,8 +5,8 @@
  * lab's URL keys (see the header comment in pages/board-lab.tsx).
  */
 export const CLS = (name: string) => `[class*="play-board_${name}__"]`;
-export const SLOT = '[class*="board-minion_slot__"]';
-export const OVAL = '[class*="board-minion_oval__"]';
+export const SLOT = '[class*="minion_slot__"]';
+export const OVAL = '[class*="minion_oval__"]';
 // The first minion on your own board (the one the preview lifts).
 export const MY_FIRST =
   '[class*="play-board_center__"] > section [class*="play-board_row__"] > :first-child';
@@ -1227,7 +1227,7 @@ export const buildLayoutCss = (
   // the real selection has.
   const minionPreviewCss = one('lmpv')
     ? `${MY_FIRST}{transform:translateY(calc(var(--sel-lift,14px) * -1)) scale(var(--sel-scale,1.08)) !important}` +
-      `${MY_FIRST} [class*="board-minion_portrait__"]{transform:scale(var(--port-sel,1)) !important}` +
+      `${MY_FIRST} [class*="minion_portrait__"]{transform:scale(var(--port-sel,1)) !important}` +
       `${MY_FIRST} ${OVAL}{border-color:#ffd45e !important;box-shadow:0 0 0 3px #ffd45e,0 0 18px rgba(255,212,94,0.7),0 var(--sh-sel-y,14px) var(--sh-sel-b,18px) rgba(0,0,0,var(--sh-sel-a,0)) !important}`
     : '';
   return [

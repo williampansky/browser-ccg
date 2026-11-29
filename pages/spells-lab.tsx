@@ -25,7 +25,7 @@ import {
   tuneForSpell,
 } from '../components/play-board/spell-fx-tune';
 
-import minionStyles from '../components/minion/board-minion.module.scss';
+import minionStyles from '../components/minion/minion.module.scss';
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
 import type { PixiFx } from '../components/play-board/pixi-fx';
 import type { SpellFxKind } from '../components/play-board/spell-fx';
