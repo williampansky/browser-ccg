@@ -339,19 +339,19 @@ export const NUMS: Num[] = [
   },
   {
     key: 'lfw0',
-    label: 'My hero width (px)',
+    label: 'My hero width (0.1% of table width)',
     min: 110,
     max: SLIDER_MAX.lfw0,
     css: CSS_FNS.lfw0,
-    read: () => px(cs('figMe')?.width),
+    read: () => permille(cs('figMe')?.width),
   },
   {
     key: 'lfw1',
-    label: 'Enemy hero width (px)',
+    label: 'Enemy hero width (0.1% of table width)',
     min: 110,
     max: SLIDER_MAX.lfw1,
     css: CSS_FNS.lfw1,
-    read: () => px(cs('figFoe')?.width),
+    read: () => permille(cs('figFoe')?.width),
   },
   // Overall hero size (figure or ring), a percentage; the design itself comes
   // from the hero lab.
@@ -375,7 +375,7 @@ export const NUMS: Num[] = [
   // individual `translate` property, so it composes with the rest).
   {
     key: 'lfx0',
-    label: 'My hero X offset (px)',
+    label: 'My hero X offset (0.1% of table width)',
     min: -SLIDER_MAX.lfx0,
     max: SLIDER_MAX.lfx0,
     css: CSS_FNS.lfx0,
@@ -383,7 +383,7 @@ export const NUMS: Num[] = [
   },
   {
     key: 'lrx0',
-    label: 'Ring: my hero X offset (px)',
+    label: 'Ring: my hero X offset (0.1% of table width)',
     min: -SLIDER_MAX.lrx0,
     max: SLIDER_MAX.lrx0,
     css: CSS_FNS.lrx0,
@@ -391,7 +391,7 @@ export const NUMS: Num[] = [
   },
   {
     key: 'lry0',
-    label: 'Ring: my hero Y offset (px)',
+    label: 'Ring: my hero Y offset (0.1% of table width)',
     min: -SLIDER_MAX.lry0,
     max: SLIDER_MAX.lry0,
     css: CSS_FNS.lry0,
@@ -399,7 +399,7 @@ export const NUMS: Num[] = [
   },
   {
     key: 'lrx1',
-    label: 'Ring: enemy hero X offset (px)',
+    label: 'Ring: enemy hero X offset (0.1% of table width)',
     min: -SLIDER_MAX.lrx1,
     max: SLIDER_MAX.lrx1,
     css: CSS_FNS.lrx1,
@@ -407,7 +407,7 @@ export const NUMS: Num[] = [
   },
   {
     key: 'lry1',
-    label: 'Ring: enemy hero Y offset (px)',
+    label: 'Ring: enemy hero Y offset (0.1% of table width)',
     min: -SLIDER_MAX.lry1,
     max: SLIDER_MAX.lry1,
     css: CSS_FNS.lry1,
@@ -415,7 +415,7 @@ export const NUMS: Num[] = [
   },
   {
     key: 'lfy0',
-    label: 'My hero Y offset (px)',
+    label: 'My hero Y offset (0.1% of table width)',
     min: -SLIDER_MAX.lfy0,
     max: SLIDER_MAX.lfy0,
     css: CSS_FNS.lfy0,
@@ -423,7 +423,7 @@ export const NUMS: Num[] = [
   },
   {
     key: 'lfx1',
-    label: 'Enemy hero X offset (px)',
+    label: 'Enemy hero X offset (0.1% of table width)',
     min: -SLIDER_MAX.lfx1,
     max: SLIDER_MAX.lfx1,
     css: CSS_FNS.lfx1,
@@ -431,7 +431,7 @@ export const NUMS: Num[] = [
   },
   {
     key: 'lfy1',
-    label: 'Enemy hero Y offset (px)',
+    label: 'Enemy hero Y offset (0.1% of table width)',
     min: -SLIDER_MAX.lfy1,
     max: SLIDER_MAX.lfy1,
     css: CSS_FNS.lfy1,
@@ -1081,7 +1081,7 @@ export const NUMS: Num[] = [
   },
   {
     key: 'lex',
-    label: 'Energy bar X offset (px)',
+    label: 'Energy bar X offset (0.1% of table width)',
     min: -SLIDER_MAX.lex,
     max: SLIDER_MAX.lex,
     css: CSS_FNS.lex,
@@ -1089,7 +1089,7 @@ export const NUMS: Num[] = [
   },
   {
     key: 'ley',
-    label: 'Energy bar Y offset (px)',
+    label: 'Energy bar Y offset (0.1% of table width)',
     min: -SLIDER_MAX.ley,
     max: SLIDER_MAX.ley,
     css: CSS_FNS.ley,

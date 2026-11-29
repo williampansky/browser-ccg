@@ -56,9 +56,9 @@ export const CSS_FNS: Record<string, (v: number) => string> = {
   lhw1: (v) =>
     `${CLS('cardBack')}{width:${v}px !important;height:${(v * 9.5) / 9}px !important;margin-left:${(-v * 2.5) / 9}px !important;margin-right:${(-v * 2.5) / 9}px !important}`,
   lfw0: (v) =>
-    `${CLS('figMe')}{width:${v}px !important;--figW:${v}px !important}`,
+    `${CLS('figMe')}{width:calc(${v} * 0.1cqw) !important;--figW:calc(${v} * 0.1cqw) !important}`,
   lfw1: (v) =>
-    `${CLS('figFoe')}{width:${v}px !important;--figW:${v}px !important}`,
+    `${CLS('figFoe')}{width:calc(${v} * 0.1cqw) !important;--figW:calc(${v} * 0.1cqw) !important}`,
   // An overall size for the whole hero (figure or ring) as a percentage, via
   // the individual `scale` property so it composes with the offsets. It
   // shrinks toward the corner the hero is anchored to (see `lfs`).
@@ -66,16 +66,16 @@ export const CSS_FNS: Record<string, (v: number) => string> = {
     `${CLS('figMe')}{scale:${v / 100} !important;transform-origin:0 100% !important}`,
   lfz1: (v) =>
     `${CLS('figFoe')}{scale:${v / 100} !important;transform-origin:0 0 !important}`,
-  lfx0: (v) => `${CLS('figMe')}{--lab-x:${v}px}`,
-  lfy0: (v) => `${CLS('figMe')}{--lab-y:${v}px}`,
-  lfx1: (v) => `${CLS('figFoe')}{--lab-x:${v}px}`,
-  lfy1: (v) => `${CLS('figFoe')}{--lab-y:${v}px}`,
+  lfx0: (v) => `${CLS('figMe')}{--lab-x:calc(${v} * 0.1cqw)}`,
+  lfy0: (v) => `${CLS('figMe')}{--lab-y:calc(${v} * 0.1cqw)}`,
+  lfx1: (v) => `${CLS('figFoe')}{--lab-x:calc(${v} * 0.1cqw)}`,
+  lfy1: (v) => `${CLS('figFoe')}{--lab-y:calc(${v} * 0.1cqw)}`,
   // The ring hero display has its own offsets: the figure's were tuned for a
   // different shape and would push the ring off screen.
-  lrx0: (v) => `${CLS('figMe')}{--ring-x:${v}px}`,
-  lry0: (v) => `${CLS('figMe')}{--ring-y:${v}px}`,
-  lrx1: (v) => `${CLS('figFoe')}{--ring-x:${v}px}`,
-  lry1: (v) => `${CLS('figFoe')}{--ring-y:${v}px}`,
+  lrx0: (v) => `${CLS('figMe')}{--ring-x:calc(${v} * 0.1cqw)}`,
+  lry0: (v) => `${CLS('figMe')}{--ring-y:calc(${v} * 0.1cqw)}`,
+  lrx1: (v) => `${CLS('figFoe')}{--ring-x:calc(${v} * 0.1cqw)}`,
+  lry1: (v) => `${CLS('figFoe')}{--ring-y:calc(${v} * 0.1cqw)}`,
   lml: (v) => `${SLOT}{--sel-lift:${v}px}`,
   lms: (v) => `${SLOT}{--sel-scale:${v}}`,
   lmh: (v) => `${SLOT}{--aim-scale:${v}}`,
@@ -168,8 +168,8 @@ export const CSS_FNS: Record<string, (v: number) => string> = {
   ldx: (v) => `${CLS('deckView')}{--lab-x:${v}px}`,
   ldy: (v) => `${CLS('deckView')}{--lab-y:${v}px}`,
   les: (v) => `${BAR}{scale:${v} !important}`,
-  lex: (v) => `${BAR}{--lab-x:${v}px}`,
-  ley: (v) => `${BAR}{--lab-y:${v}px}`,
+  lex: (v) => `${BAR}{--lab-x:calc(${v} * 0.1cqw)}`,
+  ley: (v) => `${BAR}{--lab-y:calc(${v} * 0.1cqw)}`,
   // Green "play this" overlays: outline width / radius, fill strength (%) idle
   // / hovered / landing gap, gap width, dashed (1) or solid (0), hand glow.
   lpow: (v) => `${CLS('page')}{--po-w:${v}px}`,
