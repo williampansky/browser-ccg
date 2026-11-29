@@ -30,6 +30,7 @@ describe('deck rules', () => {
     ).toBe(true);
     const legend = catalogOf(minionCard('CORE_900', {}), {
       ...minionCard('CORE_901'),
+      elite: true,
       rarity: 'MYTHIC',
     });
     expect(checkDeck(['CORE_901', 'CORE_901'], legend).ok).toBe(false);

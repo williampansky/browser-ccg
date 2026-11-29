@@ -11,7 +11,11 @@ import { catalogOf, minionCard } from '../../../engine/testing/builders';
 const cards = Array.from({ length: 40 }, (_, i) =>
   minionCard(`CORE_${String(i).padStart(3, '0')}`, { cost: i % 9 }),
 );
-const legend = { ...minionCard('CORE_900'), rarity: 'MYTHIC' };
+const legend = {
+  ...minionCard('CORE_900'),
+  elite: true,
+  rarity: 'MYTHIC',
+};
 const byId = catalogOf(...cards, legend);
 
 describe('deck model', () => {
