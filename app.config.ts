@@ -7,6 +7,7 @@ export const gameConfig: GameConfig = {
     entourage: 67,
     game: 1,
   },
+  endTurnButtonVariant: 'png',
   numerics: {
     actionPointsPerTurn: 1,
     actionPointsTotal: 10,

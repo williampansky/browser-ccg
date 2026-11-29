@@ -1,3 +1,22 @@
+@use 'sass:map';
+
+// Text and outline colour for the nuke button; red is default, but if a player
+// chooses red for their profile color, it uses orange (since end turn is red)
+$end-turn-looks: (
+  orange: (
+    text: #ffffff,
+    stroke: #3c1605,
+  ),
+  red: (
+    text: #ffffff,
+    stroke: #4a0808,
+  ),
+);
+$attack-hero-disabled-look: (
+  text: #cecece,
+  stroke: #3b3b3b,
+);
+
 .button {
   margin-left: 1rem;
   padding: var(--mid-by, 8px) var(--mid-bx, 19px);
@@ -10,4 +29,80 @@
   white-space: nowrap;
   font-size: calc(1em * var(--mid-bs, 1));
   box-shadow: 0 0 var(--mid-bg, 0px) #b83a3a;
+}
+
+.button.pngSlot {
+  opacity: 0;
+  pointer-events: none;
+}
+
+// One look per colour: its three pictures, then its text and outline. Declared
+// before the base rule, so the colour wins on equal specificity.
+@each $colour, $look in $end-turn-looks {
+  .pngButton[data-color='#{$colour}'] {
+    --end-turn-text: #{map.get($look, text)};
+    --end-turn-stroke: #{map.get($look, stroke)};
+    background: transparent
+      url('/images/board-assets/end-turn-button/#{$colour}.png')
+      center /
+      cover
+      no-repeat;
+
+    &:not(:disabled):hover {
+      background: transparent
+        url('/images/board-assets/end-turn-button/#{$colour}_hover.png')
+        center /
+        cover
+        no-repeat;
+    }
+
+    &:not(:disabled):active,
+    &:not(:disabled):focus-visible {
+      background: transparent
+        url('/images/board-assets/end-turn-button/#{$colour}_active.png')
+        center /
+        cover
+        no-repeat;
+    }
+  }
+}
+
+.pngButton {
+  appearance: none;
+  position: absolute;
+  top: -13.5px;
+  left: auto;
+  right: -13px;
+  bottom: 0;
+  height: 60px;
+  width: 155px;
+  transform: scale(0.75);
+  cursor: pointer;
+  --attack-hero-text: #ffffff;
+  --attack-hero-stroke: #3c1605;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  outline: none;
+  display: flex;
+  flex-flow: column nowrap;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 50ms ease;
+  font-family: 'Carter One', Arial, Helvetica, sans-serif;
+  font-size: 1rem;
+  font-style: normal;
+  -webkit-text-stroke: 0.2em var(--attack-hero-stroke);
+  paint-order: stroke fill;
+  color: var(--attack-hero-text);
+  letter-spacing: 0.03em;
+
+  &:disabled {
+    --attack-hero-text: #{map.get($attack-hero-disabled-look, text)};
+    --attack-hero-stroke: #{map.get($attack-hero-disabled-look, stroke)};
+    pointer-events: none;
+    font-size: 0.95rem;
+    background-image: url('/images/board-assets/end-turn-button/gray.png');
+  }
 }

@@ -110,6 +110,7 @@ $end-turn-disabled-look: (
 }
 
 .pngButton {
+  z-index: 1;
   appearance: none;
   position: absolute;
   top: -31px;

@@ -38,7 +38,7 @@ export const TurnControls = ({
         className={`${styles.slideWrapper} ${canNukeHero ? styles.open : ''}`}
       >
         <div className={styles.slideInner}>
-          <AttackHeroButton a11y={a11y} onClick={onAttackHeroClick} />
+          <AttackHeroButton a11y={a11y} color={theme} onClick={onAttackHeroClick} />
         </div>
       </div>
     </div>

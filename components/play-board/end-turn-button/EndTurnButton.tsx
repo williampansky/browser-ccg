@@ -1,7 +1,8 @@
+import appConfig from '../../../app.config';
 import { titleIf } from '../accessibility';
 import styles from './end-turn-button.module.scss';
 
-const VARIANT: string = 'png';
+const VARIANT = appConfig.gameConfig.endTurnButtonVariant;
 
 export type EndTurnColour =
   | 'blue'
