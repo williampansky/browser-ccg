@@ -111,7 +111,7 @@
   display: flex;
   gap: 0.25rem;
   // The height of a board minion (8rem oval + caption), so the board does not shift when a side empties.
-  min-height: calc(var(--m-h, 128px) + 1.9rem);
+  min-height: calc(var(--m-h, 128px) * (1 + 30.4 / 110));
   flex-wrap: wrap;
   justify-content: center;
 }
@@ -1492,7 +1492,8 @@ $po-green: var(--po-c, #5fd16a);
     --lab-x: 0px;
     --lab-y: 0px;
     translate: none !important;
-  }}
+  }
+}
 
 @media (max-width: 1100px) {
   @include narrow-panels;

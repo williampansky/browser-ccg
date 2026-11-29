@@ -4,6 +4,8 @@
  * `PLAY_LAYOUT` (the saved "wip" preset from the lab). Param names are the
  * lab's URL keys (see the header comment in pages/board-lab.tsx).
  */
+import { MINION_OVAL_MIN } from './minion-model';
+
 export const CLS = (name: string) => `[class*="play-board_${name}__"]`;
 export const SLOT = '[class*="minion_slot__"]';
 export const OVAL = '[class*="minion_oval__"]';
@@ -38,7 +40,8 @@ export const CSS_FNS: Record<string, (v: number) => string> = {
   // at the baked 1000 px table they equal the old px values and the board now
   // scales with the table. A container cannot use its own cq units, so the
   // table's own gap stays in px (it follows the section gap through `ls`).
-  lm: (v) => `${CLS('row')}{--m-h:calc(${v} * 0.1cqw) !important}`,
+  lm: (v) =>
+    `${CLS('row')}{--m-h:max(${MINION_OVAL_MIN}px, calc(${v} * 0.1cqw)) !important}`,
   lg: (v) => `${CLS('row')}{gap:calc(${v} * 0.1cqw) !important}`,
   ls: (v) =>
     `${CLS('table')}{gap:${v}px !important}${CLS('center')}{gap:calc(${v} * 0.1cqw) !important}`,
