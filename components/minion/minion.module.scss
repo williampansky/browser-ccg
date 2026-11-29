@@ -16,6 +16,7 @@
   // `backwards`, not `both`: holding the last frame forever would override the transform of the selected / aimed states below.
   animation: minionLand 520ms backwards;
   transform-origin: 50% 85%;
+  outline: none;
 }
 
 @keyframes minionLand {

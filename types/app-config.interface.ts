@@ -1,3 +1,4 @@
+
 export interface GameConfig {
   cardCounts: {
     core: number;
@@ -5,6 +6,9 @@ export interface GameConfig {
     entourage: number;
     game: number;
   };
+
+  /** Default is a standard html/css button */
+  endTurnButtonVariant: 'default' | 'png' | string;
   
   numerics: {
     actionPointsPerTurn: number;

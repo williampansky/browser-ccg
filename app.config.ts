@@ -7,6 +7,7 @@ export const gameConfig: GameConfig = {
     entourage: 67,
     game: 1,
   },
+  endTurnButtonVariant: 'png',
   numerics: {
     actionPointsPerTurn: 1,
     actionPointsTotal: 10,
@@ -155,7 +156,7 @@ export const siteConfig: SiteConfig = {
   longName: 'Browser-CCG',
   pages: sitePages,
   footerButtons: footerButtons,
-  version: '0.1.6',
+  version: '0.1.7',
   disableRightClick: true,
 };
 
