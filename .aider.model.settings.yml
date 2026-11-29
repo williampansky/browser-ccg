@@ -1,0 +1,5 @@
+- name: ollama_chat/qwen3-coder:30b
+  edit_format: diff
+  extra_params:
+    num_ctx: 32768
+    temperature: 0.2

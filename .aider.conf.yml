@@ -1,0 +1,12 @@
+# Local coding model via Ollama. Run `aider` from the repo root.
+model: ollama_chat/qwen3-coder:30b
+read:
+  - CLAUDE.md
+auto-commits: false
+dirty-commits: false
+attribute-co-authored-by: false
+test-cmd: npx tsc --noEmit -p .
+analytics-disable: true
+check-update: false
+set-env:
+  - OLLAMA_API_BASE=http://127.0.0.1:11434
