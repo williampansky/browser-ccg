@@ -1,20 +1,37 @@
-import { titleIf } from "../accessibility";
+import { titleIf } from '../accessibility';
 import styles from './end-turn-button.module.scss';
+
+const VARIANT: string = 'png';
+
+export type EndTurnColour =
+  | 'blue'
+  | 'darkblue'
+  | 'green'
+  | 'orange'
+  | 'pink'
+  | 'purple'
+  | 'red'
+  | 'toxic'
+  | 'yellow'
+  | string;
 
 export const EndTurnButton = ({
   a11y,
+  color = 'orange',
   disabled,
   myTurn,
   onClick,
 }: {
   a11y: boolean;
+  color?: EndTurnColour;
   disabled: boolean;
   myTurn: boolean;
   onClick: () => void;
 }) => {
   return (
     <button
-      className={styles.button}
+      className={VARIANT === 'png' ? styles.pngButton : styles.button}
+      data-color={color}
       disabled={disabled}
       onClick={onClick}
       title={titleIf(a11y, 'Space')}

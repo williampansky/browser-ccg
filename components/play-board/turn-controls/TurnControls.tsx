@@ -1,6 +1,7 @@
 import styles from './turn-controls.module.scss';
 import { EndTurnButton } from '../end-turn-button';
 import { AttackHeroButton } from '../attack-hero-button';
+import { loadProfile } from '../../player-profile/profile';
 
 interface Props {
   a11y: boolean;
@@ -19,11 +20,14 @@ export const TurnControls = ({
   onAttackHeroClick,
   onEndTurnClick,
 }: Props) => {
+  const { theme } = loadProfile();
+  
   return (
     <div className={styles.buttonGroup}>
-      <div>
+      <div className={styles.endTurnWrapper}>
         <EndTurnButton
           a11y={a11y}
+          color={theme}
           disabled={endTurnDisabled}
           myTurn={myTurn}
           onClick={onEndTurnClick}

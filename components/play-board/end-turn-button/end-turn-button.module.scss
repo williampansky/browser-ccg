@@ -1,3 +1,50 @@
+@use 'sass:map';
+
+// Text and outline colour for each button picture. Gray is not a choice: it is
+// the disabled look.
+$end-turn-looks: (
+  blue: (
+    text: #ffffff,
+    stroke: #0d2a66,
+  ),
+  darkblue: (
+    text: #ffffff,
+    stroke: #050f2e,
+  ),
+  green: (
+    text: #ffffff,
+    stroke: #0f3d12,
+  ),
+  orange: (
+    text: #ffffff,
+    stroke: #3c1605,
+  ),
+  pink: (
+    text: #ffffff,
+    stroke: #5a0f35,
+  ),
+  purple: (
+    text: #ffffff,
+    stroke: #2e0f5a,
+  ),
+  red: (
+    text: #ffffff,
+    stroke: #4a0808,
+  ),
+  toxic: (
+    text: #1b2e00,
+    stroke: #e4ff8a,
+  ),
+  yellow: (
+    text: #3d2a00,
+    stroke: #fff4b0,
+  ),
+);
+$end-turn-disabled-look: (
+  text: #cecece,
+  stroke: #3b3b3b,
+);
+
 .button {
   // Its own place in the strip, apart from the text (lmdba align, lmdbdx / lmdbdy nudge).
   order: var(--mid-bpo, 0);
@@ -28,5 +75,75 @@
   &:disabled {
     opacity: var(--mid-bd, 0.4);
     cursor: not-allowed;
+  }
+}
+
+// One look per colour: its three pictures, then its text and outline. Declared
+// before the base rule, so the colour wins on equal specificity.
+@each $colour, $look in $end-turn-looks {
+  .pngButton[data-color='#{$colour}'] {
+    --end-turn-text: #{map.get($look, text)};
+    --end-turn-stroke: #{map.get($look, stroke)};
+    background: transparent
+      url('/images/board-assets/end-turn-button/#{$colour}.png')
+      center /
+      cover
+      no-repeat;
+
+    &:not(:disabled):hover {
+      background: transparent
+        url('/images/board-assets/end-turn-button/#{$colour}_hover.png')
+        center /
+        cover
+        no-repeat;
+    }
+
+    &:not(:disabled):active,
+    &:not(:disabled):focus-visible {
+      background: transparent
+        url('/images/board-assets/end-turn-button/#{$colour}_active.png')
+        center /
+        cover
+        no-repeat;
+    }
+  }
+}
+
+.pngButton {
+  appearance: none;
+  position: absolute;
+  top: -31px;
+  left: auto;
+  right: 0;
+  bottom: 0;
+  height: 60px;
+  width: 155px;
+  cursor: pointer;
+  --end-turn-text: #ffffff;
+  --end-turn-stroke: #3c1605;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  outline: none;
+  display: flex;
+  flex-flow: column nowrap;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 50ms ease;
+  font-family: 'Carter One', Arial, Helvetica, sans-serif;
+  font-size: 1rem;
+  font-style: normal;
+  -webkit-text-stroke: 0.2em var(--end-turn-stroke);
+  paint-order: stroke fill;
+  color: var(--end-turn-text);
+  letter-spacing: 0.03em;
+
+  &:disabled {
+    --end-turn-text: #{map.get($end-turn-disabled-look, text)};
+    --end-turn-stroke: #{map.get($end-turn-disabled-look, stroke)};
+    pointer-events: none;
+    font-size: 0.95rem;
+    background-image: url('/images/board-assets/end-turn-button/gray.png');
   }
 }

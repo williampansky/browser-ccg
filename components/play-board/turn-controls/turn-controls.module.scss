@@ -7,6 +7,10 @@
   flex-flow: row nowrap;
 }
 
+.endTurnWrapper {
+  position: relative;
+}
+
 .slideInner {
   overflow: hidden;
   white-space: nowrap;

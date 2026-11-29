@@ -20,11 +20,12 @@ export interface ColorTheme {
 export const THEMES: ColorTheme[] = [
   { id: 'green', label: 'Green', color: '#5fd16a' },
   { id: 'blue', label: 'Blue', color: '#5aa9ff' },
+  { id: 'darkBlue', label: 'Dark Blue', color: '#395897' },
   { id: 'purple', label: 'Purple', color: '#b48cff' },
   { id: 'pink', label: 'Pink', color: '#ff7eb6' },
   { id: 'orange', label: 'Orange', color: '#ffa545' },
-  { id: 'gold', label: 'Gold', color: '#ffd45e' },
-  { id: 'teal', label: 'Teal', color: '#3fd6c6' },
+  { id: 'yellow', label: 'Yellow', color: '#ffd45e' },
+  { id: 'toxic', label: 'Toxic', color: '#b7d23e' },
   { id: 'red', label: 'Red', color: '#ff7b7b' },
 ];
 
