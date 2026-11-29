@@ -2,6 +2,10 @@
 
 What changed, newest first. Written from the git history; `git log` has the detail.
 
+## 2026-11-29
+
+- **Relative layout, step 2 (a proof on a branch):** the board's table (`.table`) is now a size container (`container-type: inline-size`), and the board lab's minion height (`lm`), minion gap (`lg`) and section gap (`ls`) are in tenths of a percent of the table's width (`0.1cqw`) instead of px. At the baked 1000 px table the numbers are identical to the old px values, so `PLAY_LAYOUT` needed no conversion; on a narrower table the minions and gaps now shrink with it (checked in a headless browser: 110, 106, 84 and 62 px minions at table widths of 1000, 968, 768 and 568). The lab's three sliders read back in the same unit (`permille` in `lab-model.ts`). Known limits: `lm` skips the old 76 px minimum (`MINION_OVAL_MIN`), and the table's own gap stays in px because a container cannot use its own cq units (it needs a wrapper element, step 3).
+
 ## 2026-11-27
 
 - **Starter decks, a `starter` sim mode and PRIME_166:** `engine/starter-decks.ts` has a 30-card starter deck per class (two copies each of five class cards and ten shared neutral Core cards; no Mysteries or Mythics; tests in `starter-decks.test.ts`), and `npm run sim:heroes -- 20 starter` plays them against each other. First run: Wizard 62%, Assassin 57%, Ranger 56%, Mystic 54%, Fighter 51%, Cleric 50%, Warden 46%, Necromancer 39%, Crusader 35% (Crusader had Great Equalizer standing in for PRIME_166, so its row is out of date). PRIME_166 Conscript's Cudgel now has a definition (After you summon a minion, give it +1/+1 and the weapon loses 1 Durability; new `loseWeaponDurability` primitive, broken at 0), and is in Crusader's starter deck.

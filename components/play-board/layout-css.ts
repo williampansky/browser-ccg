@@ -33,9 +33,15 @@ export const CSS_FNS: Record<string, (v: number) => string> = {
   lshhovy: (v) => `${SLOT}{--sh-hov-y:${v}px}`,
   lshhovb: (v) => `${SLOT}{--sh-hov-b:${v}px}`,
   lshhova: (v) => `${SLOT}{--sh-hov-a:${v}}`,
-  lm: (v) => `${CLS('row')}{--m-h:${v}px !important}`,
-  lg: (v) => `${CLS('row')}{gap:${v}px !important}`,
-  ls: (v) => `${CLS('table')},${CLS('center')}{gap:${v}px !important}`,
+  // Step 2 of the relative-layout plan: lm, lg and ls are in tenths of a
+  // percent of the table's width (0.1cqw; the table is a size container), so
+  // at the baked 1000 px table they equal the old px values and the board now
+  // scales with the table. A container cannot use its own cq units, so the
+  // table's own gap stays in px (it follows the section gap through `ls`).
+  lm: (v) => `${CLS('row')}{--m-h:calc(${v} * 0.1cqw) !important}`,
+  lg: (v) => `${CLS('row')}{gap:calc(${v} * 0.1cqw) !important}`,
+  ls: (v) =>
+    `${CLS('table')}{gap:${v}px !important}${CLS('center')}{gap:calc(${v} * 0.1cqw) !important}`,
   // Shifts the whole board (table, hand, hero figures, energy bar: all of them
   // sit relative to the table) sideways by v px, by padding one side of the
   // page by twice that. The side panels are fixed and do not move.

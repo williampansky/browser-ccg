@@ -26,6 +26,19 @@ export const px = (v: string | undefined) => {
   const n = parseFloat(v ?? '');
   return Number.isNaN(n) ? undefined : Math.round(n);
 };
+/**
+ * A rendered length in the lab's relative unit: tenths of a percent of the
+ * table's width (0.1cqw), which equals px when the table is 1000 px wide.
+ */
+export const permille = (v: string | undefined): number | undefined => {
+  const length = parseFloat(v ?? '');
+  const table = document.querySelector<HTMLElement>(
+    '[class*="play-board_table__"]',
+  );
+  if (Number.isNaN(length) || !table || !table.clientWidth) return undefined;
+
+  return Math.round((length * 1000) / table.clientWidth);
+};
 export const first = (name: string) =>
   document.querySelector<HTMLElement>(`[class*="play-board_${name}__"]`);
 export const cs = (name: string) => {
@@ -247,27 +260,33 @@ export const NUMS: Num[] = [
   },
   {
     key: 'lm',
-    label: 'Minion height (px)',
+    label: 'Minion height (0.1% of table width)',
     min: 70,
     max: SLIDER_MAX.lm,
     css: CSS_FNS.lm,
-    read: () => px(cs('row')?.getPropertyValue('--m-h')),
+    read: () => {
+      // --m-h is a custom property, so it reads back as text; the row's
+      // min-height is --m-h plus the caption (1.9rem).
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const rowMin = parseFloat(cs('row')?.minHeight ?? '');
+      return permille(String(rowMin - 1.9 * rem));
+    },
   },
   {
     key: 'lg',
-    label: 'Minion gap (px)',
+    label: 'Minion gap (0.1% of table width)',
     min: 0,
     max: SLIDER_MAX.lg,
     css: CSS_FNS.lg,
-    read: () => px(cs('row')?.columnGap),
+    read: () => permille(cs('row')?.columnGap),
   },
   {
     key: 'ls',
-    label: 'Section gap (px)',
+    label: 'Section gap (0.1% of table width)',
     min: 0,
     max: SLIDER_MAX.ls,
     css: CSS_FNS.ls,
-    read: () => px(cs('center')?.rowGap),
+    read: () => permille(cs('center')?.rowGap),
   },
   {
     key: 'lbx',

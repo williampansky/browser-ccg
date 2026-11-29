@@ -76,6 +76,7 @@
   isolation: isolate; // so the cast-area overlay (z-index -1) sits behind the board's contents, not behind the page
   flex: 1;
   max-width: min(70rem, calc(100vw - 46rem));
+  container-type: inline-size; // lm, lg and ls size things in cqw of the table
   margin: 0 auto;
   display: flex;
   flex-direction: column;
