@@ -88,7 +88,7 @@ import { loadDelayDamage, saveDelayDamage } from './damage-delay';
 import { fxChain, tuneForSpell } from './spell-fx-tune';
 import { spotScaleFor, spotSides } from './spot-anchor';
 import type { PixiFx } from './pixi-fx';
-import minionStyles from './board-minion.module.scss';
+import minionStyles from '../minion/minion.module.scss';
 import {
   artBackground,
   artUrl,

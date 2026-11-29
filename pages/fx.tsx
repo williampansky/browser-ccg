@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { loadHsCards } from '../engine';
 import { createMinion } from '../engine/rules/minion';
 import { MinionFace } from '../components/play-board/MinionFace';
-import minionStyles from '../components/play-board/board-minion.module.scss';
+import minionStyles from '../components/minion/board-minion.module.scss';
 import { SpriteEffect } from '../components/play-board/SpriteEffect';
 
 /** Dev preview for sprite effects (not linked from the site). */

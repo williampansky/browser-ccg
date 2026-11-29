@@ -1,0 +1,25 @@
+// png variant background
+.guardShieldPngBg {
+  position: absolute;
+  left: 50%;
+  top: 0rem;
+  width: calc(var(--m-w) + 1.2rem);
+  height: calc(var(--m-h, 128px) + 1.05rem);
+  transform: translateX(-50%);
+  z-index: -1;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+  pointer-events: none;
+}
+
+// png variant foreground
+.guardShieldPngFg {
+  position: absolute;
+  left: 50%;
+  top: -0.05rem;
+  width: calc(var(--m-w) + 0.45rem);
+  height: calc(var(--m-h, 128px) + 1.15rem);
+  transform: translateX(-50%);
+  z-index: 1;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+  pointer-events: none;
+}

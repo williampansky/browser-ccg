@@ -4,7 +4,7 @@ import { loadHsCards } from '../engine';
 import type { Card, MinionInstance } from '../engine';
 import { createMinion } from '../engine/rules/minion';
 import { MinionFace } from '../components/play-board/MinionFace';
-import minionStyles from '../components/play-board/board-minion.module.scss';
+import minionStyles from '../components/minion/board-minion.module.scss';
 import cx from '../utils/cx';
 
 /**
@@ -66,8 +66,8 @@ const SLIDER_MAX = {
 const sel = (name: string) => `[class*="board-minion_${name}__"]`;
 const SLOT = sel('slot');
 const OVAL = sel('oval');
-const SHIELD = sel('guardShield');
-const MYTHIC = sel('mythicFrame');
+const SHIELD = '[class*="guard-shield_guardShield__"]';
+const MYTHIC = '[class*="elite-frame_frame__"]';
 const ATTACK = `${sel('stat')}${sel('attack')}`;
 const HEALTH = `${sel('stat')}${sel('health')}`;
 const CAPTION = sel('caption');
