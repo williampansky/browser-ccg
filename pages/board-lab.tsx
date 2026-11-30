@@ -395,7 +395,7 @@ const BoardLabPage = () => {
           onPick={(id) => {
             window.location.href = urlForSize(window.location.search, id);
           }}
-          style={{ bottom: 12, left: 12, position: 'fixed' }}
+          style={{ bottom: 8, left: 160, position: 'fixed' }}
         />
       )}
     </>
