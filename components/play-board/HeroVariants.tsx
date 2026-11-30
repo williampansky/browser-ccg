@@ -682,36 +682,39 @@ export const HeroRing = (
         : health < max
           ? styles.graze
           : '';
+  const ru = (units: number): string => {
+    return `calc(${units} * var(--ru, 1px))`;
+  };
   const vars = {
-    '--ring-d': `${r.d}px`,
-    '--ring-w': `${r.w}px`,
-    '--sock': `${r.sock}px`,
-    '--rim-s': `${r.rimSock}px`,
-    '--rim-p': `${r.rimPill}px`,
-    '--rim-a': `${r.rimArmor}px`,
-    '--armor-w': `${r.armorW}px`,
-    '--armor-h': `${r.armorH}px`,
-    '--armor-f': `${r.armorFont}px`,
-    '--wpn-w': `${r.wpnW}px`,
-    '--wpn-h': `${r.wpnH}px`,
-    '--wpn-f': `${r.wpnFont}px`,
-    '--pill-w': `${r.pillW}px`,
-    '--pill-h': `${r.pillH}px`,
-    '--pill-f': `${r.pillFont}px`,
-    '--bezel-d': `${(r.d / 0.68) * (r.bezel / 100)}px`,
-    '--frame-d': `${r.frame}px`,
-    '--band': `${r.hpLiquid ? r.liquidBand : 0}px`,
+    '--ring-d': ru(r.d),
+    '--ring-w': ru(r.w),
+    '--sock': ru(r.sock),
+    '--rim-s': ru(r.rimSock),
+    '--rim-p': ru(r.rimPill),
+    '--rim-a': ru(r.rimArmor),
+    '--armor-w': ru(r.armorW),
+    '--armor-h': ru(r.armorH),
+    '--armor-f': ru(r.armorFont),
+    '--wpn-w': ru(r.wpnW),
+    '--wpn-h': ru(r.wpnH),
+    '--wpn-f': ru(r.wpnFont),
+    '--pill-w': ru(r.pillW),
+    '--pill-h': ru(r.pillH),
+    '--pill-f': ru(r.pillFont),
+    '--bezel-d': ru((r.d / 0.68) * (r.bezel / 100)),
+    '--frame-d': ru(r.frame),
+    '--band': ru(r.hpLiquid ? r.liquidBand : 0),
     '--ring-c': `#${r.ringColour}`,
     '--sock-c': `#${r.socketColour}`,
     '--hp-full': `#${r.hpFull}`,
     '--hp-graze': `#${r.hpGraze}`,
     '--hp-hurt': `#${r.hpHurt}`,
     '--hp-low': `#${r.hpLow}`,
-    '--hit-amp': `${r.hitShake}px`,
+    '--hit-amp': ru(r.hitShake),
     '--hit-tilt': `${r.hitTilt}deg`,
     '--hit-ms': `${r.hitShakeMs}ms`,
-    '--pop-size': `${r.popSize}px`,
-    '--pop-rise': `${r.popRise}px`,
+    '--pop-size': ru(r.popSize),
+    '--pop-rise': ru(r.popRise),
     '--pop-ms': `${r.popMs}ms`,
     '--pop-y': `${r.popY}%`,
     '--hit-c': `#${r.hitColour}`,
@@ -855,13 +858,13 @@ export const HeroRing = (
           )}
           <b
             className={cx(styles.ringStat, styles.ringAtk, styles.num)}
-            style={{ translate: `${r.atkX}px ${r.atkY}px` }}
+            style={{ translate: `${ru(r.atkX)} ${ru(r.atkY)}` }}
           >
             {p.weapon.attack}
           </b>
           <b
             className={cx(styles.ringStat, styles.ringDur, styles.num)}
-            style={{ translate: `${r.durX}px ${r.durY}px` }}
+            style={{ translate: `${ru(r.durX)} ${ru(r.durY)}` }}
           >
             {p.weapon.durability}
           </b>
