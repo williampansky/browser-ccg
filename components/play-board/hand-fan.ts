@@ -78,7 +78,7 @@ export const handZoom = (
   if (width <= 0 || count <= 0) return 1;
   const lift = (cardWidth * (HAND_LIFT_SCALE - 1)) / 2;
   const needed = count * cardWidth - (count - 1) * HAND_OVERLAP + 2 * lift;
-  return Math.min(base, Math.max(0, width - HAND_BLEED) / needed);
+  return Math.min(base, Math.max(0, width - HAND_BLEED * base) / needed);
 };
 
 /**

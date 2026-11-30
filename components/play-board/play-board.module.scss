@@ -360,7 +360,11 @@
 @keyframes drawCard {
   from {
     opacity: 0;
-    transform: translate(300px, -120px) rotate(0deg) scale(0.3);
+    transform: translate(
+        calc(300px * var(--hand-base, 1)),
+        calc(-120px * var(--hand-base, 1))
+      )
+      rotate(0deg) scale(0.3);
   }
 }
 
@@ -1300,8 +1304,8 @@ $po-green: var(--po-c, #5fd16a);
   min-height: calc(202px * var(--hand-base, 1));
   // A little wider than the board column (hsclone's hand had the room of the whole screen between its side panels). Not more:
   // the tilted end cards reach ~30px past the row, and the log panel on the left would clip them.
-  margin-left: -10px;
-  margin-right: -10px;
+  margin-left: calc(-10px * var(--hand-base, 1));
+  margin-right: calc(-10px * var(--hand-base, 1));
   // Cards sink this far below their fan position, so only their tops show (hsclone's hand); hover lifts one into view.
   // (--hand-sink is set inline by PlayBoard: 100px, less on short windows.)
   // The row itself must not catch clicks: the lifted cards reach up over the hero bar, which has to stay clickable.
