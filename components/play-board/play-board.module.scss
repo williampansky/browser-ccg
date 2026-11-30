@@ -105,6 +105,8 @@
   flex-direction: column;
   justify-content: center;
   gap: 1.2cqw;
+  position: relative;
+  z-index: 2;
 }
 
 .side {
@@ -1467,6 +1469,7 @@ $po-green: var(--po-c, #5fd16a);
   z-index: 30;
   --figW: 17cqw;
   width: 17cqw;
+  z-index: 1;
 }
 
 // The ring sizes itself (its width comes from the ring tune), so the slot does not pin one.

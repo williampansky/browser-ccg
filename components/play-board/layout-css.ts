@@ -39,8 +39,7 @@ export const CSS_FNS: Record<string, (v: number) => string> = {
   // at the baked 1000 px table they equal the old px values and the board now
   // scales with the table. A container cannot use its own cq units, so the
   // table's own gap stays in px (it follows the section gap through `ls`).
-  lm: (v) =>
-    `${CLS('row')}{--m-h:calc(${v} * 0.1cqw) !important}`,
+  lm: (v) => `${CLS('row')}{--m-h:calc(${v} * 0.1cqw) !important}`,
   lg: (v) => `${CLS('row')}{gap:calc(${v} * 0.1cqw) !important}`,
   ls: (v) =>
     `${CLS('table')}{gap:${v}px !important}${CLS('center')}{gap:calc(${v} * 0.1cqw) !important}`,
@@ -1113,6 +1112,9 @@ export const PLAY_LAYOUT_PHONE: Record<string, string> = {
   lmdbs: '1.75',
   lsel: '2.45',
   lselx: '600',
+  lcx: '-300',
+  lcs: '2',
+  lhov: '1.75',
 };
 
 /**
