@@ -3,6 +3,7 @@ import type { PixiFx } from './pixi-fx';
 import { spellFxMs } from './spell-fx';
 import { tuneForSpell } from './spell-fx-tune';
 import type { SpellFxTune } from './spell-fx-tune';
+import { scaleFxTune } from './fx-scale';
 import { scaleSpotTune } from './spot-anchor';
 import type { SpellFxKind } from './spell-fx';
 import type { HeroSwingSettings, SwingKind } from './hero-swing-tune';
@@ -303,6 +304,16 @@ export const setPixiFx = (fx: PixiFx | null): void => {
   pixiFx = fx;
 };
 
+let fxScale = 1;
+
+/**
+ * Sets how big the effects are drawn: the table's width over the width the lab
+ * is tuned at (`fxScaleFor`). Called by the board whenever the table resizes.
+ */
+export const setFxScale = (scale: number): void => {
+  fxScale = scale;
+};
+
 /** How long a spell's effect takes to land, by kind. */
 export const fxMs = (kind: SpellFxKind, tune: SpellFxTune): number =>
   spellFxMs(kind, tune);
@@ -333,10 +344,14 @@ export const shoot = (
   const end = centerOf(to);
   // Both ends are read now (a target may be gone by the time a delayed shot
   // fires); only the drawing waits.
+  const scaledTune = scaleFxTune(tune, fxScale);
   const fire = (): void => {
     if (pixiFx) {
-      if (kind === 'strike') pixiFx.strike(end, fxMs(kind, tune), tune);
-      else pixiFx.travel(start, end, fxMs(kind, tune), tune);
+      if (kind === 'strike') {
+        pixiFx.strike(end, fxMs(kind, tune), scaledTune);
+      } else {
+        pixiFx.travel(start, end, fxMs(kind, tune), scaledTune);
+      }
       return;
     }
     // Without Pixi only the orb has a plain version; the rest just flash.
@@ -439,8 +454,8 @@ export const regionRect = (
   const top = Math.min(...boxes.map((box) => box.top)) - pad;
   const right = Math.max(...boxes.map((box) => box.right)) + pad;
   const bottom = Math.max(...boxes.map((box) => box.bottom)) + pad;
-  const width = Math.max(MIN_REGION_SIDE, right - left);
-  const height = Math.max(MIN_REGION_SIDE, bottom - top);
+  const width = Math.max(MIN_REGION_SIDE * fxScale, right - left);
+  const height = Math.max(MIN_REGION_SIDE * fxScale, bottom - top);
   return {
     x: (left + right) / 2 - width / 2,
     y: (top + bottom) / 2 - height / 2,
@@ -451,6 +466,7 @@ export const regionRect = (
 
 /** The least a region may measure on a side, so a lone minion still gets one. */
 export const MIN_REGION_SIDE = 220;
+
 
 /**
  * Plays an area effect over the minions `els` (a global spell): the region is
@@ -463,9 +479,10 @@ export const area = (
 ): void => {
   const fx = pixiFx;
   if (reducedMotion() || !fx || els.length === 0) return;
-  const rect = regionRect(els, tune.areaPad);
-  if (delayMs > 0) setTimeout(() => fx.area(rect, tune), delayMs);
-  else fx.area(rect, tune);
+  const scaledTune = scaleFxTune(tune, fxScale);
+  const rect = regionRect(els, scaledTune.areaPad);
+  if (delayMs > 0) setTimeout(() => fx.area(rect, scaledTune), delayMs);
+  else fx.area(rect, scaledTune);
 };
 
 /** What a flash means: it picks the colour of the glow. */
@@ -496,7 +513,8 @@ export const flashHit = (
   const fx = pixiFx;
   if (fx) {
     const at = centerOf(target);
-    setTimeout(() => fx.burst(at, tone, tune), getImpactMs() + waitMs);
+    const scaledTune = tune && scaleFxTune(tune, fxScale);
+    setTimeout(() => fx.burst(at, tone, scaledTune), getImpactMs() + waitMs);
   }
   body.animate(
     [

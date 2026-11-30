@@ -118,11 +118,13 @@ import {
   skillCardArt,
   skillIconSrc,
 } from './hero-images';
+import { fxScaleFor } from './fx-scale';
 import { currentHeroKey } from '../../engine/heroes/classes';
 import {
   aimVector,
   flashHit,
   getImpactMs,
+  setFxScale,
   setImpactMs,
   setPixiFx,
   shoot,
@@ -2170,6 +2172,10 @@ export const PlayBoard = ({
    * it).
    */
   const [boardWidth, setBoardWidth] = useState(0);
+
+  useEffect(() => {
+    setFxScale(fxScaleFor(boardWidth));
+  }, [boardWidth]);
   const bottomRef = useRef<HTMLElement | null>(null);
   const [areaHeight, setAreaHeight] = useState(0);
   const [areaHot, setAreaHot] = useState(false);
