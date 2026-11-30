@@ -937,9 +937,9 @@ export const PLAY_LAYOUT: Record<string, string> = {
   lgw: '310',
   lgx: '2',
   lgy: '-4',
-  lhw0: '126',
+  lhw0: '91',
   lmh: '1.025',
-  lml: '1.5',
+  lml: '4',
   lpan: 'default',
   ls: '8',
   lsel: '1.85',
@@ -950,7 +950,7 @@ export const PLAY_LAYOUT: Record<string, string> = {
   lpsm: '60',
   lpsy: '45',
   lsplit: '30',
-  lw: '1000',
+  lw: '1400',
   // Background: the paper texture on the play surface
   lbgb: '0',
   lbgd: '0.1',
@@ -1002,9 +1002,9 @@ export const PLAY_LAYOUT: Record<string, string> = {
   lpogp: '2',
   lpoo: '1',
   lpozo: '0',
-  lg: '10',
-  lhw1: '140',
-  lm: '110',
+  lg: '20',
+  lhw1: '91',
+  lm: '94',
   lmdp: '8',
   lmdto: '0.85',
   lmdts: '0.9',
@@ -1069,6 +1069,9 @@ export const PLAY_LAYOUT: Record<string, string> = {
   lswh: '140',
   lswsb: '12',
   lsely: '45',
+  lhx1: '-7',
+  lhy1: '58',
+  lms: '1.11',
 };
 
 export type LayoutTier = 'large' | 'medium' | 'small';
