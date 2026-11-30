@@ -65,6 +65,7 @@ import {
 } from '../components/board-lab/SizeFrame';
 import { labLayout } from '../components/board-lab/lab-layout';
 import { buildLayoutCss } from '../components/play-board/layout-css';
+import { useIsPhone } from '../components/play-board/use-is-phone';
 
 // The real /play board (client only, like /play itself).
 const PlayBoard = dynamic(
@@ -92,6 +93,16 @@ const { cards } = loadHsCards();
 
 const BoardLab = () => {
   const router = useRouter();
+  const isPhone = useIsPhone();
+
+  // The stylesheet's phone rules key off this, as on /play (see `PlayLayout`).
+  useEffect(() => {
+    if (isPhone) document.documentElement.setAttribute('data-phone', '');
+    else document.documentElement.removeAttribute('data-phone');
+
+    return () => document.documentElement.removeAttribute('data-phone');
+  }, [isPhone]);
+
   const q = router.query;
   const { sections, setAllSections, toggleSection } = useLabSections();
   const { tab, setTab, subtab, setSubtab } = useLabTab();

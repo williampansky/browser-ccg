@@ -942,10 +942,10 @@ export const PLAY_LAYOUT: Record<string, string> = {
   lfx1: '-265',
   lfy0: '99',
   lfy1: '-2',
-  lrx0: '946',
-  lry0: '-367',
-  lrx1: '-501',
-  lry1: '7',
+  lrx0: '-133',
+  lry0: '141',
+  lrx1: '-130',
+  lry1: '-14',
   lgw: '310',
   lgx: '2',
   lgy: '-4',
@@ -1016,7 +1016,7 @@ export const PLAY_LAYOUT: Record<string, string> = {
   lpozo: '0',
   lg: '20',
   lhw1: '97',
-  lm: '96',
+  lm: '110',
   lmdp: '8',
   lmdto: '0.85',
   lmdts: '0.9',
@@ -1081,12 +1081,38 @@ export const PLAY_LAYOUT: Record<string, string> = {
   lswh: '140',
   lswsb: '12',
   lsely: '45',
-  lhx1: '-7',
-  lhy1: '61',
+  lhx1: '-5',
+  lhy1: '73',
   lms: '1.11',
   lmdh: '0',
-  lrs0: '1.35',
-  lrs1: '1.30',
+  lrs0: '1.10',
+  lrs1: '1.00',
+};
+
+/**
+ * Knobs that differ on a phone (a short screen, `data-phone` on <html>): laid
+ * over `PLAY_LAYOUT` there. Bake into it with `npm run board -- --phone "<url>"`
+ * (the lab at a Small phone or Phone size).
+ */
+export const PLAY_LAYOUT_PHONE: Record<string, string> = {
+  lrx0: '945',
+  lry0: '111',
+  lrx1: '-294',
+  lry1: '22',
+  lm: '120',
+  lhx1: '-7',
+  lhy1: '61',
+  lrs0: '1.60',
+  lrs1: '1.35',
+  lex: '-1101',
+  ley: '38',
+  les: '1.35',
+  lbx: '0',
+  lsely: '13',
+  lmdbdx: '340',
+  lmdbs: '1.75',
+  lsel: '2.45',
+  lselx: '600',
 };
 
 /**

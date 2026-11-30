@@ -11,6 +11,7 @@
  * the lab's preview switches (anything ending in `pv`: lpv, lcpv, lenpv ...).
  *
  *   npm run board -- "http://localhost:3000/board-lab?les=0.8&lex=-1281&lry0=151"
+ *   npm run board -- --phone "<url>"   bake into the phone overlay instead
  *   npm run board -- --dry "les=0.8&lex=-1281"      show the changes, write nothing
  */
 const fs = require('fs');
@@ -25,6 +26,8 @@ const FILE = path.join(
 );
 const args = process.argv.slice(2);
 const dry = args.includes('--dry');
+// `--phone` bakes into PLAY_LAYOUT_PHONE (laid over PLAY_LAYOUT on a phone).
+const NAME = args.includes('--phone') ? 'PLAY_LAYOUT_PHONE' : 'PLAY_LAYOUT';
 const input = args.find((a) => !a.startsWith('--'));
 if (!input) {
   console.error('Usage: npm run board -- [--dry] "<board-lab url or query>"');
@@ -40,10 +43,10 @@ const params = new URL(
 // The lab's old `dev=` (screen size) param is not a layout knob.
 
 let src = fs.readFileSync(FILE, 'utf8');
-const start = src.indexOf('export const PLAY_LAYOUT:');
+const start = src.indexOf(`export const ${NAME}:`);
 const end = start < 0 ? -1 : src.indexOf('\n};', start);
 if (end < 0 || start < 0) {
-  console.error('Could not find PLAY_LAYOUT in ' + FILE);
+  console.error(`Could not find ${NAME} in ` + FILE);
   process.exit(1);
 }
 let block = src.slice(start, end);

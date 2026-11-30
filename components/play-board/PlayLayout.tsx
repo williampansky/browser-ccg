@@ -1,7 +1,7 @@
 import { useRouter } from 'next/router';
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
-import { buildLayoutCss, PLAY_LAYOUT } from './layout-css';
+import { buildLayoutCss, PLAY_LAYOUT, PLAY_LAYOUT_PHONE } from './layout-css';
 import { RotatePrompt } from './RotatePrompt';
 import { lpanFor, useSidebarMode } from './sidebar-mode';
 import { useIsPhone } from './use-is-phone';
@@ -30,7 +30,11 @@ export const PlayLayout = ({ children }: { children: ReactNode }) => {
     if (/^l[a-z0-9]+$/.test(key))
       overrides[key] = Array.isArray(value) ? value[0] : (value ?? '');
   });
-  const params = { ...PLAY_LAYOUT, ...overrides };
+  const params = {
+    ...PLAY_LAYOUT,
+    ...(isPhone ? PLAY_LAYOUT_PHONE : {}),
+    ...overrides,
+  };
   // The player's own choice of connected or separate log and deck (the menu)
   // wins over the saved layout, but not over an `lpan` in the URL.
   if (query.lpan === undefined) {
