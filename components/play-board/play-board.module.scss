@@ -1225,7 +1225,8 @@ $po-green: var(--po-c, #5fd16a);
 }
 
 .castSize {
-  transform: scale(var(--cast-size, 1));
+  // --hand-base is table width / 1000, so the card keeps its share of the table.
+  transform: scale(calc(var(--cast-size, 1) * var(--hand-base, 1)));
   transform-origin: left center;
 }
 

@@ -3853,7 +3853,10 @@ export const PlayBoard = ({
             castFx.owner === me ? styles.castMine : styles.castFoe,
           )}
         >
-          <div className={styles.castSize}>
+          <div
+            className={styles.castSize}
+            style={{ ['--hand-base' as string]: baseNow }}
+          >
             <CardFace card={castFx.card} width={190} art={castFx.art} />
           </div>
         </div>
