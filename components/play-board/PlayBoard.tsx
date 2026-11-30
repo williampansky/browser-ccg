@@ -3894,23 +3894,25 @@ export const PlayBoard = ({
         </div>
       )}
 
-      <div className={styles.panelButtons}>
-        <Button
-          aria-pressed={sidePanel === 'log'}
-          onClick={() => setSidePanel(sidePanel === 'log' ? null : 'log')}
-        >
-          Log
-        </Button>
-        <Button
-          aria-pressed={sidePanel === 'deck'}
-          onClick={() => setSidePanel(sidePanel === 'deck' ? null : 'deck')}
-        >
-          Deck
+      <div className={styles.topButtons}>
+        <div className={styles.panelButtons}>
+          <Button
+            aria-pressed={sidePanel === 'log'}
+            onClick={() => setSidePanel(sidePanel === 'log' ? null : 'log')}
+          >
+            Log
+          </Button>
+          <Button
+            aria-pressed={sidePanel === 'deck'}
+            onClick={() => setSidePanel(sidePanel === 'deck' ? null : 'deck')}
+          >
+            Deck
+          </Button>
+        </div>
+        <Button className={styles.menuButton} onClick={() => setMenuOpen(true)}>
+          Menu
         </Button>
       </div>
-      <Button className={styles.menuButton} onClick={() => setMenuOpen(true)}>
-        Menu
-      </Button>
       {inspect && (
         <CardDetailOverlay
           card={inspect}

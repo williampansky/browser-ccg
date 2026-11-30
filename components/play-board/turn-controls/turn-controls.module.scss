@@ -40,3 +40,8 @@
     overflow: visible;
   }
 }
+
+// No room for it on a phone.
+:global(html[data-phone]) .slideWrapper {
+  display: none;
+}
