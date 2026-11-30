@@ -1493,7 +1493,7 @@ export const PlayBoard = ({
         if (from && to) {
           // read now: the target may be dead and gone when the lunge starts
           const vec = aimVector(from, to);
-          const reach = phoneReach(kind, action.target?.kind === 'hero');
+          const reach = phoneReach(action.target?.kind === 'hero');
           if (attackerDies && action.type === 'Attack') {
             const id = action.attackerId;
             setTimeout(() => {
