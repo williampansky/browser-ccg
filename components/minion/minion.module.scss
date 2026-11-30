@@ -8,6 +8,10 @@
   display: block;
   width: calc(var(--m-w) + 25.6 * var(--m-u));
   height: calc(var(--m-h, 128px) + 30.4 * var(--m-u));
+  // The box is bigger than the oval so the badges hang inside it, but the
+  // empty margin around them need not take room: pull the neighbours in (the
+  // badges just overlap the next box's empty edge; 0 = the old spacing).
+  margin: 0 calc(-5 * var(--m-u)) calc(-10.4 * var(--m-u));
   padding: 0;
   border: 0;
   background: none;
