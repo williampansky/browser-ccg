@@ -2,6 +2,7 @@ import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
 import { useEffect, useMemo, useState } from 'react';
 import { heroes, loadHsCards } from '../engine';
+import { DragHandles } from '../components/board-lab/DragHandles';
 import { LabOverlay } from '../components/board-lab/LabOverlay';
 import {
   LabSliders,
@@ -360,6 +361,7 @@ const BoardLab = () => {
     <>
       <style>{css}</style>
       <PlayBoard key={boardKey} lab={lab} />
+      <DragHandles defaults={defaults} q={q} setParams={setParams} />
       {isPreviewOn && (
         <TierPreview
           onClose={() => setIsPreviewOn(false)}

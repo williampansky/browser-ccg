@@ -793,7 +793,7 @@ export const HeroFiguresPanel = ({
     </label>
     {sliders(
       (one(q.herotype) || 'ring') === 'ring'
-        ? ['lfz0', 'lfz1', 'lrx0', 'lry0', 'lrx1', 'lry1']
+        ? ['lfz0', 'lfz1', 'lrx0', 'lry0', 'lrs0', 'lrx1', 'lry1', 'lrs1']
         : ['lfz0', 'lfz1', 'lfw0', 'lfw1', 'lfx0', 'lfy0', 'lfx1', 'lfy1'],
     )}
     <label style={row}>

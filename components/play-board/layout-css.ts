@@ -72,6 +72,8 @@ export const CSS_FNS: Record<string, (v: number) => string> = {
   lfy1: (v) => `${CLS('figFoe')}{--lab-y:calc(${v} * 0.1cqw)}`,
   // The ring hero display has its own offsets: the figure's were tuned for a
   // different shape and would push the ring off screen.
+  lrs0: (v) => `${CLS('figMe')}{scale:${v} !important}`,
+  lrs1: (v) => `${CLS('figFoe')}{scale:${v} !important}`,
   lrx0: (v) => `${CLS('figMe')}{--ring-x:calc(${v} * 0.1cqw)}`,
   lry0: (v) => `${CLS('figMe')}{--ring-y:calc(${v} * 0.1cqw)}`,
   lrx1: (v) => `${CLS('figFoe')}{--ring-x:calc(${v} * 0.1cqw)}`,

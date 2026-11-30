@@ -263,6 +263,8 @@ export const SECTION_KEYS: Record<string, string[]> = {
     'lry0',
     'lrx1',
     'lry1',
+    'lrs0',
+    'lrs1',
     'lfs',
   ],
   'snd-cardPlay': slotKeys('cardPlay'),
