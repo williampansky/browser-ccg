@@ -1238,9 +1238,14 @@ export const buildLayoutCss = (
   // without clicking.
   const sel = Math.min(3, Math.max(1, +one('lsel') || 2));
   const selX = +one('lselx') || 0;
+  // With no `lselx` the card stays above its own place in the hand; with one
+  // (the small screens) it moves to that offset from the hand's middle.
+  const selLeft = one('lselx')
+    ? `calc(${selX}px * var(--zoom))`
+    : 'var(--x)';
   const selY = +one('lsely') || 0;
   const selMoved = one('lsel') || one('lselx') || one('lsely');
-  const selTransform = `transform:translate(calc(${selX}px * var(--zoom)),calc(var(--y-comp) + ${selY}px + (${-(110 * sel + 5)}px + var(--hand-sink)) * var(--zoom))) rotate(0deg) scale(calc(${sel} * var(--zoom))) !important`;
+  const selTransform = `transform:translate(${selLeft},calc(var(--y-comp) + ${selY}px + (${-(110 * sel + 5)}px + var(--hand-sink)) * var(--zoom))) rotate(0deg) scale(calc(${sel} * var(--zoom))) !important`;
   const slotSel = [CLS('slotSelected'), CLS('slotHeld')]
     .flatMap((cls) => [
       `${CLS('handSlot')}${cls}`,
