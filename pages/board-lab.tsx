@@ -56,6 +56,13 @@ import {
   SoundSlotPanel,
   useSoundTuning,
 } from '../components/board-lab/SoundPanel';
+import {
+  FRAMED_PARAM,
+  SIZE_PARAM,
+  SizeBar,
+  SizeFrame,
+  urlForSize,
+} from '../components/board-lab/SizeFrame';
 import { labLayout } from '../components/board-lab/lab-layout';
 import { buildLayoutCss } from '../components/play-board/layout-css';
 
@@ -367,4 +374,32 @@ const BoardLab = () => {
   );
 };
 
-export default BoardLab;
+/**
+ * `?size=<id>` runs the lab inside a frame of that window size; otherwise it
+ * is the plain lab, with a small size bar (hidden inside the frame).
+ */
+const BoardLabPage = () => {
+  const { query, isReady } = useRouter();
+  const sizeId = Array.isArray(query[SIZE_PARAM])
+    ? query[SIZE_PARAM][0]
+    : query[SIZE_PARAM];
+  if (!isReady) return null;
+  if (sizeId) return <SizeFrame sizeId={sizeId} />;
+
+  return (
+    <>
+      <BoardLab />
+      {query[FRAMED_PARAM] === undefined && (
+        <SizeBar
+          current={null}
+          onPick={(id) => {
+            window.location.href = urlForSize(window.location.search, id);
+          }}
+          style={{ bottom: 12, left: 12, position: 'fixed' }}
+        />
+      )}
+    </>
+  );
+};
+
+export default BoardLabPage;
