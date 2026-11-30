@@ -96,7 +96,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 0.75rem;
+  gap: 1.2cqw;
 }
 
 .side {
@@ -104,12 +104,12 @@
   display: flex;
   align-items: stretch;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.8cqw;
 }
 
 .row {
   display: flex;
-  gap: 0.25rem;
+  gap: 0.4cqw;
   // The height of a board minion (8rem oval + caption), so the board does not shift when a side empties.
   // The minion box is the oval plus 10.4 units (minion.module.scss).
   min-height: calc(var(--m-h, 128px) * (1 + 10.4 / 110));
