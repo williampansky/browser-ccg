@@ -134,6 +134,7 @@ import {
   IMPACT_MS,
   lunge,
   lungeBy,
+  phoneReach,
   BIG_HIT_DAMAGE,
   FLIGHT_MS,
   fxMs,
@@ -1492,14 +1493,16 @@ export const PlayBoard = ({
         if (from && to) {
           // read now: the target may be dead and gone when the lunge starts
           const vec = aimVector(from, to);
+          const reach = phoneReach(kind, action.target?.kind === 'hero');
           if (attackerDies && action.type === 'Attack') {
             const id = action.attackerId;
             setTimeout(() => {
               const ghost = nodes.current.get(`g${id}`);
-              if (ghost) lungeBy(ghost, vec, kind);
+              if (ghost) lungeBy(ghost, vec, kind, reach);
             }, 30);
-          } else if (wait > 0) setTimeout(() => lungeBy(from, vec, kind), wait);
-          else lungeBy(from, vec, kind);
+          } else if (wait > 0)
+            setTimeout(() => lungeBy(from, vec, kind, reach), wait);
+          else lungeBy(from, vec, kind, reach);
         }
       } else {
         // Anything else that hurts (a spell) uses the default timing, not the

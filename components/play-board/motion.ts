@@ -234,6 +234,25 @@ export const aimVector = (
   return { x: t.x - a.x, y: t.y - a.y };
 };
 
+/** How far a hero's swing goes on a phone, at a hero and at a minion. */
+const PHONE_HERO_REACH = 0.55;
+const PHONE_MINION_REACH = 0.45;
+
+/**
+ * A hero's reach on a phone (the swing overshoots on a small screen), or
+ * undefined to use the tuned one: anything that is not a hero's swing, or any
+ * other screen.
+ */
+export const phoneReach = (
+  kind: SwingKind,
+  isTargetHero: boolean,
+): number | undefined => {
+  const isPhone = document.documentElement.hasAttribute('data-phone');
+  if (kind !== 'hero' || !isPhone) return undefined;
+
+  return isTargetHero ? PHONE_HERO_REACH : PHONE_MINION_REACH;
+};
+
 /**
  * Throws `attacker` along `to` (see `aimVector`) with the swing of its `kind`:
  * a lift, a slam and a settle, its shadow lifting with it. Raises it above its
@@ -244,11 +263,13 @@ export const lungeBy = (
   attacker: HTMLElement,
   to: Point,
   kind: SwingKind = 'minion',
+  reach?: number,
 ): number => {
   if (reducedMotion() || !attacker.animate || !attacker.isConnected) return 0;
   const prev = attacker.style.zIndex;
   attacker.style.zIndex = '60';
-  const swing = getSwing(kind);
+  const swing =
+    reach === undefined ? getSwing(kind) : { ...getSwing(kind), reach };
   const anim = attacker.animate(swingFrames(to, swing), {
     duration: swing.totalMs,
   });
