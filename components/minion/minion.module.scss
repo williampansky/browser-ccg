@@ -7,11 +7,11 @@
   position: relative;
   display: block;
   width: calc(var(--m-w) + 25.6 * var(--m-u));
-  height: calc(var(--m-h, 128px) + 30.4 * var(--m-u));
-  // The box is bigger than the oval so the badges hang inside it, but the
-  // empty margin around them need not take room: pull the neighbours in (the
-  // badges just overlap the next box's empty edge; 0 = the old spacing).
-  margin: 0 calc(-5 * var(--m-u)) calc(-10.4 * var(--m-u));
+  // The box ends where the badges do (they hang 3.2 units below the oval), so
+  // the button is no taller than what shows. The side margins pull the
+  // neighbours in (the badges just overlap the next box's empty edge).
+  height: calc(var(--m-h, 128px) + 10.4 * var(--m-u));
+  margin: 0 calc(-5 * var(--m-u));
   padding: 0;
   border: 0;
   background: none;
@@ -52,7 +52,7 @@
 .dust {
   position: absolute;
   left: 50%;
-  bottom: calc(22.4 * var(--m-u));
+  bottom: calc(2.4 * var(--m-u));
   width: var(--m-w);
   height: calc(var(--m-w) * 0.3);
   border-radius: 50%;
@@ -353,7 +353,7 @@
 // Attack (sword) bottom left, Health (shield) bottom right, the PNG badges the framed cards use.
 .stat {
   position: absolute;
-  bottom: calc(20 * var(--m-u));
+  bottom: 0;
   width: calc(40 * var(--m-u));
   height: calc(40 * var(--m-u));
   display: flex;

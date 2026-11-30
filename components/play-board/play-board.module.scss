@@ -111,9 +111,8 @@
   display: flex;
   gap: 0.25rem;
   // The height of a board minion (8rem oval + caption), so the board does not shift when a side empties.
-  min-height: calc(
-    var(--m-h, 128px) * (1 + 20 / 110)
-  ); // 30.4 less the 10.4 the minion boxes are pulled up (minion.module.scss)
+  // The minion box is the oval plus 10.4 units (minion.module.scss).
+  min-height: calc(var(--m-h, 128px) * (1 + 10.4 / 110));
   flex-wrap: wrap;
   justify-content: center;
 }
