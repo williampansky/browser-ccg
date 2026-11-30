@@ -54,7 +54,7 @@ export const CSS_FNS: Record<string, (v: number) => string> = {
   // table, `--panel-cap` leaves room for them, so on a narrower window the table
   // (and with it everything that scales with its width) shrinks to fit.
   lw: (v) =>
-    `${CLS('table')}{max-width:min(${v}px, var(--panel-cap, 100vw)) !important}`,
+    `${CLS('table')}{max-width:min(${v}px, var(--panel-cap, 100vw), calc((100vh - 2rem) * var(--table-aspect, 1.35))) !important}`,
   lhs: (v) => `${CLS('hand')}{--hand-sink:${v}px !important}`,
   lhw0: (v) =>
     `${CLS('hand')}{--hand-zoom:calc(${v / 144} * var(--hand-base, 1)) !important}`,

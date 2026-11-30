@@ -76,7 +76,13 @@
   isolation: isolate; // so the cast-area overlay (z-index -1) sits behind the board's contents, not behind the page
   flex: 1;
   --panel-cap: 100vw; // the log and deck are popups here, so no room is reserved
-  max-width: min(70rem, var(--panel-cap));
+  // The contents are about 0.72 as tall as the table is wide, so a short
+  // window (a phone on its side) caps the width to keep the bottom on screen.
+  max-width: min(
+    70rem,
+    var(--panel-cap),
+    calc((100vh - 2rem) * var(--table-aspect, 1.35))
+  );
   --ru: 0.1cqw; // one unit = 1px at a 1000px table (the hero ring uses it)
   container-type: inline-size; // lm, lg and ls size things in cqw of the table
   margin: 0 auto;
