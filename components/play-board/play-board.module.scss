@@ -1352,8 +1352,10 @@ $po-green: var(--po-c, #5fd16a);
   --hot: 0px;
   position: absolute;
   left: 50%;
+  // The row is 202px * --hand-base tall (the table's scale), the card box 202px.
   top: calc(
-    202px - 202px * var(--zoom) + (var(--drop) + var(--hand-sink)) * var(--zoom)
+    202px * var(--hand-base, 1) - 202px * var(--zoom) +
+      (var(--drop) + var(--hand-sink)) * var(--zoom)
   );
   bottom: -400px;
   width: calc(
@@ -1382,7 +1384,7 @@ $po-green: var(--po-c, #5fd16a);
 .handHitHot {
   --hot: calc(var(--h-hot-px, 0px) * var(--zoom));
   top: calc(
-    101px + 101px * (1 - var(--zoom)) +
+    202px * var(--hand-base, 1) - 101px + 101px * (1 - var(--zoom)) +
       (var(--h-lift, -170px) + var(--hand-sink)) * var(--zoom) - 101px *
       var(--h-hov, 1.5) * var(--zoom)
   );
