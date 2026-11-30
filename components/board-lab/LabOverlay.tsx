@@ -25,8 +25,18 @@ export const LabOverlay = ({
       const saved = JSON.parse(
         window.localStorage.getItem('ccg.boardlab.pos') ?? 'null',
       );
+      // A position saved in a bigger window can be off screen in this one.
       if (saved && typeof saved.x === 'number' && typeof saved.y === 'number')
-        setPos(saved);
+        setPos({
+          x: Math.min(
+            Math.max(0, saved.x),
+            Math.max(0, window.innerWidth - 260),
+          ),
+          y: Math.min(
+            Math.max(0, saved.y),
+            Math.max(0, window.innerHeight - 30),
+          ),
+        });
     } catch {
       /* no saved position */
     }
@@ -40,7 +50,8 @@ export const LabOverlay = ({
       window.localStorage.getItem('ccg.boardlab.width') ?? '',
       10,
     );
-    if (saved >= 200 && saved <= 1000) setWidth(saved);
+    if (saved >= 200 && saved <= 1000)
+      setWidth(Math.min(saved, Math.max(200, window.innerWidth - 60)));
   }, []);
   const startResize = (e: React.PointerEvent<HTMLDivElement>) => {
     resize.current = { x: e.clientX, w: width };
