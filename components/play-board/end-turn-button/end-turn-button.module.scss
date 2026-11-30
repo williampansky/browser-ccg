@@ -54,8 +54,8 @@ $end-turn-disabled-look: (
   top: 50%;
   translate: calc(var(--mid-bpsx, 0px) + var(--mid-bdx, 0px))
     calc(var(--mid-bpsy, 0px) + var(--mid-bdy, 0px));
-  padding: var(--mid-by, 8px) var(--mid-bx, 19px);
-  border-radius: var(--mid-br, 6px);
+  padding: var(--mid-by, 0.8cqw) var(--mid-bx, 1.9cqw);
+  border-radius: var(--mid-br, 0.6cqw);
   border: 1px solid var(--mid-bb, #5a8cf0);
   background: var(--mid-bc, #3b6fd4);
   color: var(--mid-bt, inherit);
@@ -113,12 +113,15 @@ $end-turn-disabled-look: (
   z-index: 1;
   appearance: none;
   position: absolute;
-  top: -31px;
+  // Sized in table units like the rest of the board, and scaled by the lab's
+  // End turn size (`lmdbs`); move right / down (`lmdbdx`, `lmdbdy`) nudge it.
+  top: calc(-31 * var(--ru) * var(--mid-bs, 1));
   left: auto;
   right: 0;
   bottom: 0;
-  height: 60px;
-  width: 155px;
+  height: calc(60 * var(--ru) * var(--mid-bs, 1));
+  width: calc(155 * var(--ru) * var(--mid-bs, 1));
+  translate: var(--mid-bdx, 0px) var(--mid-bdy, 0px);
   cursor: pointer;
   --end-turn-text: #ffffff;
   --end-turn-stroke: #3c1605;
@@ -133,7 +136,7 @@ $end-turn-disabled-look: (
   cursor: pointer;
   transition: background 50ms ease;
   font-family: 'Carter One', Arial, Helvetica, sans-serif;
-  font-size: 1rem;
+  font-size: calc(16 * var(--ru) * var(--mid-bs, 1));
   font-style: normal;
   -webkit-text-stroke: 0.2em var(--end-turn-stroke);
   paint-order: stroke fill;
@@ -144,7 +147,7 @@ $end-turn-disabled-look: (
     --end-turn-text: #{map.get($end-turn-disabled-look, text)};
     --end-turn-stroke: #{map.get($end-turn-disabled-look, stroke)};
     pointer-events: none;
-    font-size: 0.95rem;
+    font-size: calc(15.2 * var(--ru) * var(--mid-bs, 1));
     background-image: url('/images/board-assets/end-turn-button/gray.png');
   }
 }

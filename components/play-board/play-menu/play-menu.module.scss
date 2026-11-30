@@ -78,3 +78,44 @@
   padding-top: 0.25rem;
   font-size: 0.9rem;
 }
+
+// A phone is short: the menu scrolls inside the window and puts the settings
+// beside Resume / New game / Concede instead of under them.
+:global(html[data-phone]) {
+  .menu {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    column-gap: 0.75rem;
+    row-gap: 0.4rem;
+    max-width: min(40rem, calc(100vw - 1rem));
+    max-height: calc(100dvh - 1rem);
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    padding: 0.6rem 0.75rem;
+  }
+
+  .menuHead {
+    grid-column: 1;
+  }
+
+  .menuPrimary {
+    grid-column: 1;
+    padding-top: 0.4rem;
+    padding-bottom: 0.4rem;
+    font-size: 0.95rem;
+  }
+
+  .menuPair {
+    grid-column: 1;
+  }
+
+  .menuGroup {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+
+  .menuLinks {
+    grid-column: 1 / -1;
+  }
+}

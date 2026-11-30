@@ -5,13 +5,15 @@ $energy: #4aa3ff;
 $bonus: #ffd45e;
 
 .bar {
+  font-size: calc(16 * var(--ru));
   --team: #{$green};
   align-self: center;
   display: flex;
   align-items: center;
-  gap: 1rem;
-  min-width: 30rem;
-  padding: 0.55rem 1rem 0.55rem 0.7rem;
+  gap: calc(16 * var(--ru));
+  min-width: calc(480 * var(--ru));
+  padding: calc(8.8 * var(--ru)) calc(16 * var(--ru)) calc(8.8 * var(--ru))
+    calc(11.2 * var(--ru));
   background: linear-gradient(180deg, #2a2f40, #202431);
   border: 2px solid #343846;
   border-radius: 999px 14px 14px 999px; // the avatar end is a full round, so the bar reads as one piece with it
@@ -64,10 +66,10 @@ $bonus: #ffd45e;
   --ring: #3ddc84;
   position: relative;
   flex: none;
-  width: 4.6rem;
-  height: 4.6rem;
+  width: calc(73.6 * var(--ru));
+  height: calc(73.6 * var(--ru));
   border-radius: 50%;
-  padding: 5px;
+  padding: calc(5 * var(--ru));
   background: conic-gradient(var(--ring) var(--fill, 360deg), #11131a 0);
   box-shadow: 0 2px 6px #0008;
 }
@@ -98,7 +100,7 @@ $bonus: #ffd45e;
     #11131a 130%
   );
   color: #0b0d12;
-  font-size: 1.7rem;
+  font-size: calc(27.2 * var(--ru));
   font-weight: 800;
   text-shadow: 0 1px 0 #fff6;
 }
@@ -114,46 +116,46 @@ $bonus: #ffd45e;
 .hp {
   position: absolute;
   left: 50%;
-  bottom: -0.5rem;
+  bottom: calc(-8 * var(--ru));
   transform: translateX(-50%);
-  min-width: 2rem;
-  padding: 0 0.4rem;
+  min-width: calc(32 * var(--ru));
+  padding: 0 calc(6.4 * var(--ru));
   border-radius: 999px;
   background: #11131a;
   border: 2px solid var(--ring);
   color: #fff;
   font-weight: 800;
-  line-height: 1.5rem;
+  line-height: calc(24 * var(--ru));
   text-align: center;
 }
 
 .armor {
   position: absolute;
-  top: -0.3rem;
-  right: -0.4rem;
-  width: 1.6rem;
-  height: 1.8rem;
+  top: calc(-4.8 * var(--ru));
+  right: calc(-6.4 * var(--ru));
+  width: calc(25.6 * var(--ru));
+  height: calc(28.8 * var(--ru));
   // a small shield
   clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%);
   background: linear-gradient(180deg, #cfd6e6, #7f8aa3);
   color: #11131a;
-  font-size: 0.85rem;
+  font-size: calc(13.6 * var(--ru));
   font-weight: 800;
-  line-height: 1.5rem;
+  line-height: calc(24 * var(--ru));
   text-align: center;
 }
 
 .info {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: calc(4.8 * var(--ru));
   min-width: 0;
 }
 
 .nameRow {
   display: flex;
   align-items: baseline;
-  gap: 0.5rem;
+  gap: calc(8 * var(--ru));
 
   strong {
     color: var(--team);
@@ -162,7 +164,7 @@ $bonus: #ffd45e;
 }
 
 .turn {
-  font-size: 0.75rem;
+  font-size: calc(12 * var(--ru));
   font-style: normal;
   color: #aab;
 }
@@ -171,16 +173,16 @@ $bonus: #ffd45e;
 .energy {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: calc(8 * var(--ru));
 }
 
 .pips {
   display: flex;
-  gap: 3px;
+  gap: calc(3 * var(--ru));
 
   i {
-    width: 0.8rem;
-    height: 1.1rem;
+    width: calc(12.8 * var(--ru));
+    height: calc(17.6 * var(--ru));
     border-radius: 3px;
     transform: skewX(-12deg);
   }
@@ -214,53 +216,53 @@ $bonus: #ffd45e;
 .mystery {
   position: relative;
   align-self: center;
-  padding: 1px 7px;
+  padding: calc(1 * var(--ru)) calc(7 * var(--ru));
   border-radius: 999px;
   border: 1px solid #9b7bd4;
   background: rgba(155, 123, 212, 0.18);
   color: #d8c8f5;
-  font-size: 0.72rem;
+  font-size: calc(11.52 * var(--ru));
   font-weight: 700;
   white-space: nowrap;
 }
 
 .counts {
   display: flex;
-  gap: 0.9rem;
-  font-size: 0.85rem;
+  gap: calc(14.4 * var(--ru));
+  font-size: calc(13.6 * var(--ru));
   color: #aab;
 
   span {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
+    gap: calc(4.8 * var(--ru));
   }
 }
 
 // Deck icon: a little stack of cards. Hand icon: two fanned cards.
 .iconDeck {
-  width: 0.65rem;
-  height: 0.85rem;
+  width: calc(10.4 * var(--ru));
+  height: calc(13.6 * var(--ru));
   border-radius: 2px;
   background: #aab;
   box-shadow:
     2px -2px 0 -0px #7d8499,
     4px -4px 0 0 #565c70;
-  margin-right: 0.25rem;
+  margin-right: calc(4 * var(--ru));
 }
 
 .iconHand {
   position: relative;
-  width: 0.9rem;
-  height: 0.85rem;
+  width: calc(14.4 * var(--ru));
+  height: calc(13.6 * var(--ru));
 
   &::before,
   &::after {
     content: '';
     position: absolute;
     bottom: 0;
-    width: 0.5rem;
-    height: 0.8rem;
+    width: calc(8 * var(--ru));
+    height: calc(12.8 * var(--ru));
     border-radius: 2px;
     background: #aab;
   }
@@ -282,9 +284,9 @@ $bonus: #ffd45e;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.25rem;
-  min-width: 6.5rem;
-  padding: 0.35rem 0.7rem;
+  gap: calc(4 * var(--ru));
+  min-width: calc(104 * var(--ru));
+  padding: calc(5.6 * var(--ru)) calc(11.2 * var(--ru));
   border: 1px solid #5a4a2e;
   border-radius: 8px;
   background: #2d2a22;
@@ -312,8 +314,8 @@ $bonus: #ffd45e;
 }
 
 .weaponName {
-  font-size: 0.75rem;
-  max-width: 8rem;
+  font-size: calc(12 * var(--ru));
+  max-width: calc(128 * var(--ru));
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -321,13 +323,13 @@ $bonus: #ffd45e;
 
 .weaponStats {
   display: flex;
-  gap: 0.35rem;
+  gap: calc(5.6 * var(--ru));
 
   b {
-    min-width: 1.7rem;
+    min-width: calc(27.2 * var(--ru));
     border-radius: 6px;
-    font-size: 1rem;
-    line-height: 1.5rem;
+    font-size: calc(16 * var(--ru));
+    line-height: calc(24 * var(--ru));
     text-align: center;
     color: #0b0d12;
   }
@@ -342,7 +344,7 @@ $bonus: #ffd45e;
 }
 
 .disabled {
-  font-size: 0.7rem;
+  font-size: calc(11.2 * var(--ru));
   font-weight: 700;
   color: #ff8a8a;
 }
@@ -354,13 +356,13 @@ $bonus: #ffd45e;
   left: 0;
   bottom: calc(100% + 6px);
   width: max-content;
-  max-width: 240px;
+  max-width: calc(240 * var(--ru));
   padding: 6px 9px;
   border-radius: 6px;
   background: #0d0f14;
   border: 1px solid #9b7bd4;
   color: #e8eaf2;
-  font-size: 0.78rem;
+  font-size: calc(12.48 * var(--ru));
   font-weight: 400;
   white-space: normal;
   z-index: 40;

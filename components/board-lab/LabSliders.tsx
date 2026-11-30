@@ -1,8 +1,7 @@
 import type { ParsedUrlQuery } from 'querystring';
 import { useEffect, useState } from 'react';
-import { inheritedFrom } from '../play-board/layout-css';
 import { NUMS, one, row, wide } from './lab-model';
-import { getLabTier, labLayout } from './lab-tier';
+import { labLayout } from './lab-layout';
 
 /**
  * What the board uses when a knob has no override: measured from the DOM, so an
@@ -46,8 +45,6 @@ export const LabSliders = ({
   defaults: Record<string, number>;
   setParams: (changes: Record<string, string | null>) => void;
 }) => {
-  const tier = getLabTier();
-
   return (
     <>
       {NUMS.filter((n) => keys.includes(n.key)).map((n) => {
@@ -67,12 +64,6 @@ export const LabSliders = ({
             />
             {!own && !labLayout()[n.key] && defaults[n.key] !== undefined && (
               <span style={{ color: '#9aa3b8' }}> (default)</span>
-            )}
-            {!own && tier !== 'large' && inheritedFrom(tier, n.key) && (
-              <span style={{ color: '#9aa3b8' }}>
-                {' '}
-                (from {inheritedFrom(tier, n.key)})
-              </span>
             )}
             {own && (
               <a

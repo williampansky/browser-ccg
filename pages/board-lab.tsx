@@ -2,6 +2,7 @@ import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
 import { useEffect, useMemo, useState } from 'react';
 import { heroes, loadHsCards } from '../engine';
+import { DragHandles } from '../components/board-lab/DragHandles';
 import { LabOverlay } from '../components/board-lab/LabOverlay';
 import {
   LabSliders,
@@ -55,10 +56,16 @@ import {
   SoundSlotPanel,
   useSoundTuning,
 } from '../components/board-lab/SoundPanel';
-import { TierPreview } from '../components/board-lab/TierPreview';
-import { LabTierSwitch } from '../components/board-lab/LabTierSwitch';
-import { labLayout, setLabTier } from '../components/board-lab/lab-tier';
+import {
+  FRAMED_PARAM,
+  SIZE_PARAM,
+  SizeBar,
+  SizeFrame,
+  urlForSize,
+} from '../components/board-lab/SizeFrame';
+import { labLayout } from '../components/board-lab/lab-layout';
 import { buildLayoutCss } from '../components/play-board/layout-css';
+import { useIsPhone } from '../components/play-board/use-is-phone';
 
 // The real /play board (client only, like /play itself).
 const PlayBoard = dynamic(
@@ -86,9 +93,17 @@ const { cards } = loadHsCards();
 
 const BoardLab = () => {
   const router = useRouter();
+  const isPhone = useIsPhone();
+
+  // The stylesheet's phone rules key off this, as on /play (see `PlayLayout`).
+  useEffect(() => {
+    if (isPhone) document.documentElement.setAttribute('data-phone', '');
+    else document.documentElement.removeAttribute('data-phone');
+
+    return () => document.documentElement.removeAttribute('data-phone');
+  }, [isPhone]);
+
   const q = router.query;
-  const tier = setLabTier(q.dev);
-  const [isPreviewOn, setIsPreviewOn] = useState(false);
   const { sections, setAllSections, toggleSection } = useLabSections();
   const { tab, setTab, subtab, setSubtab } = useLabTab();
   const defaults = useMeasuredDefaults(q);
@@ -141,7 +156,7 @@ const BoardLab = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router.isReady]);
 
-  // With no layout params the lab shows exactly what /play shows (`labLayout`, for the tier in `dev`);
+  // With no layout params the lab shows exactly what /play shows (`labLayout`);
   // a param in the URL overrides one knob.
   const css = buildLayoutCss({
     ...labLayout(),
@@ -360,20 +375,8 @@ const BoardLab = () => {
     <>
       <style>{css}</style>
       <PlayBoard key={boardKey} lab={lab} />
-      {isPreviewOn && (
-        <TierPreview
-          onClose={() => setIsPreviewOn(false)}
-          query={q}
-          tier={tier}
-        />
-      )}
+      <DragHandles defaults={defaults} q={q} setParams={setParams} />
       <LabOverlay onSetAll={setAllSections}>
-        <LabTierSwitch
-          isPreviewOn={isPreviewOn}
-          onPreviewToggle={() => setIsPreviewOn(!isPreviewOn)}
-          setParams={setParams}
-          tier={tier}
-        />
         <LabTabBar tab={tab} onTab={setTab} />
         <LabSubTabBar tab={tab} subtab={subtab} onSubtab={setSubtab} />
         {sectionsFor(tab, subtab).map((id) => panels[id])}
@@ -382,4 +385,32 @@ const BoardLab = () => {
   );
 };
 
-export default BoardLab;
+/**
+ * `?size=<id>` runs the lab inside a frame of that window size; otherwise it
+ * is the plain lab, with a small size bar (hidden inside the frame).
+ */
+const BoardLabPage = () => {
+  const { query, isReady } = useRouter();
+  const sizeId = Array.isArray(query[SIZE_PARAM])
+    ? query[SIZE_PARAM][0]
+    : query[SIZE_PARAM];
+  if (!isReady) return null;
+  if (sizeId) return <SizeFrame sizeId={sizeId} />;
+
+  return (
+    <>
+      <BoardLab />
+      {query[FRAMED_PARAM] === undefined && (
+        <SizeBar
+          current={null}
+          onPick={(id) => {
+            window.location.href = urlForSize(window.location.search, id);
+          }}
+          style={{ bottom: 8, left: 160, position: 'fixed' }}
+        />
+      )}
+    </>
+  );
+};
+
+export default BoardLabPage;

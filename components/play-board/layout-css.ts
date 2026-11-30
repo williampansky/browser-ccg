@@ -4,6 +4,7 @@
  * `PLAY_LAYOUT` (the saved "wip" preset from the lab). Param names are the
  * lab's URL keys (see the header comment in pages/board-lab.tsx).
  */
+
 export const CLS = (name: string) => `[class*="play-board_${name}__"]`;
 export const SLOT = '[class*="minion_slot__"]';
 export const OVAL = '[class*="minion_oval__"]';
@@ -33,23 +34,35 @@ export const CSS_FNS: Record<string, (v: number) => string> = {
   lshhovy: (v) => `${SLOT}{--sh-hov-y:${v}px}`,
   lshhovb: (v) => `${SLOT}{--sh-hov-b:${v}px}`,
   lshhova: (v) => `${SLOT}{--sh-hov-a:${v}}`,
-  lm: (v) => `${CLS('row')}{--m-h:${v}px !important}`,
-  lg: (v) => `${CLS('row')}{gap:${v}px !important}`,
-  ls: (v) => `${CLS('table')},${CLS('center')}{gap:${v}px !important}`,
+  // Step 2 of the relative-layout plan: lm, lg and ls are in tenths of a
+  // percent of the table's width (0.1cqw; the table is a size container), so
+  // at the baked 1000 px table they equal the old px values and the board now
+  // scales with the table. A container cannot use its own cq units, so the
+  // table's own gap stays in px (it follows the section gap through `ls`).
+  lm: (v) =>
+    `${CLS('row')}{--m-h:calc(${v} * 0.1cqw) !important}`,
+  lg: (v) => `${CLS('row')}{gap:calc(${v} * 0.1cqw) !important}`,
+  ls: (v) =>
+    `${CLS('table')}{gap:${v}px !important}${CLS('center')}{gap:calc(${v} * 0.1cqw) !important}`,
   // Shifts the whole board (table, hand, hero figures, energy bar: all of them
   // sit relative to the table) sideways by v px, by padding one side of the
   // page by twice that. The side panels are fixed and do not move.
   lbx: (v) =>
     `${CLS('page')}{padding-${v < 0 ? 'right' : 'left'}:calc(1rem + ${2 * Math.abs(v)}px) !important}`,
-  lw: (v) => `${CLS('table')}{max-width:${v}px !important}`,
+  // A cap, not a fixed width: where the log and deck panels sit beside the
+  // table, `--panel-cap` leaves room for them, so on a narrower window the table
+  // (and with it everything that scales with its width) shrinks to fit.
+  lw: (v) =>
+    `${CLS('table')}{max-width:min(${v}px, var(--panel-cap, 100vw), calc((100vh - 2rem) * var(--table-aspect, 1.35))) !important}`,
   lhs: (v) => `${CLS('hand')}{--hand-sink:${v}px !important}`,
-  lhw0: (v) => `${CLS('hand')}{--hand-zoom:${v / 144} !important}`,
+  lhw0: (v) =>
+    `${CLS('hand')}{--hand-zoom:calc(${v / 144} * var(--hand-base, 1)) !important}`,
   lhw1: (v) =>
-    `${CLS('cardBack')}{width:${v}px !important;height:${(v * 9.5) / 9}px !important;margin-left:${(-v * 2.5) / 9}px !important;margin-right:${(-v * 2.5) / 9}px !important}`,
+    `${CLS('cardBack')}{width:calc(${v} * 0.1cqw) !important;height:calc(${(v * 202) / 144} * 0.1cqw) !important;margin-left:calc(${(-v * 2.5) / 9} * 0.1cqw) !important;margin-right:calc(${(-v * 2.5) / 9} * 0.1cqw) !important}`,
   lfw0: (v) =>
-    `${CLS('figMe')}{width:${v}px !important;--figW:${v}px !important}`,
+    `${CLS('figMe')}{width:calc(${v} * 0.1cqw) !important;--figW:calc(${v} * 0.1cqw) !important}`,
   lfw1: (v) =>
-    `${CLS('figFoe')}{width:${v}px !important;--figW:${v}px !important}`,
+    `${CLS('figFoe')}{width:calc(${v} * 0.1cqw) !important;--figW:calc(${v} * 0.1cqw) !important}`,
   // An overall size for the whole hero (figure or ring) as a percentage, via
   // the individual `scale` property so it composes with the offsets. It
   // shrinks toward the corner the hero is anchored to (see `lfs`).
@@ -57,16 +70,25 @@ export const CSS_FNS: Record<string, (v: number) => string> = {
     `${CLS('figMe')}{scale:${v / 100} !important;transform-origin:0 100% !important}`,
   lfz1: (v) =>
     `${CLS('figFoe')}{scale:${v / 100} !important;transform-origin:0 0 !important}`,
-  lfx0: (v) => `${CLS('figMe')}{--lab-x:${v}px}`,
-  lfy0: (v) => `${CLS('figMe')}{--lab-y:${v}px}`,
-  lfx1: (v) => `${CLS('figFoe')}{--lab-x:${v}px}`,
-  lfy1: (v) => `${CLS('figFoe')}{--lab-y:${v}px}`,
+  // Hand positions: an offset in 0.1cqw via the individual `translate`
+  // property (the cards inside use `transform`, so the two compose).
+  lhx0: (v) => `${CLS('hand')}{translate:calc(${v} * 0.1cqw) var(--lab-hy, 0)}`,
+  lhy0: (v) => `${CLS('hand')}{--lab-hy:calc(${v} * 0.1cqw)}`,
+  lhx1: (v) =>
+    `${CLS('backs')}{translate:calc(${v} * 0.1cqw) var(--lab-hy, 0)}`,
+  lhy1: (v) => `${CLS('backs')}{--lab-hy:calc(${v} * 0.1cqw)}`,
+  lfx0: (v) => `${CLS('figMe')}{--lab-x:calc(${v} * 0.1cqw)}`,
+  lfy0: (v) => `${CLS('figMe')}{--lab-y:calc(${v} * 0.1cqw)}`,
+  lfx1: (v) => `${CLS('figFoe')}{--lab-x:calc(${v} * 0.1cqw)}`,
+  lfy1: (v) => `${CLS('figFoe')}{--lab-y:calc(${v} * 0.1cqw)}`,
   // The ring hero display has its own offsets: the figure's were tuned for a
   // different shape and would push the ring off screen.
-  lrx0: (v) => `${CLS('figMe')}{--ring-x:${v}px}`,
-  lry0: (v) => `${CLS('figMe')}{--ring-y:${v}px}`,
-  lrx1: (v) => `${CLS('figFoe')}{--ring-x:${v}px}`,
-  lry1: (v) => `${CLS('figFoe')}{--ring-y:${v}px}`,
+  lrs0: (v) => `${CLS('figMe')}{scale:${v} !important}`,
+  lrs1: (v) => `${CLS('figFoe')}{scale:${v} !important}`,
+  lrx0: (v) => `${CLS('figMe')}{--ring-x:calc(${v} * 0.1cqw)}`,
+  lry0: (v) => `${CLS('figMe')}{--ring-y:calc(${v} * 0.1cqw)}`,
+  lrx1: (v) => `${CLS('figFoe')}{--ring-x:calc(${v} * 0.1cqw)}`,
+  lry1: (v) => `${CLS('figFoe')}{--ring-y:calc(${v} * 0.1cqw)}`,
   lml: (v) => `${SLOT}{--sel-lift:${v}px}`,
   lms: (v) => `${SLOT}{--sel-scale:${v}}`,
   lmh: (v) => `${SLOT}{--aim-scale:${v}}`,
@@ -159,8 +181,8 @@ export const CSS_FNS: Record<string, (v: number) => string> = {
   ldx: (v) => `${CLS('deckView')}{--lab-x:${v}px}`,
   ldy: (v) => `${CLS('deckView')}{--lab-y:${v}px}`,
   les: (v) => `${BAR}{scale:${v} !important}`,
-  lex: (v) => `${BAR}{--lab-x:${v}px}`,
-  ley: (v) => `${BAR}{--lab-y:${v}px}`,
+  lex: (v) => `${BAR}{--lab-x:calc(${v} * 0.1cqw)}`,
+  ley: (v) => `${BAR}{--lab-y:calc(${v} * 0.1cqw)}`,
   // Green "play this" overlays: outline width / radius, fill strength (%) idle
   // / hovered / landing gap, gap width, dashed (1) or solid (0), hand glow.
   lpow: (v) => `${CLS('page')}{--po-w:${v}px}`,
@@ -201,12 +223,12 @@ export const CSS_FNS: Record<string, (v: number) => string> = {
   lflt: (v) => `${CLS('page')}{--felt-tint-a:${v}}`,
   lfla: (v) => `${CLS('page')}{--felt-glow-a:${v}}`,
   lflra: (v) => `${CLS('page')}{--felt-rim-a:${v}}`,
-  lflr: (v) => `${CLS('page')}{--felt-r:${v}px}`,
+  lflr: (v) => `${CLS('page')}{--felt-r:calc(${v} * 0.1cqw)}`,
   lflw: (v) => `${CLS('page')}{--felt-rw:${v}px}`,
   lfli: (v) => `${CLS('page')}{--felt-in:${v}}`,
   lflo: (v) => `${CLS('page')}{--felt-out:${v}}`,
-  lflx: (v) => `${CLS('page')}{--felt-x:${v}px}`,
-  lfly: (v) => `${CLS('page')}{--felt-y:${v}px}`,
+  lflx: (v) => `${CLS('page')}{--felt-x:calc(${v} * 0.1cqw)}`,
+  lfly: (v) => `${CLS('page')}{--felt-y:calc(${v} * 0.1cqw)}`,
   // End game screen: overlay darkness, fade-in ms, banner size (x).
   leno: (v) => `${CLS('page')}{--end-dark:${v}}`,
   lenf: (v) => `${CLS('page')}{--end-fade:${v}ms}`,
@@ -568,9 +590,18 @@ for (let n = 1; n <= 10; n++)
 for (let n = 1; n <= 10; n++)
   CSS_FNS[`lhdp${n}`] = (v) =>
     `${CLS('hand')}[data-count="${n}"]{--h-dropk:${v}}`;
-MID_KNOBS.forEach(
-  (k) => (CSS_FNS[k.key] = (v) => `${CLS('page')}{${k.cssVar}:${v}${k.unit}}`),
-);
+// A px knob of the middle strip is in 0.1cqw (the same number as px at the
+// 1000 px table the lab is tuned at), so the strip scales with the table.
+// Line thicknesses stay real pixels: a hairline must not go sub-pixel.
+const HAIRLINE_VARS = ['--mid-lw', '--mid-th'];
+MID_KNOBS.forEach((k) => {
+  const isScaled = k.unit === 'px' && !HAIRLINE_VARS.includes(k.cssVar);
+  CSS_FNS[k.key] = (v) => {
+    const value = isScaled ? `calc(${v} * 0.1cqw)` : `${v}${k.unit}`;
+
+    return `${CLS('page')}{${k.cssVar}:${value}}`;
+  };
+});
 /**
  * The lab's preview for the timer bar: how full it is (%), since the lab has no
  * turn clock.
@@ -902,8 +933,8 @@ export const PLAY_LAYOUT: Record<string, string> = {
   lbx: '50',
   ldx: '0',
   les: '0.8',
-  lex: '-1095',
-  ley: '-68',
+  lex: '-1083',
+  ley: '-46',
   lecv: '0',
   lfw0: '235',
   lfw1: '235',
@@ -911,18 +942,18 @@ export const PLAY_LAYOUT: Record<string, string> = {
   lfx1: '-265',
   lfy0: '99',
   lfy1: '-2',
-  lrx0: '-114',
-  lry0: '138',
-  lrx1: '-98',
-  lry1: '12',
+  lrx0: '-133',
+  lry0: '141',
+  lrx1: '-130',
+  lry1: '-14',
   lgw: '310',
   lgx: '2',
   lgy: '-4',
-  lhw0: '126',
+  lhw0: '128',
   lmh: '1.025',
-  lml: '1.5',
+  lml: '4',
   lpan: 'default',
-  ls: '8',
+  ls: '30',
   lsel: '1.85',
   // Minion portrait scale inside the frame: hover (1 = none), selected, speed
   // in ms, centre from the top in %
@@ -931,7 +962,7 @@ export const PLAY_LAYOUT: Record<string, string> = {
   lpsm: '60',
   lpsy: '45',
   lsplit: '30',
-  lw: '1000',
+  lw: '1400',
   // Background: the paper texture on the play surface
   lbgb: '0',
   lbgd: '0.1',
@@ -963,7 +994,7 @@ export const PLAY_LAYOUT: Record<string, string> = {
   lmdbg: '14',
   lmdbh: '1.35',
   lmdtv: '0',
-  lmdty: '5',
+  lmdty: '0',
   lmdtta: '0.05',
   lmdbc: '4c4240',
   lmdbb: '3e302e',
@@ -983,8 +1014,8 @@ export const PLAY_LAYOUT: Record<string, string> = {
   lpogp: '2',
   lpoo: '1',
   lpozo: '0',
-  lg: '10',
-  lhw1: '140',
+  lg: '20',
+  lhw1: '97',
   lm: '110',
   lmdp: '8',
   lmdto: '0.85',
@@ -1050,90 +1081,38 @@ export const PLAY_LAYOUT: Record<string, string> = {
   lswh: '140',
   lswsb: '12',
   lsely: '45',
-};
-
-export type LayoutTier = 'large' | 'medium' | 'small';
-
-export const LAYOUT_TIERS: LayoutTier[] = ['large', 'medium', 'small'];
-
-/**
- * Medium applies in a window this narrow or narrower (a tablet, a small laptop
- * window). Small is a phone and has no query: `PhoneFit` lays a phone's page
- * out at least 1200 px wide and scales it down, so no width query would match
- * it. `PlayLayout` detects the phone itself (`use-is-phone.ts`).
- */
-export const MEDIUM_MEDIA = '(max-width: 1100px)';
-
-/**
- * Knobs that differ on smaller screens, written by `npm run board -- --tier=`.
- * Only the differences go here; a tier also keeps the ones of the tier above
- * it (small inherits medium's).
- */
-export const PLAY_LAYOUT_TIERS: Record<
-  Exclude<LayoutTier, 'large'>,
-  Record<string, string>
-> = {
-  medium: {},
-  small: {
-    lrx1: '-360',
-    lry1: '-10',
-    lfz1: '90',
-    lfz0: '150',
-    lbx: '0',
-    lrx0: '957',
-    lry0: '199',
-    lhs: '75',
-    lhw0: '160',
-    leo: 'v',
-    ley: '-170',
-    lex: '20',
-    les: '1.3',
-    lg: '20',
-    lm: '125',
-    lsel: '1.75',
-    lselx: '-575',
-    lsely: '040',
-    lmdlw: '2',
-    lmdts: '1.25',
-    lmdtw: '600',
-    lmdh: '80',
-    lmdto: '1',
-    lmdtl: '0.2',
-    lmdbs: '1.5',
-    lmdbx: '25',
-    lmdby: '15',
-    lmdbg: '20',
-    lmdth: '10',
-    lmdty: '12',
-    lbgd: '0.15',
-  },
+  lhx1: '-5',
+  lhy1: '73',
+  lms: '1.11',
+  lmdh: '0',
+  lrs0: '1.10',
+  lrs1: '1.00',
 };
 
 /**
- * The saved knobs one tier uses: the base, then each tier's overrides down to
- * and including this one.
+ * Knobs that differ on a phone (a short screen, `data-phone` on <html>): laid
+ * over `PLAY_LAYOUT` there. Bake into it with `npm run board -- --phone "<url>"`
+ * (the lab at a Small phone or Phone size).
  */
-export const layoutForTier = (tier: LayoutTier): Record<string, string> => {
-  const { medium, small } = PLAY_LAYOUT_TIERS;
-  if (tier === 'large') return { ...PLAY_LAYOUT };
-  if (tier === 'medium') return { ...PLAY_LAYOUT, ...medium };
-  return { ...PLAY_LAYOUT, ...medium, ...small };
-};
-
-/**
- * What a tier's value for a knob would be without its own override: the
- * next tier up's, so the lab can say where a value comes from.
- */
-export const inheritedFrom = (
-  tier: LayoutTier,
-  key: string,
-): LayoutTier | null => {
-  if (tier === 'large') return null;
-  const own = PLAY_LAYOUT_TIERS[tier][key] !== undefined;
-  if (own) return tier;
-  if (tier === 'small' && PLAY_LAYOUT_TIERS.medium[key] !== undefined)
-    return 'medium';
-  return 'large';
+export const PLAY_LAYOUT_PHONE: Record<string, string> = {
+  lrx0: '945',
+  lry0: '111',
+  lrx1: '-294',
+  lry1: '22',
+  lm: '120',
+  lhx1: '-7',
+  lhy1: '61',
+  lrs0: '1.60',
+  lrs1: '1.35',
+  lex: '-1101',
+  ley: '38',
+  les: '1.35',
+  lbx: '0',
+  lsely: '13',
+  lmdbdx: '340',
+  lmdbs: '1.75',
+  lsel: '2.45',
+  lselx: '600',
 };
 
 /**
@@ -1209,9 +1188,12 @@ export const buildLayoutCss = (
   // without clicking.
   const sel = Math.min(3, Math.max(1, +one('lsel') || 2));
   const selX = +one('lselx') || 0;
+  // With no `lselx` the card stays above its own place in the hand; with one
+  // (the small screens) it moves to that offset from the hand's middle.
+  const selLeft = one('lselx') ? `calc(${selX}px * var(--zoom))` : 'var(--x)';
   const selY = +one('lsely') || 0;
   const selMoved = one('lsel') || one('lselx') || one('lsely');
-  const selTransform = `transform:translate(calc(${selX}px * var(--zoom)),calc(var(--y-comp) + ${selY}px + (${-(110 * sel + 5)}px + var(--hand-sink)) * var(--zoom))) rotate(0deg) scale(calc(${sel} * var(--zoom))) !important`;
+  const selTransform = `transform:translate(${selLeft},calc(var(--y-comp) + ${selY}px + (${-(110 * sel + 5)}px + var(--hand-sink)) * var(--zoom))) rotate(0deg) scale(calc(${sel} * var(--zoom))) !important`;
   const slotSel = [CLS('slotSelected'), CLS('slotHeld')]
     .flatMap((cls) => [
       `${CLS('handSlot')}${cls}`,
@@ -1260,20 +1242,4 @@ export const buildLayoutCss = (
       ? `${CLS('table')}::before{display:none !important}`
       : '',
   ].join('\n');
-};
-
-/**
- * The page's layout CSS: the base, then a `@media` block for medium. On a phone
- * the small tier's CSS comes last with no query, so it wins. `resolve` gives
- * the params for a tier (so the caller can lay its own overrides on top).
- */
-export const buildTieredLayoutCss = (
-  resolve: (tier: LayoutTier) => Record<string, string | undefined>,
-  isPhone: boolean,
-): string => {
-  const base = buildLayoutCss(resolve('large'));
-  const medium = `@media ${MEDIUM_MEDIA}{${buildLayoutCss(resolve('medium'))}}`;
-  const small = isPhone ? buildLayoutCss(resolve('small')) : '';
-
-  return [base, medium, small].join('\n');
 };

@@ -543,9 +543,12 @@
 
 // ---- 5: thin ring with orbiting sockets (HeroRing). Everything orbits one centre: a point `--ring-d / 2 + 24px` below the top. ----------
 .ring {
-  --cy: calc(var(--ring-d) / 2 + 24px);
-  width: calc(var(--ring-d) + var(--sock) * 2 + 28px);
-  height: calc(var(--ring-d) + 24px + var(--sock) + 16px);
+  --cy: calc(var(--ring-d) / 2 + calc(24 * var(--ru, 1px)));
+  width: calc(var(--ring-d) + var(--sock) * 2 + calc(28 * var(--ru, 1px)));
+  height: calc(
+    var(--ring-d) + calc(24 * var(--ru, 1px)) + var(--sock) +
+      calc(16 * var(--ru, 1px))
+  );
   filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
   transition: filter 300ms;
 }
@@ -622,10 +625,12 @@
 .ringPop {
   position: absolute;
   left: 50%;
-  top: calc(24px + var(--ring-d) * var(--pop-y, 50%) / 100%);
+  top: calc(
+    calc(24 * var(--ru, 1px)) + var(--ring-d) * var(--pop-y, 50%) / 100%
+  );
   z-index: 70;
   font-family: 'Carter One', Arial, Helvetica, sans-serif;
-  font-size: var(--pop-size, 34px);
+  font-size: var(--pop-size, calc(34 * var(--ru, 1px)));
   line-height: 1;
   white-space: nowrap;
   pointer-events: none;
@@ -649,14 +654,18 @@
     opacity: 0;
   }
   14% {
-    transform: translate(-50%, calc(-50% - 6px)) scale(1.5);
+    transform: translate(-50%, calc(-50% - calc(6 * var(--ru, 1px)))) scale(1.5);
     opacity: 1;
   }
   30% {
-    transform: translate(-50%, calc(-50% - 10px)) scale(1);
+    transform: translate(-50%, calc(-50% - calc(10 * var(--ru, 1px)))) scale(1);
   }
   100% {
-    transform: translate(-50%, calc(-50% - var(--pop-rise, 64px))) scale(0.9);
+    transform: translate(
+        -50%,
+        calc(-50% - var(--pop-rise, calc(64 * var(--ru, 1px))))
+      )
+      scale(0.9);
     opacity: 0;
   }
 }
@@ -666,7 +675,7 @@
   top: 0;
   left: 50%;
   translate: -50% 0;
-  font-size: 13px;
+  font-size: calc(13 * var(--ru, 1px));
   white-space: nowrap;
   text-shadow: 0 1px 2px #000;
 }
@@ -675,13 +684,13 @@
   position: absolute;
   top: 0;
   right: 0;
-  font-size: 9px;
+  font-size: calc(9 * var(--ru, 1px));
 }
 
 .ringDisc {
   position: absolute;
   left: 50%;
-  top: 24px;
+  top: calc(24 * var(--ru, 1px));
   width: var(--ring-d);
   height: var(--ring-d);
   margin-left: calc(var(--ring-d) / -2);
@@ -699,7 +708,7 @@
 .ringBezel {
   position: absolute;
   left: 50%;
-  top: calc(24px + var(--ring-d) / 2);
+  top: calc(calc(24 * var(--ru, 1px)) + var(--ring-d) / 2);
   width: var(--bezel-d);
   height: var(--bezel-d);
   translate: -50% -48%;
@@ -733,13 +742,13 @@
 
 .ringSock {
   transform: translate(-50%, -50%) rotate(var(--a))
-    translateX(calc(var(--ring-d) / 2 + var(--rim-s, 0px)))
+    translateX(calc(var(--ring-d) / 2 + var(--rim-s, calc(0 * var(--ru, 1px)))))
     rotate(calc(var(--a) * -1));
 }
 
 .ringPill {
   transform: translate(-50%, -50%) rotate(var(--a))
-    translateX(calc(var(--ring-d) / 2 + var(--rim-p, 0px)))
+    translateX(calc(var(--ring-d) / 2 + var(--rim-p, calc(0 * var(--ru, 1px)))))
     rotate(calc(var(--a) * -1));
 }
 
@@ -749,7 +758,7 @@
   box-sizing: border-box;
   padding: 0;
   border-radius: 50%;
-  border: 2px solid var(--ring-c, #0b0d14);
+  border: calc(2 * var(--ru, 1px)) solid var(--ring-c, #0b0d14);
   background: var(--sock-c, #151925) center / cover no-repeat;
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.14),
@@ -767,7 +776,7 @@
   width: var(--frame-d);
   height: var(--frame-d);
   transform: translate(-50%, -50%) rotate(var(--a))
-    translateX(calc(var(--ring-d) / 2 + var(--rim-s, 0px)))
+    translateX(calc(var(--ring-d) / 2 + var(--rim-s, calc(0 * var(--ru, 1px)))))
     rotate(calc(var(--a) * -1));
   background: url('/images/ui/hero-socket-frame.png') center / contain no-repeat;
   pointer-events: none;
@@ -820,10 +829,10 @@
   height: 46%;
   border-radius: 50%;
   background: #4aa3ff;
-  border: 1px solid #0b0d14;
+  border: calc(1 * var(--ru, 1px)) solid #0b0d14;
   color: #0b0d14;
   font-weight: normal;
-  font-size: 11px;
+  font-size: calc(11 * var(--ru, 1px));
   line-height: 1;
   z-index: 1;
 }
@@ -836,7 +845,7 @@
   border-radius: 50%;
   background: #000a;
   font-style: normal;
-  font-size: 1.5rem;
+  font-size: calc(24 * var(--ru));
   text-shadow: 0 2px 0 #000;
 }
 
@@ -844,17 +853,17 @@
   visibility: hidden;
   position: absolute;
   z-index: 20;
-  right: calc(100% + 8px);
+  right: calc(100% + calc(8 * var(--ru, 1px)));
   top: 50%;
   translate: 0 -50%;
   width: max-content;
   max-width: 190px;
   padding: 6px 9px;
   background: #10131d;
-  border: 1px solid #343846;
-  border-radius: 8px;
+  border: calc(1 * var(--ru, 1px)) solid #343846;
+  border-radius: calc(8 * var(--ru, 1px));
   font-family: Arial, Helvetica, sans-serif;
-  font-size: 12px;
+  font-size: calc(12 * var(--ru, 1px));
   line-height: 1.3;
   text-align: left;
   white-space: normal;
@@ -910,8 +919,8 @@
 
   img {
     inset: -2px;
-    width: calc(100% + 4px);
-    height: calc(100% + 4px);
+    width: calc(100% + calc(4 * var(--ru, 1px)));
+    height: calc(100% + calc(4 * var(--ru, 1px)));
   }
 }
 
@@ -921,12 +930,12 @@
   bottom: -24%;
   display: grid;
   place-items: center;
-  width: var(--wpn-w, 22px);
-  height: var(--wpn-h, 22px);
+  width: var(--wpn-w, calc(22 * var(--ru, 1px)));
+  height: var(--wpn-h, calc(22 * var(--ru, 1px)));
   box-sizing: border-box;
-  border-radius: 99px;
-  border: 2px solid var(--ring-c, #0b0d14);
-  font-size: var(--wpn-f, 13px);
+  border-radius: calc(99 * var(--ru, 1px));
+  border: calc(2 * var(--ru, 1px)) solid var(--ring-c, #0b0d14);
+  font-size: var(--wpn-f, calc(13 * var(--ru, 1px)));
   font-weight: normal;
   line-height: 1;
   box-shadow:
@@ -948,12 +957,12 @@
   display: grid;
   place-items: center;
   min-width: var(--pill-w, 46px);
-  height: var(--pill-h, 22px);
+  height: var(--pill-h, calc(22 * var(--ru, 1px)));
   padding: 0 10px;
   box-sizing: border-box;
-  border-radius: 99px;
-  border: 2px solid var(--ring-c, #0b0d14);
-  font-size: var(--pill-f, 15px);
+  border-radius: calc(99 * var(--ru, 1px));
+  border: calc(2 * var(--ru, 1px)) solid var(--ring-c, #0b0d14);
+  font-size: var(--pill-f, calc(15 * var(--ru, 1px)));
   line-height: 1;
   box-shadow:
     inset 0 2px 0 rgba(255, 255, 255, 0.25),
@@ -1001,7 +1010,7 @@
   left: 0;
   right: 0;
   bottom: 100%;
-  height: 12px;
+  height: calc(12 * var(--ru, 1px));
   transform-origin: 50% 100%;
 }
 
@@ -1065,7 +1074,7 @@
     position: absolute;
     top: 100%;
     border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.55);
+    border: calc(1 * var(--ru, 1px)) solid rgba(255, 255, 255, 0.55);
     background: rgba(255, 255, 255, 0.18);
     animation: liquid-rise 4.5s ease-in infinite;
   }
@@ -1087,7 +1096,7 @@
     opacity: 1;
   }
   60% {
-    translate: 4px 0;
+    translate: calc(4 * var(--ru, 1px)) 0;
   }
   100% {
     top: -8px;
@@ -1150,8 +1159,8 @@
   left: 50%;
   top: var(--cy);
   // 1px, not 0: a zero-size svg is not rendered at all, whatever its overflow.
-  width: 1px;
-  height: 1px;
+  width: calc(1 * var(--ru, 1px));
+  height: calc(1 * var(--ru, 1px));
   overflow: visible;
   pointer-events: none;
   fill: none;
@@ -1200,13 +1209,13 @@
 // Own size and offset from the rim, and one layer above the health pill.
 .ringArmor {
   z-index: 2;
-  width: var(--armor-w, 34px);
+  width: var(--armor-w, calc(34 * var(--ru, 1px)));
   min-width: 0;
-  height: var(--armor-h, 34px);
+  height: var(--armor-h, calc(34 * var(--ru, 1px)));
   padding: 0;
-  font-size: var(--armor-f, 15px);
+  font-size: var(--armor-f, calc(15 * var(--ru, 1px)));
   transform: translate(-50%, -50%) rotate(var(--a))
-    translateX(calc(var(--ring-d) / 2 + var(--rim-a, 0px)))
+    translateX(calc(var(--ring-d) / 2 + var(--rim-a, calc(0 * var(--ru, 1px)))))
     rotate(calc(var(--a) * -1));
   background: linear-gradient(#cfd6ea, #6a7490);
 }

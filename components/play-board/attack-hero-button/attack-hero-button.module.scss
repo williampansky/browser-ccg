@@ -18,9 +18,9 @@ $attack-hero-disabled-look: (
 );
 
 .button {
-  margin-left: 1rem;
-  padding: var(--mid-by, 8px) var(--mid-bx, 19px);
-  border-radius: var(--mid-br, 6px);
+  margin-left: calc(16 * var(--ru));
+  padding: var(--mid-by, 0.8cqw) var(--mid-bx, 1.9cqw);
+  border-radius: var(--mid-br, 0.6cqw);
   border: 1px solid #ff8a8a;
   background: #b83a3a;
   color: inherit;
@@ -91,7 +91,7 @@ $attack-hero-disabled-look: (
   cursor: pointer;
   transition: background 50ms ease;
   font-family: 'Carter One', Arial, Helvetica, sans-serif;
-  font-size: 1rem;
+  font-size: calc(16 * var(--ru));
   font-style: normal;
   -webkit-text-stroke: 0.2em var(--attack-hero-stroke);
   paint-order: stroke fill;
@@ -102,7 +102,7 @@ $attack-hero-disabled-look: (
     --attack-hero-text: #{map.get($attack-hero-disabled-look, text)};
     --attack-hero-stroke: #{map.get($attack-hero-disabled-look, stroke)};
     pointer-events: none;
-    font-size: 0.95rem;
+    font-size: calc(15.2 * var(--ru));
     background-image: url('/images/board-assets/end-turn-button/gray.png');
   }
 }

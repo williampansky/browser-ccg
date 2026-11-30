@@ -62,7 +62,8 @@ export const HAND_LIFT_SCALE = 1.5;
 
 /**
  * Zoom so `count` overlapping cards of `cardWidth` fit the board column (the
- * row's `width` less its bleed), never above 1.
+ * row's `width` less its bleed), never above `base` (the table's scale, see
+ * `handBase`).
  * Room is kept at both ends for the hovered card: it grows to 1.5x, so an end
  * card pokes out `cardWidth / 4` past its slot,
  * and without that room it landed on top of the log panel (or the deck panel on
@@ -72,11 +73,12 @@ export const handZoom = (
   width: number,
   count: number,
   cardWidth: number,
+  base = 1,
 ): number => {
   if (width <= 0 || count <= 0) return 1;
   const lift = (cardWidth * (HAND_LIFT_SCALE - 1)) / 2;
   const needed = count * cardWidth - (count - 1) * HAND_OVERLAP + 2 * lift;
-  return Math.min(1, Math.max(0, width - HAND_BLEED) / needed);
+  return Math.min(base, Math.max(0, width - HAND_BLEED * base) / needed);
 };
 
 /**
@@ -110,3 +112,14 @@ export const handSink = (
   const wanted = (windowHeight - peek - cardsTop) / zoom;
   return Math.round(Math.min(MAX_VISIBLE_SINK / zoom, Math.max(-120, wanted)));
 };
+
+/** The table width (px) at which the hand's cards are their full 144px. */
+export const HAND_REF_WIDTH = 1000;
+
+/**
+ * The hand's natural scale: it follows the table's width like the minions do
+ * (the table is a size container), so a wide table gets bigger cards. 1 until
+ * the table has been measured.
+ */
+export const handBase = (tableWidth: number): number =>
+  tableWidth > 0 ? tableWidth / HAND_REF_WIDTH : 1;

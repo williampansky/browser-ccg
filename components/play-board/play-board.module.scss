@@ -41,9 +41,9 @@
 .table::before {
   content: '';
   position: absolute;
-  inset: calc(var(--felt-y, 8px) * -1) calc(var(--felt-x, 16px) * -1);
+  inset: calc(var(--felt-y, 0.8cqw) * -1) calc(var(--felt-x, 1.6cqw) * -1);
   z-index: -2;
-  border-radius: var(--felt-r, 22px);
+  border-radius: var(--felt-r, 2.2cqw);
   border: var(--felt-rw, 2px) solid
     color-mix(
       in srgb,
@@ -75,7 +75,16 @@
   position: relative;
   isolation: isolate; // so the cast-area overlay (z-index -1) sits behind the board's contents, not behind the page
   flex: 1;
-  max-width: min(70rem, calc(100vw - 46rem));
+  --panel-cap: 100vw; // the log and deck are popups here, so no room is reserved
+  // The contents are about 0.72 as tall as the table is wide, so a short
+  // window (a phone on its side) caps the width to keep the bottom on screen.
+  max-width: min(
+    70rem,
+    var(--panel-cap),
+    calc((100vh - 2rem) * var(--table-aspect, 1.35))
+  );
+  --ru: 0.1cqw; // one unit = 1px at a 1000px table (the hero ring uses it)
+  container-type: inline-size; // lm, lg and ls size things in cqw of the table
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -95,7 +104,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 0.75rem;
+  gap: 1.2cqw;
 }
 
 .side {
@@ -103,14 +112,15 @@
   display: flex;
   align-items: stretch;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.8cqw;
 }
 
 .row {
   display: flex;
-  gap: 0.25rem;
+  gap: 0.4cqw;
   // The height of a board minion (8rem oval + caption), so the board does not shift when a side empties.
-  min-height: calc(var(--m-h, 128px) + 1.9rem);
+  // The minion box is the oval plus 10.4 units (minion.module.scss).
+  min-height: calc(var(--m-h, 128px) * (1 + 10.4 / 110));
   flex-wrap: wrap;
   justify-content: center;
 }
@@ -120,11 +130,13 @@
 .middle {
   position: relative;
   display: flex;
-  gap: var(--mid-g, 16px);
+  gap: var(--mid-g, 1.6cqw);
   align-items: center;
   justify-content: var(--mid-j, flex-start);
+  // Text, clock and button are in em: 14 units is the old 14px at a 1000px table.
+  font-size: calc(14 * var(--ru));
   min-height: var(--mid-h, 0px);
-  padding: var(--mid-p, 8px) var(--mid-px, 12px);
+  padding: var(--mid-p, 0.8cqw) var(--mid-px, 1.2cqw);
   border-top: calc(var(--mid-lw, 1px) * var(--mid-lt, 1)) solid
     color-mix(
       in srgb,
@@ -137,7 +149,10 @@
       var(--mid-lc, #afa18c) calc(var(--mid-la, 1) * 100%),
       transparent
     );
-  transform: translate(0, -10px);
+  // Centred between the two rows' visible edges: the foe's badges end flush
+  // with its row, your ovals start ~7 units below theirs, so nudge it down by
+  // half that (about 0.3% of the table's width at the usual minion size).
+  transform: translate(0, 0.3cqw);
 }
 
 .middle .text {
@@ -358,7 +373,11 @@
 @keyframes drawCard {
   from {
     opacity: 0;
-    transform: translate(300px, -120px) rotate(0deg) scale(0.3);
+    transform: translate(
+        calc(300px * var(--hand-base, 1)),
+        calc(-120px * var(--hand-base, 1))
+      )
+      rotate(0deg) scale(0.3);
   }
 }
 
@@ -1035,8 +1054,8 @@ $po-green: var(--po-c, #5fd16a);
 }
 
 .endGameButton {
-  padding: var(--mid-by, 16px) var(--mid-bx, 39px);
-  border-radius: var(--mid-br, 6px);
+  padding: var(--mid-by, 1.6cqw) var(--mid-bx, 3.9cqw);
+  border-radius: var(--mid-br, 0.6cqw);
   border: 1px solid var(--mid-bb, #5a8cf0);
   background: var(--mid-bc, #3b6fd4);
   color: var(--mid-bt, inherit);
@@ -1077,7 +1096,7 @@ $po-green: var(--po-c, #5fd16a);
   $c: var(--po-gc, #{$po-green});
   $o: calc(var(--po-go, 1) * var(--po-op, 1));
   flex: 0 0 auto;
-  width: var(--po-gapw, 4rem);
+  width: var(--po-gapw, calc(64 * var(--ru)));
   align-self: stretch;
   border-radius: var(--po-r, 8px);
   border: var(--po-gb-w, var(--po-w, 2px)) var(--po-style, dashed)
@@ -1102,41 +1121,51 @@ $po-green: var(--po-c, #5fd16a);
 }
 
 // Menu: pinned to the top-right corner, out of the way of the board.
-.menuButton {
+// Log, Deck (narrow windows only) and Menu, in one row in the top-right corner.
+.topButtons {
   position: fixed;
   top: 1rem;
   right: 1rem;
   z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.menuButton {
   // the look is `ui-btn`
 }
 
 // The opponent's hand: card backs the same size as yours, pushed up past the top edge so only their lower part shows;
 // the one it is about to play drops down into view with a glow.
 .backs {
+  // 1 unit = 1px at the saved 1000px table: the backs follow the table's width.
+  --bu: 0.1cqw;
   display: flex;
   justify-content: center;
-  height: 4.5rem;
-  padding-top: 0.2rem;
+  height: calc(72 * var(--bu));
+  padding-top: calc(3.2 * var(--bu));
   pointer-events: none;
 }
 
 .cardBack {
-  width: 9rem;
-  height: 9.5rem;
-  margin: 0 -2.5rem;
+  width: calc(144 * var(--bu));
+  height: calc(202 * var(--bu)); // the hand card ratio, 144 x 202
+  margin: 0 calc(-40 * var(--bu));
   flex: none;
-  border-radius: 8px;
-  border: 2px solid #0008;
+  border-radius: calc(8 * var(--bu));
+  border: calc(2 * var(--bu)) solid #0008;
   background: #2b3042 url('/images/backs/default.png') center / cover no-repeat;
-  // Fanned the opposite way to your hand: the middle hangs lowest, the ends tilt and rise (--back-rot, --back-rise from the board).
-  transform: translateY(calc(-6.6rem - var(--back-rise, 0px)))
+  // Fanned the opposite way to your hand: the middle hangs lowest, the ends tilt and rise (--back-rot, --back-rise from the board;
+  // --back-rise is a number of units).
+  transform: translateY(calc(-100% - (3.2 + var(--back-rise, 0)) * var(--bu)))
     rotate(var(--back-rot, 0deg));
   transition: transform 0.15s;
 }
 
 .backPicked {
-  transform: translateY(-3.2rem) rotate(0deg);
-  box-shadow: 0 0 0 2px #ff6b6b;
+  transform: translateY(-50%) rotate(0deg);
+  box-shadow: 0 0 0 calc(2 * var(--bu)) #ff6b6b;
   z-index: 1;
 }
 
@@ -1213,7 +1242,8 @@ $po-green: var(--po-c, #5fd16a);
 }
 
 .castSize {
-  transform: scale(var(--cast-size, 1));
+  // --hand-base is table width / 1000, so the card keeps its share of the table.
+  transform: scale(calc(var(--cast-size, 1) * var(--hand-base, 1)));
   transform-origin: left center;
 }
 
@@ -1290,12 +1320,13 @@ $po-green: var(--po-c, #5fd16a);
   z-index: 50; // a lifted card covers the hero bar, its skills and the mystery tooltip
   // Cards are absolutely placed around the middle, so the row keeps the room of a full-size card (144px wide, 1 : 1.4)
   // itself, which also stops the board shifting when the hand empties.
-  height: 202px;
-  min-height: 202px;
+  // (--hand-base is the table's scale, set inline: 1 at a 1000px table.)
+  height: calc(202px * var(--hand-base, 1));
+  min-height: calc(202px * var(--hand-base, 1));
   // A little wider than the board column (hsclone's hand had the room of the whole screen between its side panels). Not more:
   // the tilted end cards reach ~30px past the row, and the log panel on the left would clip them.
-  margin-left: -10px;
-  margin-right: -10px;
+  margin-left: calc(-10px * var(--hand-base, 1));
+  margin-right: calc(-10px * var(--hand-base, 1));
   // Cards sink this far below their fan position, so only their tops show (hsclone's hand); hover lifts one into view.
   // (--hand-sink is set inline by PlayBoard: 100px, less on short windows.)
   // The row itself must not catch clicks: the lifted cards reach up over the hero bar, which has to stay clickable.
@@ -1347,8 +1378,10 @@ $po-green: var(--po-c, #5fd16a);
   --hot: 0px;
   position: absolute;
   left: 50%;
+  // The row is 202px * --hand-base tall (the table's scale), the card box 202px.
   top: calc(
-    202px - 202px * var(--zoom) + (var(--drop) + var(--hand-sink)) * var(--zoom)
+    202px * var(--hand-base, 1) - 202px * var(--zoom) +
+      (var(--drop) + var(--hand-sink)) * var(--zoom)
   );
   bottom: -400px;
   width: calc(
@@ -1377,7 +1410,7 @@ $po-green: var(--po-c, #5fd16a);
 .handHitHot {
   --hot: calc(var(--h-hot-px, 0px) * var(--zoom));
   top: calc(
-    101px + 101px * (1 - var(--zoom)) +
+    202px * var(--hand-base, 1) - 101px + 101px * (1 - var(--zoom)) +
       (var(--h-lift, -170px) + var(--hand-sink)) * var(--zoom) - 101px *
       var(--h-hov, 1.5) * var(--zoom)
   );
@@ -1426,13 +1459,14 @@ $po-green: var(--po-c, #5fd16a);
   color: var(--mid-kl, #ff7d7d);
 }
 
-// PROTOTYPE (?herofig=1): the hero figure card sits at the left edge of its side, over the board.
+// PROTOTYPE (?herofig=1): the hero figure card sits at the left edge of its
+// side, over the board. Sizes are in 0.1cqw (1 unit = 1px at a 1000px table).
 .figSlot {
   position: absolute;
-  left: 0.5rem;
+  left: 0.8cqw;
   z-index: 30;
-  --figW: 170px;
-  width: 170px;
+  --figW: 17cqw;
+  width: 17cqw;
 }
 
 // The ring sizes itself (its width comes from the ring tune), so the slot does not pin one.
@@ -1441,28 +1475,22 @@ $po-green: var(--po-c, #5fd16a);
 }
 
 .figFoe {
-  top: 0.5rem;
+  top: 0.8cqw;
 }
 
 .figMe {
-  bottom: 6.5rem; // above the fanned hand
+  bottom: 10.4cqw; // above the fanned hand
 }
 
 // Beside the Menu button; only shown on a narrow window, where the log and the
 // deck list leave the screen and open from here as popups instead.
 .panelButtons {
-  position: fixed;
-  top: 1rem;
-  right: 5.5rem;
-  z-index: 10;
   display: none;
   gap: 0.5rem;
-  margin-right: 0.5rem;
 }
 
-// The same rules for a narrow window and for a phone. A phone's page is laid
-// out about 1650 px wide and scaled down (`phone-viewport.ts`), so no width
-// query matches it; `PlayLayout` sets `data-phone` on <html> instead.
+// The same rules for a narrow window and for a phone (`PlayLayout` sets
+// `data-phone` on <html>, as a landscape phone can be wider than the query).
 @mixin narrow-panels {
   .panelButtons {
     display: flex;
@@ -1491,7 +1519,8 @@ $po-green: var(--po-c, #5fd16a);
     --lab-x: 0px;
     --lab-y: 0px;
     translate: none !important;
-  }}
+  }
+}
 
 @media (max-width: 1100px) {
   @include narrow-panels;
@@ -1499,4 +1528,83 @@ $po-green: var(--po-c, #5fd16a);
 
 :global(html[data-phone]) {
   @include narrow-panels;
+}
+
+// Phones are short, so the chrome shrinks: small corner buttons, no status
+// text (the turn clock stays), no "Attack hero" button, and the log and deck
+// popups sit left of the corner buttons so those can still close them.
+// `:global(html[data-phone])` outranks the shared rules, which use !important.
+:global(html[data-phone]) {
+  .menuButton,
+  .panelButtons button {
+    min-height: 0 !important;
+    min-width: 0 !important;
+    padding: 0.12rem 0.4rem !important;
+    font-size: 0.6rem !important;
+    line-height: 1.2 !important;
+    letter-spacing: 0 !important;
+  }
+
+  .topButtons {
+    top: 0.3rem;
+    right: 0.3rem;
+    gap: 0.25rem;
+  }
+
+  .panelButtons {
+    gap: 0.25rem;
+  }
+
+  // The pick dialog has to fit a 390 px tall window: cards at 0.8 (about 215
+  // px tall) in one row, with a tight panel around them.
+  .chooseBackdrop {
+    --choose-scale: 0.8;
+    --choose-gap: 12px;
+  }
+
+  .chooseBackdrop .modal {
+    gap: 0.35rem;
+    max-height: calc(100dvh - 0.5rem);
+    padding: 0.4rem 0.75rem;
+  }
+
+  .chooseCards {
+    flex-wrap: nowrap;
+  }
+
+  .chooseTitle {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+
+  .middle {
+    border-top: 0;
+  }
+
+  .middle .text {
+    font-size: 0;
+  }
+
+  .middle .clock {
+    margin-left: 0;
+    font-size: calc(
+      14 * 0.8333 * var(--ru) * var(--mid-ts, 1) * var(--mid-ks, 1)
+    );
+  }
+
+  .popupOpen {
+    inset: 0.4rem auto 0.4rem 0.4rem !important;
+    width: min(24rem, calc(100vw - 9.5rem)) !important;
+    max-width: none !important;
+    padding: 0.5rem;
+    font-size: 0.8rem;
+  }
+}
+
+// Desktop only: the log and deck panels sit beside the table and take about
+// 46rem, so the table shrinks to fit instead of sliding under them.
+@media (min-width: 1101px) {
+  :global(html:not([data-phone])) .table {
+    --panel-cap: calc(100vw - 46rem);
+  }
 }

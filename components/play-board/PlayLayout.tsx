@@ -1,12 +1,8 @@
 import { useRouter } from 'next/router';
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
-import {
-  buildTieredLayoutCss,
-  layoutForTier,
-  type LayoutTier,
-} from './layout-css';
-import { PhoneFit } from './RotatePrompt';
+import { buildLayoutCss, PLAY_LAYOUT, PLAY_LAYOUT_PHONE } from './layout-css';
+import { RotatePrompt } from './RotatePrompt';
 import { lpanFor, useSidebarMode } from './sidebar-mode';
 import { useIsPhone } from './use-is-phone';
 
@@ -34,22 +30,22 @@ export const PlayLayout = ({ children }: { children: ReactNode }) => {
     if (/^l[a-z0-9]+$/.test(key))
       overrides[key] = Array.isArray(value) ? value[0] : (value ?? '');
   });
+  const params = {
+    ...PLAY_LAYOUT,
+    ...(isPhone ? PLAY_LAYOUT_PHONE : {}),
+    ...overrides,
+  };
   // The player's own choice of connected or separate log and deck (the menu)
   // wins over the saved layout, but not over an `lpan` in the URL.
-  const resolve = (tier: LayoutTier): Record<string, string> => {
-    const params = { ...layoutForTier(tier), ...overrides };
-    if (query.lpan === undefined) {
-      const lpan = lpanFor(params.lpan, sidebar);
-      if (lpan) params.lpan = lpan;
-    }
-
-    return params;
-  };
+  if (query.lpan === undefined) {
+    const lpan = lpanFor(params.lpan, sidebar);
+    if (lpan) params.lpan = lpan;
+  }
 
   return (
     <>
-      <style>{buildTieredLayoutCss(resolve, isPhone)}</style>
-      <PhoneFit />
+      <style>{buildLayoutCss(params)}</style>
+      <RotatePrompt />
       {children}
     </>
   );

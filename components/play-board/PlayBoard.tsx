@@ -60,6 +60,7 @@ import {
   fanRotation,
   fanX,
   HAND_CARD_HEIGHT,
+  handBase,
   handSink as computeHandSink,
   handZoom,
 } from './hand-fan';
@@ -117,11 +118,13 @@ import {
   skillCardArt,
   skillIconSrc,
 } from './hero-images';
+import { fxScaleFor } from './fx-scale';
 import { currentHeroKey } from '../../engine/heroes/classes';
 import {
   aimVector,
   flashHit,
   getImpactMs,
+  setFxScale,
   setImpactMs,
   setPixiFx,
   shoot,
@@ -131,6 +134,7 @@ import {
   IMPACT_MS,
   lunge,
   lungeBy,
+  phoneReach,
   BIG_HIT_DAMAGE,
   FLIGHT_MS,
   fxMs,
@@ -1489,14 +1493,16 @@ export const PlayBoard = ({
         if (from && to) {
           // read now: the target may be dead and gone when the lunge starts
           const vec = aimVector(from, to);
+          const reach = phoneReach(kind, action.target?.kind === 'hero');
           if (attackerDies && action.type === 'Attack') {
             const id = action.attackerId;
             setTimeout(() => {
               const ghost = nodes.current.get(`g${id}`);
-              if (ghost) lungeBy(ghost, vec, kind);
+              if (ghost) lungeBy(ghost, vec, kind, reach);
             }, 30);
-          } else if (wait > 0) setTimeout(() => lungeBy(from, vec, kind), wait);
-          else lungeBy(from, vec, kind);
+          } else if (wait > 0)
+            setTimeout(() => lungeBy(from, vec, kind, reach), wait);
+          else lungeBy(from, vec, kind, reach);
         }
       } else {
         // Anything else that hurts (a spell) uses the default timing, not the
@@ -2169,6 +2175,10 @@ export const PlayBoard = ({
    * it).
    */
   const [boardWidth, setBoardWidth] = useState(0);
+
+  useEffect(() => {
+    setFxScale(fxScaleFor(boardWidth));
+  }, [boardWidth]);
   const bottomRef = useRef<HTMLElement | null>(null);
   const [areaHeight, setAreaHeight] = useState(0);
   const [areaHot, setAreaHot] = useState(false);
@@ -2190,6 +2200,7 @@ export const PlayBoard = ({
         el.clientWidth,
         el.querySelectorAll('[class*="play-board_handSlot__"]').length,
         HAND_CARD_WIDTH,
+        handBase(tableRef.current?.clientWidth ?? 0),
       );
       setHandSink(
         computeHandSink(
@@ -3509,7 +3520,8 @@ export const PlayBoard = ({
           state.players[me].hand[pendingIndex]?.costDelta ?? 0,
         );
 
-  const zoomNow = handZoom(handWidth, handCount, HAND_CARD_WIDTH);
+  const baseNow = handBase(boardWidth);
+  const zoomNow = handZoom(handWidth, handCount, HAND_CARD_WIDTH, baseNow);
 
   const renderHandCard = (
     card: Card | undefined,
@@ -3850,7 +3862,10 @@ export const PlayBoard = ({
             castFx.owner === me ? styles.castMine : styles.castFoe,
           )}
         >
-          <div className={styles.castSize}>
+          <div
+            className={styles.castSize}
+            style={{ ['--hand-base' as string]: baseNow }}
+          >
             <CardFace card={castFx.card} width={190} art={castFx.art} />
           </div>
         </div>
@@ -3882,23 +3897,25 @@ export const PlayBoard = ({
         </div>
       )}
 
-      <div className={styles.panelButtons}>
-        <Button
-          aria-pressed={sidePanel === 'log'}
-          onClick={() => setSidePanel(sidePanel === 'log' ? null : 'log')}
-        >
-          Log
-        </Button>
-        <Button
-          aria-pressed={sidePanel === 'deck'}
-          onClick={() => setSidePanel(sidePanel === 'deck' ? null : 'deck')}
-        >
-          Deck
+      <div className={styles.topButtons}>
+        <div className={styles.panelButtons}>
+          <Button
+            aria-pressed={sidePanel === 'log'}
+            onClick={() => setSidePanel(sidePanel === 'log' ? null : 'log')}
+          >
+            Log
+          </Button>
+          <Button
+            aria-pressed={sidePanel === 'deck'}
+            onClick={() => setSidePanel(sidePanel === 'deck' ? null : 'deck')}
+          >
+            Deck
+          </Button>
+        </div>
+        <Button className={styles.menuButton} onClick={() => setMenuOpen(true)}>
+          Menu
         </Button>
       </div>
-      <Button className={styles.menuButton} onClick={() => setMenuOpen(true)}>
-        Menu
-      </Button>
       {inspect && (
         <CardDetailOverlay
           card={inspect}
@@ -4093,7 +4110,7 @@ export const PlayBoard = ({
                 key={i}
                 style={{
                   ['--back-rot' as string]: `${-fanRotation(i, all.length)}deg`,
-                  ['--back-rise' as string]: `${fanDrop(i, all.length) * 0.4}px`,
+                  ['--back-rise' as string]: fanDrop(i, all.length) * 0.4,
                 }}
                 className={cx(
                   styles.cardBack,
@@ -4245,6 +4262,7 @@ export const PlayBoard = ({
             ref={handRef}
             data-count={handCount}
             style={{
+              ['--hand-base' as string]: baseNow,
               ['--hand-zoom' as string]: zoomNow,
               ['--hand-sink' as string]: `${handSink}px`,
             }}
