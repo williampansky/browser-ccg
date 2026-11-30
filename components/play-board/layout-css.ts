@@ -224,12 +224,12 @@ export const CSS_FNS: Record<string, (v: number) => string> = {
   lflt: (v) => `${CLS('page')}{--felt-tint-a:${v}}`,
   lfla: (v) => `${CLS('page')}{--felt-glow-a:${v}}`,
   lflra: (v) => `${CLS('page')}{--felt-rim-a:${v}}`,
-  lflr: (v) => `${CLS('page')}{--felt-r:${v}px}`,
+  lflr: (v) => `${CLS('page')}{--felt-r:calc(${v} * 0.1cqw)}`,
   lflw: (v) => `${CLS('page')}{--felt-rw:${v}px}`,
   lfli: (v) => `${CLS('page')}{--felt-in:${v}}`,
   lflo: (v) => `${CLS('page')}{--felt-out:${v}}`,
-  lflx: (v) => `${CLS('page')}{--felt-x:${v}px}`,
-  lfly: (v) => `${CLS('page')}{--felt-y:${v}px}`,
+  lflx: (v) => `${CLS('page')}{--felt-x:calc(${v} * 0.1cqw)}`,
+  lfly: (v) => `${CLS('page')}{--felt-y:calc(${v} * 0.1cqw)}`,
   // End game screen: overlay darkness, fade-in ms, banner size (x).
   leno: (v) => `${CLS('page')}{--end-dark:${v}}`,
   lenf: (v) => `${CLS('page')}{--end-fade:${v}ms}`,
@@ -591,9 +591,18 @@ for (let n = 1; n <= 10; n++)
 for (let n = 1; n <= 10; n++)
   CSS_FNS[`lhdp${n}`] = (v) =>
     `${CLS('hand')}[data-count="${n}"]{--h-dropk:${v}}`;
-MID_KNOBS.forEach(
-  (k) => (CSS_FNS[k.key] = (v) => `${CLS('page')}{${k.cssVar}:${v}${k.unit}}`),
-);
+// A px knob of the middle strip is in 0.1cqw (the same number as px at the
+// 1000 px table the lab is tuned at), so the strip scales with the table.
+// Line thicknesses stay real pixels: a hairline must not go sub-pixel.
+const HAIRLINE_VARS = ['--mid-lw', '--mid-th'];
+MID_KNOBS.forEach((k) => {
+  const isScaled = k.unit === 'px' && !HAIRLINE_VARS.includes(k.cssVar);
+  CSS_FNS[k.key] = (v) => {
+    const value = isScaled ? `calc(${v} * 0.1cqw)` : `${v}${k.unit}`;
+
+    return `${CLS('page')}{${k.cssVar}:${value}}`;
+  };
+});
 /**
  * The lab's preview for the timer bar: how full it is (%), since the lab has no
  * turn clock.

@@ -19,8 +19,8 @@ $attack-hero-disabled-look: (
 
 .button {
   margin-left: 1rem;
-  padding: var(--mid-by, 8px) var(--mid-bx, 19px);
-  border-radius: var(--mid-br, 6px);
+  padding: var(--mid-by, 0.8cqw) var(--mid-bx, 1.9cqw);
+  border-radius: var(--mid-br, 0.6cqw);
   border: 1px solid #ff8a8a;
   background: #b83a3a;
   color: inherit;

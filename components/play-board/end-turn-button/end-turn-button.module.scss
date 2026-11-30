@@ -54,8 +54,8 @@ $end-turn-disabled-look: (
   top: 50%;
   translate: calc(var(--mid-bpsx, 0px) + var(--mid-bdx, 0px))
     calc(var(--mid-bpsy, 0px) + var(--mid-bdy, 0px));
-  padding: var(--mid-by, 8px) var(--mid-bx, 19px);
-  border-radius: var(--mid-br, 6px);
+  padding: var(--mid-by, 0.8cqw) var(--mid-bx, 1.9cqw);
+  border-radius: var(--mid-br, 0.6cqw);
   border: 1px solid var(--mid-bb, #5a8cf0);
   background: var(--mid-bc, #3b6fd4);
   color: var(--mid-bt, inherit);

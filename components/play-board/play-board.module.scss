@@ -41,9 +41,9 @@
 .table::before {
   content: '';
   position: absolute;
-  inset: calc(var(--felt-y, 8px) * -1) calc(var(--felt-x, 16px) * -1);
+  inset: calc(var(--felt-y, 0.8cqw) * -1) calc(var(--felt-x, 1.6cqw) * -1);
   z-index: -2;
-  border-radius: var(--felt-r, 22px);
+  border-radius: var(--felt-r, 2.2cqw);
   border: var(--felt-rw, 2px) solid
     color-mix(
       in srgb,
@@ -122,11 +122,11 @@
 .middle {
   position: relative;
   display: flex;
-  gap: var(--mid-g, 16px);
+  gap: var(--mid-g, 1.6cqw);
   align-items: center;
   justify-content: var(--mid-j, flex-start);
   min-height: var(--mid-h, 0px);
-  padding: var(--mid-p, 8px) var(--mid-px, 12px);
+  padding: var(--mid-p, 0.8cqw) var(--mid-px, 1.2cqw);
   border-top: calc(var(--mid-lw, 1px) * var(--mid-lt, 1)) solid
     color-mix(
       in srgb,
@@ -1044,8 +1044,8 @@ $po-green: var(--po-c, #5fd16a);
 }
 
 .endGameButton {
-  padding: var(--mid-by, 16px) var(--mid-bx, 39px);
-  border-radius: var(--mid-br, 6px);
+  padding: var(--mid-by, 1.6cqw) var(--mid-bx, 3.9cqw);
+  border-radius: var(--mid-br, 0.6cqw);
   border: 1px solid var(--mid-bb, #5a8cf0);
   background: var(--mid-bc, #3b6fd4);
   color: var(--mid-bt, inherit);
