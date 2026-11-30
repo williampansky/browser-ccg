@@ -50,7 +50,11 @@ export const CSS_FNS: Record<string, (v: number) => string> = {
   // page by twice that. The side panels are fixed and do not move.
   lbx: (v) =>
     `${CLS('page')}{padding-${v < 0 ? 'right' : 'left'}:calc(1rem + ${2 * Math.abs(v)}px) !important}`,
-  lw: (v) => `${CLS('table')}{max-width:${v}px !important}`,
+  // A cap, not a fixed width: the log and deck panels take about 46rem of the
+  // window, so on a narrower window the table (and with it everything that
+  // scales with its width) shrinks to fit instead of sliding under them.
+  lw: (v) =>
+    `${CLS('table')}{max-width:min(${v}px, calc(100vw - 46rem)) !important}`,
   lhs: (v) => `${CLS('hand')}{--hand-sink:${v}px !important}`,
   lhw0: (v) =>
     `${CLS('hand')}{--hand-zoom:calc(${v / 144} * var(--hand-base, 1)) !important}`,
