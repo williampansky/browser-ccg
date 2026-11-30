@@ -1291,8 +1291,9 @@ $po-green: var(--po-c, #5fd16a);
   z-index: 50; // a lifted card covers the hero bar, its skills and the mystery tooltip
   // Cards are absolutely placed around the middle, so the row keeps the room of a full-size card (144px wide, 1 : 1.4)
   // itself, which also stops the board shifting when the hand empties.
-  height: 202px;
-  min-height: 202px;
+  // (--hand-base is the table's scale, set inline: 1 at a 1000px table.)
+  height: calc(202px * var(--hand-base, 1));
+  min-height: calc(202px * var(--hand-base, 1));
   // A little wider than the board column (hsclone's hand had the room of the whole screen between its side panels). Not more:
   // the tilted end cards reach ~30px past the row, and the log panel on the left would clip them.
   margin-left: -10px;

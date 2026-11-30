@@ -324,7 +324,10 @@ export const NUMS: Num[] = [
     css: CSS_FNS.lhw0,
     read: () => {
       const z = parseFloat(cs('hand')?.getPropertyValue('--hand-zoom') ?? '');
-      return Number.isNaN(z) ? undefined : Math.round(z * 144);
+      const base = parseFloat(
+        cs('hand')?.getPropertyValue('--hand-base') ?? '1',
+      );
+      return Number.isNaN(z) ? undefined : Math.round((z / base) * 144);
     },
   },
   // The enemy's hand: card backs (144 x 152 px by default, overlapping by 40 px

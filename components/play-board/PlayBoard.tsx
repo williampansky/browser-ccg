@@ -60,6 +60,7 @@ import {
   fanRotation,
   fanX,
   HAND_CARD_HEIGHT,
+  handBase,
   handSink as computeHandSink,
   handZoom,
 } from './hand-fan';
@@ -2190,6 +2191,7 @@ export const PlayBoard = ({
         el.clientWidth,
         el.querySelectorAll('[class*="play-board_handSlot__"]').length,
         HAND_CARD_WIDTH,
+        handBase(tableRef.current?.clientWidth ?? 0),
       );
       setHandSink(
         computeHandSink(
@@ -3509,7 +3511,8 @@ export const PlayBoard = ({
           state.players[me].hand[pendingIndex]?.costDelta ?? 0,
         );
 
-  const zoomNow = handZoom(handWidth, handCount, HAND_CARD_WIDTH);
+  const baseNow = handBase(boardWidth);
+  const zoomNow = handZoom(handWidth, handCount, HAND_CARD_WIDTH, baseNow);
 
   const renderHandCard = (
     card: Card | undefined,
@@ -4245,6 +4248,7 @@ export const PlayBoard = ({
             ref={handRef}
             data-count={handCount}
             style={{
+              ['--hand-base' as string]: baseNow,
               ['--hand-zoom' as string]: zoomNow,
               ['--hand-sink' as string]: `${handSink}px`,
             }}

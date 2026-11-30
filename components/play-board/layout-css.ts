@@ -52,7 +52,7 @@ export const CSS_FNS: Record<string, (v: number) => string> = {
     `${CLS('page')}{padding-${v < 0 ? 'right' : 'left'}:calc(1rem + ${2 * Math.abs(v)}px) !important}`,
   lw: (v) => `${CLS('table')}{max-width:${v}px !important}`,
   lhs: (v) => `${CLS('hand')}{--hand-sink:${v}px !important}`,
-  lhw0: (v) => `${CLS('hand')}{--hand-zoom:${v / 144} !important}`,
+  lhw0: (v) => `${CLS('hand')}{--hand-zoom:calc(${v / 144} * var(--hand-base, 1)) !important}`,
   lhw1: (v) =>
     `${CLS('cardBack')}{width:${v}px !important;height:${(v * 9.5) / 9}px !important;margin-left:${(-v * 2.5) / 9}px !important;margin-right:${(-v * 2.5) / 9}px !important}`,
   lfw0: (v) =>
