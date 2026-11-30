@@ -139,7 +139,10 @@
       var(--mid-lc, #afa18c) calc(var(--mid-la, 1) * 100%),
       transparent
     );
-  transform: translate(0, -10px);
+  // Centred between the two rows' visible edges: the foe's badges end flush
+  // with its row, your ovals start ~7 units below theirs, so nudge it down by
+  // half that (about 0.3% of the table's width at the usual minion size).
+  transform: translate(0, 0.3cqw);
 }
 
 .middle .text {
