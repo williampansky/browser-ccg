@@ -2,7 +2,7 @@ import { LOG_SAMPLES } from '../play-board/sample-log';
 import type { ParsedUrlQuery } from 'querystring';
 import type { ReactNode } from 'react';
 import { ENERGY_COLOURS, MID_KNOBS } from '../play-board/layout-css';
-import { labLayout } from './lab-tier';
+import { labLayout } from './lab-layout';
 import { HEROES, SLIDER_MAX, one, row, wide } from './lab-model';
 
 export interface PanelProps {

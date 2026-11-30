@@ -4,7 +4,7 @@ import { END_KNOBS } from '../play-board/end-celebration';
 import { SWINGS } from '../play-board/hero-swing-tune';
 import { ENERGY_COLOURS, MID_KNOBS } from '../play-board/layout-css';
 import { one } from './lab-model';
-import { labLayout } from './lab-tier';
+import { labLayout } from './lab-layout';
 
 /**
  * The URL params each accordion section owns, for its Copy / Paste config

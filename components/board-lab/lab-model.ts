@@ -6,7 +6,7 @@ import {
   MID_KNOBS,
   MID_TIMER_PREVIEW_KEY,
 } from '../play-board/layout-css';
-import { labLayout } from './lab-tier';
+import { labLayout } from './lab-layout';
 
 export type Num = {
   key: string;

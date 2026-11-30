@@ -1481,9 +1481,8 @@ $po-green: var(--po-c, #5fd16a);
   margin-right: 0.5rem;
 }
 
-// The same rules for a narrow window and for a phone. A phone's page is laid
-// out about 1650 px wide and scaled down (`phone-viewport.ts`), so no width
-// query matches it; `PlayLayout` sets `data-phone` on <html> instead.
+// The same rules for a narrow window and for a phone (`PlayLayout` sets
+// `data-phone` on <html>, as a landscape phone can be wider than the query).
 @mixin narrow-panels {
   .panelButtons {
     display: flex;

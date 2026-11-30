@@ -1,7 +1,7 @@
 import type { ParsedUrlQuery } from 'querystring';
 import { useEffect, useState } from 'react';
 import { ENERGY_COLOURS } from '../play-board/layout-css';
-import { labLayout } from './lab-tier';
+import { labLayout } from './lab-layout';
 import { NUMS, one, row, wide } from './lab-model';
 
 const note = { display: 'block', color: '#9aa3b8', fontSize: 11 } as const;

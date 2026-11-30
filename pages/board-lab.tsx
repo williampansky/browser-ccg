@@ -56,9 +56,7 @@ import {
   SoundSlotPanel,
   useSoundTuning,
 } from '../components/board-lab/SoundPanel';
-import { TierPreview } from '../components/board-lab/TierPreview';
-import { LabTierSwitch } from '../components/board-lab/LabTierSwitch';
-import { labLayout, setLabTier } from '../components/board-lab/lab-tier';
+import { labLayout } from '../components/board-lab/lab-layout';
 import { buildLayoutCss } from '../components/play-board/layout-css';
 
 // The real /play board (client only, like /play itself).
@@ -88,8 +86,6 @@ const { cards } = loadHsCards();
 const BoardLab = () => {
   const router = useRouter();
   const q = router.query;
-  const tier = setLabTier(q.dev);
-  const [isPreviewOn, setIsPreviewOn] = useState(false);
   const { sections, setAllSections, toggleSection } = useLabSections();
   const { tab, setTab, subtab, setSubtab } = useLabTab();
   const defaults = useMeasuredDefaults(q);
@@ -142,7 +138,7 @@ const BoardLab = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router.isReady]);
 
-  // With no layout params the lab shows exactly what /play shows (`labLayout`, for the tier in `dev`);
+  // With no layout params the lab shows exactly what /play shows (`labLayout`);
   // a param in the URL overrides one knob.
   const css = buildLayoutCss({
     ...labLayout(),
@@ -362,20 +358,7 @@ const BoardLab = () => {
       <style>{css}</style>
       <PlayBoard key={boardKey} lab={lab} />
       <DragHandles defaults={defaults} q={q} setParams={setParams} />
-      {isPreviewOn && (
-        <TierPreview
-          onClose={() => setIsPreviewOn(false)}
-          query={q}
-          tier={tier}
-        />
-      )}
       <LabOverlay onSetAll={setAllSections}>
-        <LabTierSwitch
-          isPreviewOn={isPreviewOn}
-          onPreviewToggle={() => setIsPreviewOn(!isPreviewOn)}
-          setParams={setParams}
-          tier={tier}
-        />
         <LabTabBar tab={tab} onTab={setTab} />
         <LabSubTabBar tab={tab} subtab={subtab} onSubtab={setSubtab} />
         {sectionsFor(tab, subtab).map((id) => panels[id])}

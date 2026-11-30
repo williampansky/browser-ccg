@@ -1,17 +1,24 @@
 import { useEffect, useState } from 'react';
-import { isPhone } from './phone-viewport';
-import { readScreen } from './RotatePrompt';
 
 /** The browser's window size lags these events, so measure after a pause. */
 const SETTLE_MS = 250;
 
-/** `?device=phone` pretends to be a phone (the board lab's preview uses it). */
+/** A screen whose short side is under this is a phone, not a tablet. */
+export const PHONE_MAX_SHORT_SIDE = 700;
+
+/** `?device=phone` pretends to be a phone. */
 export const PHONE_PARAM = 'device';
+
+export const isPhoneScreen = (): boolean => {
+  const { width, height } = window.screen;
+
+  return Math.min(width, height) < PHONE_MAX_SHORT_SIDE;
+};
 
 const detect = (): boolean => {
   const isForced = new URLSearchParams(window.location.search).get(PHONE_PARAM);
 
-  return isForced === 'phone' || isPhone(readScreen());
+  return isForced === 'phone' || isPhoneScreen();
 };
 
 /**

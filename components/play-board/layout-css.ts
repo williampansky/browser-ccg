@@ -1090,90 +1090,6 @@ export const PLAY_LAYOUT: Record<string, string> = {
   lrs1: '1.00',
 };
 
-export type LayoutTier = 'large' | 'medium' | 'small';
-
-export const LAYOUT_TIERS: LayoutTier[] = ['large', 'medium', 'small'];
-
-/**
- * Medium applies in a window this narrow or narrower (a tablet, a small laptop
- * window). Small is a phone and has no query: `PhoneFit` lays a phone's page
- * out at least 1200 px wide and scales it down, so no width query would match
- * it. `PlayLayout` detects the phone itself (`use-is-phone.ts`).
- */
-export const MEDIUM_MEDIA = '(max-width: 1100px)';
-
-/**
- * Knobs that differ on smaller screens, written by `npm run board -- --tier=`.
- * Only the differences go here; a tier also keeps the ones of the tier above
- * it (small inherits medium's).
- */
-export const PLAY_LAYOUT_TIERS: Record<
-  Exclude<LayoutTier, 'large'>,
-  Record<string, string>
-> = {
-  medium: {},
-  small: {
-    lrx1: '-360',
-    lry1: '-10',
-    lfz1: '90',
-    lfz0: '150',
-    lbx: '0',
-    lrx0: '957',
-    lry0: '199',
-    lhs: '75',
-    lhw0: '160',
-    leo: 'v',
-    ley: '-170',
-    lex: '20',
-    les: '1.3',
-    lg: '20',
-    lm: '125',
-    lsel: '1.75',
-    lselx: '-575',
-    lsely: '040',
-    lmdlw: '2',
-    lmdts: '1.25',
-    lmdtw: '600',
-    lmdh: '80',
-    lmdto: '1',
-    lmdtl: '0.2',
-    lmdbs: '1.5',
-    lmdbx: '25',
-    lmdby: '15',
-    lmdbg: '20',
-    lmdth: '10',
-    lmdty: '12',
-    lbgd: '0.15',
-  },
-};
-
-/**
- * The saved knobs one tier uses: the base, then each tier's overrides down to
- * and including this one.
- */
-export const layoutForTier = (tier: LayoutTier): Record<string, string> => {
-  const { medium, small } = PLAY_LAYOUT_TIERS;
-  if (tier === 'large') return { ...PLAY_LAYOUT };
-  if (tier === 'medium') return { ...PLAY_LAYOUT, ...medium };
-  return { ...PLAY_LAYOUT, ...medium, ...small };
-};
-
-/**
- * What a tier's value for a knob would be without its own override: the
- * next tier up's, so the lab can say where a value comes from.
- */
-export const inheritedFrom = (
-  tier: LayoutTier,
-  key: string,
-): LayoutTier | null => {
-  if (tier === 'large') return null;
-  const own = PLAY_LAYOUT_TIERS[tier][key] !== undefined;
-  if (own) return tier;
-  if (tier === 'small' && PLAY_LAYOUT_TIERS.medium[key] !== undefined)
-    return 'medium';
-  return 'large';
-};
-
 /**
  * The board's background image (the lab's Background section): `lbgf` the image
  * URL (none = off), `lbgt` where it goes (`table` = the play
@@ -1301,20 +1217,4 @@ export const buildLayoutCss = (
       ? `${CLS('table')}::before{display:none !important}`
       : '',
   ].join('\n');
-};
-
-/**
- * The page's layout CSS: the base, then a `@media` block for medium. On a phone
- * the small tier's CSS comes last with no query, so it wins. `resolve` gives
- * the params for a tier (so the caller can lay its own overrides on top).
- */
-export const buildTieredLayoutCss = (
-  resolve: (tier: LayoutTier) => Record<string, string | undefined>,
-  isPhone: boolean,
-): string => {
-  const base = buildLayoutCss(resolve('large'));
-  const medium = `@media ${MEDIUM_MEDIA}{${buildLayoutCss(resolve('medium'))}}`;
-  const small = isPhone ? buildLayoutCss(resolve('small')) : '';
-
-  return [base, medium, small].join('\n');
 };

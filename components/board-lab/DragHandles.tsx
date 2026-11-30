@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { BAR, CLS } from '../play-board/layout-css';
 import { one } from './lab-model';
-import { labLayout } from './lab-tier';
+import { labLayout } from './lab-layout';
 
 /**
  * One draggable thing on the board: the element it sits over and the knobs
