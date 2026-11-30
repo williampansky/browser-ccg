@@ -334,11 +334,11 @@ export const NUMS: Num[] = [
   // each side), scaled together.
   {
     key: 'lhw1',
-    label: 'Enemy hand card width (px)',
+    label: 'Enemy hand card width (0.1% of table width)',
     min: 40,
     max: SLIDER_MAX.lhw1,
     css: CSS_FNS.lhw1,
-    read: () => px(cs('cardBack')?.width),
+    read: () => permille(cs('cardBack')?.width),
   },
   {
     key: 'lfw0',

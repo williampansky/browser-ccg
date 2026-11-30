@@ -4096,7 +4096,7 @@ export const PlayBoard = ({
                 key={i}
                 style={{
                   ['--back-rot' as string]: `${-fanRotation(i, all.length)}deg`,
-                  ['--back-rise' as string]: `${fanDrop(i, all.length) * 0.4}px`,
+                  ['--back-rise' as string]: fanDrop(i, all.length) * 0.4,
                 }}
                 className={cx(
                   styles.cardBack,

@@ -1114,30 +1114,33 @@ $po-green: var(--po-c, #5fd16a);
 // The opponent's hand: card backs the same size as yours, pushed up past the top edge so only their lower part shows;
 // the one it is about to play drops down into view with a glow.
 .backs {
+  // 1 unit = 1px at the saved 1000px table: the backs follow the table's width.
+  --bu: 0.1cqw;
   display: flex;
   justify-content: center;
-  height: 4.5rem;
-  padding-top: 0.2rem;
+  height: calc(72 * var(--bu));
+  padding-top: calc(3.2 * var(--bu));
   pointer-events: none;
 }
 
 .cardBack {
-  width: 9rem;
-  height: 9.5rem;
-  margin: 0 -2.5rem;
+  width: calc(144 * var(--bu));
+  height: calc(152 * var(--bu));
+  margin: 0 calc(-40 * var(--bu));
   flex: none;
-  border-radius: 8px;
-  border: 2px solid #0008;
+  border-radius: calc(8 * var(--bu));
+  border: calc(2 * var(--bu)) solid #0008;
   background: #2b3042 url('/images/backs/default.png') center / cover no-repeat;
-  // Fanned the opposite way to your hand: the middle hangs lowest, the ends tilt and rise (--back-rot, --back-rise from the board).
-  transform: translateY(calc(-6.6rem - var(--back-rise, 0px)))
+  // Fanned the opposite way to your hand: the middle hangs lowest, the ends tilt and rise (--back-rot, --back-rise from the board;
+  // --back-rise is a number of units).
+  transform: translateY(calc((-105.6 - var(--back-rise, 0)) * var(--bu)))
     rotate(var(--back-rot, 0deg));
   transition: transform 0.15s;
 }
 
 .backPicked {
-  transform: translateY(-3.2rem) rotate(0deg);
-  box-shadow: 0 0 0 2px #ff6b6b;
+  transform: translateY(calc(-51.2 * var(--bu))) rotate(0deg);
+  box-shadow: 0 0 0 calc(2 * var(--bu)) #ff6b6b;
   z-index: 1;
 }
 

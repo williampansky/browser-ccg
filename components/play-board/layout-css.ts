@@ -54,7 +54,7 @@ export const CSS_FNS: Record<string, (v: number) => string> = {
   lhs: (v) => `${CLS('hand')}{--hand-sink:${v}px !important}`,
   lhw0: (v) => `${CLS('hand')}{--hand-zoom:calc(${v / 144} * var(--hand-base, 1)) !important}`,
   lhw1: (v) =>
-    `${CLS('cardBack')}{width:${v}px !important;height:${(v * 9.5) / 9}px !important;margin-left:${(-v * 2.5) / 9}px !important;margin-right:${(-v * 2.5) / 9}px !important}`,
+    `${CLS('cardBack')}{width:calc(${v} * 0.1cqw) !important;height:calc(${(v * 9.5) / 9} * 0.1cqw) !important;margin-left:calc(${(-v * 2.5) / 9} * 0.1cqw) !important;margin-right:calc(${(-v * 2.5) / 9} * 0.1cqw) !important}`,
   lfw0: (v) =>
     `${CLS('figMe')}{width:calc(${v} * 0.1cqw) !important;--figW:calc(${v} * 0.1cqw) !important}`,
   lfw1: (v) =>
