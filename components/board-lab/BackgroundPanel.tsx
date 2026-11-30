@@ -36,7 +36,7 @@ export const BackgroundPanel = ({
     step: number,
     hint?: string,
   ) => (
-    <label style={row}>
+    <label key={key} style={row}>
       {label}{' '}
       <input
         type="number"
