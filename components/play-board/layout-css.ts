@@ -59,7 +59,7 @@ export const CSS_FNS: Record<string, (v: number) => string> = {
   lhw0: (v) =>
     `${CLS('hand')}{--hand-zoom:calc(${v / 144} * var(--hand-base, 1)) !important}`,
   lhw1: (v) =>
-    `${CLS('cardBack')}{width:calc(${v} * 0.1cqw) !important;height:calc(${(v * 9.5) / 9} * 0.1cqw) !important;margin-left:calc(${(-v * 2.5) / 9} * 0.1cqw) !important;margin-right:calc(${(-v * 2.5) / 9} * 0.1cqw) !important}`,
+    `${CLS('cardBack')}{width:calc(${v} * 0.1cqw) !important;height:calc(${(v * 202) / 144} * 0.1cqw) !important;margin-left:calc(${(-v * 2.5) / 9} * 0.1cqw) !important;margin-right:calc(${(-v * 2.5) / 9} * 0.1cqw) !important}`,
   lfw0: (v) =>
     `${CLS('figMe')}{width:calc(${v} * 0.1cqw) !important;--figW:calc(${v} * 0.1cqw) !important}`,
   lfw1: (v) =>

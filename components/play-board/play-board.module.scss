@@ -1133,7 +1133,7 @@ $po-green: var(--po-c, #5fd16a);
 
 .cardBack {
   width: calc(144 * var(--bu));
-  height: calc(152 * var(--bu));
+  height: calc(202 * var(--bu)); // the hand card ratio, 144 x 202
   margin: 0 calc(-40 * var(--bu));
   flex: none;
   border-radius: calc(8 * var(--bu));
@@ -1141,13 +1141,13 @@ $po-green: var(--po-c, #5fd16a);
   background: #2b3042 url('/images/backs/default.png') center / cover no-repeat;
   // Fanned the opposite way to your hand: the middle hangs lowest, the ends tilt and rise (--back-rot, --back-rise from the board;
   // --back-rise is a number of units).
-  transform: translateY(calc((-105.6 - var(--back-rise, 0)) * var(--bu)))
+  transform: translateY(calc(-100% - (3.2 + var(--back-rise, 0)) * var(--bu)))
     rotate(var(--back-rot, 0deg));
   transition: transform 0.15s;
 }
 
 .backPicked {
-  transform: translateY(calc(-51.2 * var(--bu))) rotate(0deg);
+  transform: translateY(-50%) rotate(0deg);
   box-shadow: 0 0 0 calc(2 * var(--bu)) #ff6b6b;
   z-index: 1;
 }
