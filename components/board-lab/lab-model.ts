@@ -71,6 +71,10 @@ export const SLIDER_MAX = {
   // this to plus this)
   lfw0: 320,
   lfw1: 320,
+  lhx0: 2000,
+  lhy0: 2000,
+  lhx1: 2000,
+  lhy1: 2000,
   lfx0: 2000,
   lfy0: 2000,
   lfx1: 2000,
@@ -267,7 +271,9 @@ export const NUMS: Num[] = [
     read: () => {
       // --m-h is a custom property, so it reads back as text; the row's
       // min-height is --m-h plus the caption (1.9rem).
-      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const rem = parseFloat(
+        getComputedStyle(document.documentElement).fontSize,
+      );
       const rowMin = parseFloat(cs('row')?.minHeight ?? '');
       return permille(String(rowMin - 1.9 * rem));
     },
@@ -318,7 +324,7 @@ export const NUMS: Num[] = [
   // smaller zoom to fit a big hand), so width = 144 x zoom.
   {
     key: 'lhw0',
-    label: 'My hand card width (px)',
+    label: 'My hand card width (0.1% of table width)',
     min: 60,
     max: SLIDER_MAX.lhw0,
     css: CSS_FNS.lhw0,
@@ -373,6 +379,38 @@ export const NUMS: Num[] = [
     max: 150,
     css: CSS_FNS.lfz1,
     read: () => 100,
+  },
+  {
+    key: 'lhx0',
+    label: 'My hand X offset (0.1% of table width)',
+    min: -SLIDER_MAX.lhx0,
+    max: SLIDER_MAX.lhx0,
+    css: CSS_FNS.lhx0,
+    read: () => 0,
+  },
+  {
+    key: 'lhy0',
+    label: 'My hand Y offset (0.1% of table width)',
+    min: -SLIDER_MAX.lhy0,
+    max: SLIDER_MAX.lhy0,
+    css: CSS_FNS.lhy0,
+    read: () => 0,
+  },
+  {
+    key: 'lhx1',
+    label: 'Enemy hand X offset (0.1% of table width)',
+    min: -SLIDER_MAX.lhx1,
+    max: SLIDER_MAX.lhx1,
+    css: CSS_FNS.lhx1,
+    read: () => 0,
+  },
+  {
+    key: 'lhy1',
+    label: 'Enemy hand Y offset (0.1% of table width)',
+    min: -SLIDER_MAX.lhy1,
+    max: SLIDER_MAX.lhy1,
+    css: CSS_FNS.lhy1,
+    read: () => 0,
   },
   // Hero figure position: an offset from where /play puts it (via the
   // individual `translate` property, so it composes with the rest).

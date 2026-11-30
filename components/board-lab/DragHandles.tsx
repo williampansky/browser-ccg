@@ -49,6 +49,22 @@ const TARGETS: Target[] = [
     yKey: 'lfy1',
   },
   {
+    id: 'handMe',
+    label: 'Your hand',
+    selector: CLS('hand'),
+    widthKey: 'lhw0',
+    xKey: 'lhx0',
+    yKey: 'lhy0',
+  },
+  {
+    id: 'handFoe',
+    label: 'Foe hand',
+    selector: CLS('backs'),
+    widthKey: 'lhw1',
+    xKey: 'lhx1',
+    yKey: 'lhy1',
+  },
+  {
     id: 'energy',
     label: 'Energy bar',
     selector: BAR,

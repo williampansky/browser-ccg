@@ -52,7 +52,8 @@ export const CSS_FNS: Record<string, (v: number) => string> = {
     `${CLS('page')}{padding-${v < 0 ? 'right' : 'left'}:calc(1rem + ${2 * Math.abs(v)}px) !important}`,
   lw: (v) => `${CLS('table')}{max-width:${v}px !important}`,
   lhs: (v) => `${CLS('hand')}{--hand-sink:${v}px !important}`,
-  lhw0: (v) => `${CLS('hand')}{--hand-zoom:calc(${v / 144} * var(--hand-base, 1)) !important}`,
+  lhw0: (v) =>
+    `${CLS('hand')}{--hand-zoom:calc(${v / 144} * var(--hand-base, 1)) !important}`,
   lhw1: (v) =>
     `${CLS('cardBack')}{width:calc(${v} * 0.1cqw) !important;height:calc(${(v * 9.5) / 9} * 0.1cqw) !important;margin-left:calc(${(-v * 2.5) / 9} * 0.1cqw) !important;margin-right:calc(${(-v * 2.5) / 9} * 0.1cqw) !important}`,
   lfw0: (v) =>
@@ -66,6 +67,13 @@ export const CSS_FNS: Record<string, (v: number) => string> = {
     `${CLS('figMe')}{scale:${v / 100} !important;transform-origin:0 100% !important}`,
   lfz1: (v) =>
     `${CLS('figFoe')}{scale:${v / 100} !important;transform-origin:0 0 !important}`,
+  // Hand positions: an offset in 0.1cqw via the individual `translate`
+  // property (the cards inside use `transform`, so the two compose).
+  lhx0: (v) => `${CLS('hand')}{translate:calc(${v} * 0.1cqw) var(--lab-hy, 0)}`,
+  lhy0: (v) => `${CLS('hand')}{--lab-hy:calc(${v} * 0.1cqw)}`,
+  lhx1: (v) =>
+    `${CLS('backs')}{translate:calc(${v} * 0.1cqw) var(--lab-hy, 0)}`,
+  lhy1: (v) => `${CLS('backs')}{--lab-hy:calc(${v} * 0.1cqw)}`,
   lfx0: (v) => `${CLS('figMe')}{--lab-x:calc(${v} * 0.1cqw)}`,
   lfy0: (v) => `${CLS('figMe')}{--lab-y:calc(${v} * 0.1cqw)}`,
   lfx1: (v) => `${CLS('figFoe')}{--lab-x:calc(${v} * 0.1cqw)}`,
