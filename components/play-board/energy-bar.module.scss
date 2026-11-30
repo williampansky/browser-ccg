@@ -7,17 +7,17 @@ $bonus: var(--en-bonus, #ffd45e);
 .bar {
   position: absolute;
   z-index: 3;
-  left: calc(100% + 1.4rem);
-  bottom: 9rem;
+  left: calc(100% + calc(22.4 * var(--ru)));
+  bottom: calc(144 * var(--ru));
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.35rem;
+  gap: calc(5.6 * var(--ru));
   pointer-events: none;
 }
 
 .count {
-  font-size: calc(1.5rem * var(--en-cs, 1));
+  font-size: calc(calc(24 * var(--ru)) * var(--en-cs, 1));
   line-height: 1;
   color: var(--en-text, #{$energy});
   text-shadow: 0 0 var(--en-text-glow, 8px) var(--en-text, #{$energy});
@@ -32,16 +32,16 @@ $bonus: var(--en-bonus, #ffd45e);
 .orbs {
   display: flex;
   flex-direction: column;
-  gap: 0.28rem;
-  padding: 0.4rem;
+  gap: calc(4.48 * var(--ru));
+  padding: calc(6.4 * var(--ru));
   border-radius: 999px;
   background: rgba(8, 14, 20, 0.7);
   border: 2px solid rgba(255, 255, 255, 0.12);
 }
 
 .orb {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: calc(24 * var(--ru));
+  height: calc(24 * var(--ru));
   border-radius: 50%;
   box-sizing: border-box;
 }

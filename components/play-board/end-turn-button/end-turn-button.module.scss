@@ -133,7 +133,7 @@ $end-turn-disabled-look: (
   cursor: pointer;
   transition: background 50ms ease;
   font-family: 'Carter One', Arial, Helvetica, sans-serif;
-  font-size: 1rem;
+  font-size: calc(16 * var(--ru));
   font-style: normal;
   -webkit-text-stroke: 0.2em var(--end-turn-stroke);
   paint-order: stroke fill;
@@ -144,7 +144,7 @@ $end-turn-disabled-look: (
     --end-turn-text: #{map.get($end-turn-disabled-look, text)};
     --end-turn-stroke: #{map.get($end-turn-disabled-look, stroke)};
     pointer-events: none;
-    font-size: 0.95rem;
+    font-size: calc(15.2 * var(--ru));
     background-image: url('/images/board-assets/end-turn-button/gray.png');
   }
 }
