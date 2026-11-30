@@ -126,6 +126,8 @@
   gap: var(--mid-g, 1.6cqw);
   align-items: center;
   justify-content: var(--mid-j, flex-start);
+  // Text, clock and button are in em: 14 units is the old 14px at a 1000px table.
+  font-size: calc(14 * var(--ru));
   min-height: var(--mid-h, 0px);
   padding: var(--mid-p, 0.8cqw) var(--mid-px, 1.2cqw);
   border-top: calc(var(--mid-lw, 1px) * var(--mid-lt, 1)) solid
@@ -1087,7 +1089,7 @@ $po-green: var(--po-c, #5fd16a);
   $c: var(--po-gc, #{$po-green});
   $o: calc(var(--po-go, 1) * var(--po-op, 1));
   flex: 0 0 auto;
-  width: var(--po-gapw, 4rem);
+  width: var(--po-gapw, calc(64 * var(--ru)));
   align-self: stretch;
   border-radius: var(--po-r, 8px);
   border: var(--po-gb-w, var(--po-w, 2px)) var(--po-style, dashed)
