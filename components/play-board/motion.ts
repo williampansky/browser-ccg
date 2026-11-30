@@ -234,21 +234,18 @@ export const aimVector = (
   return { x: t.x - a.x, y: t.y - a.y };
 };
 
-/** How far a hero's swing goes on a phone, at a hero and at a minion. */
+/** How far a swing goes on a phone, at a hero and at a minion. */
 const PHONE_HERO_REACH = 0.55;
 const PHONE_MINION_REACH = 0.45;
 
 /**
- * A hero's reach on a phone (the swing overshoots on a small screen), or
- * undefined to use the tuned one: anything that is not a hero's swing, or any
- * other screen.
+ * The reach of any attacker's swing on a phone (it overshoots on a small
+ * screen, whoever attacks), or undefined to use the tuned one on any other
+ * screen.
  */
-export const phoneReach = (
-  kind: SwingKind,
-  isTargetHero: boolean,
-): number | undefined => {
+export const phoneReach = (isTargetHero: boolean): number | undefined => {
   const isPhone = document.documentElement.hasAttribute('data-phone');
-  if (kind !== 'hero' || !isPhone) return undefined;
+  if (!isPhone) return undefined;
 
   return isTargetHero ? PHONE_HERO_REACH : PHONE_MINION_REACH;
 };
@@ -487,7 +484,6 @@ export const regionRect = (
 
 /** The least a region may measure on a side, so a lone minion still gets one. */
 export const MIN_REGION_SIDE = 220;
-
 
 /**
  * Plays an area effect over the minions `els` (a global spell): the region is
