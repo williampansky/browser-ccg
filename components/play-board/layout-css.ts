@@ -50,11 +50,11 @@ export const CSS_FNS: Record<string, (v: number) => string> = {
   // page by twice that. The side panels are fixed and do not move.
   lbx: (v) =>
     `${CLS('page')}{padding-${v < 0 ? 'right' : 'left'}:calc(1rem + ${2 * Math.abs(v)}px) !important}`,
-  // A cap, not a fixed width: the log and deck panels take about 46rem of the
-  // window, so on a narrower window the table (and with it everything that
-  // scales with its width) shrinks to fit instead of sliding under them.
+  // A cap, not a fixed width: where the log and deck panels sit beside the
+  // table, `--panel-cap` leaves room for them, so on a narrower window the table
+  // (and with it everything that scales with its width) shrinks to fit.
   lw: (v) =>
-    `${CLS('table')}{max-width:min(${v}px, calc(100vw - 46rem)) !important}`,
+    `${CLS('table')}{max-width:min(${v}px, var(--panel-cap, 100vw)) !important}`,
   lhs: (v) => `${CLS('hand')}{--hand-sink:${v}px !important}`,
   lhw0: (v) =>
     `${CLS('hand')}{--hand-zoom:calc(${v / 144} * var(--hand-base, 1)) !important}`,
@@ -1249,9 +1249,7 @@ export const buildLayoutCss = (
   const selX = +one('lselx') || 0;
   // With no `lselx` the card stays above its own place in the hand; with one
   // (the small screens) it moves to that offset from the hand's middle.
-  const selLeft = one('lselx')
-    ? `calc(${selX}px * var(--zoom))`
-    : 'var(--x)';
+  const selLeft = one('lselx') ? `calc(${selX}px * var(--zoom))` : 'var(--x)';
   const selY = +one('lsely') || 0;
   const selMoved = one('lsel') || one('lselx') || one('lsely');
   const selTransform = `transform:translate(${selLeft},calc(var(--y-comp) + ${selY}px + (${-(110 * sel + 5)}px + var(--hand-sink)) * var(--zoom))) rotate(0deg) scale(calc(${sel} * var(--zoom))) !important`;
