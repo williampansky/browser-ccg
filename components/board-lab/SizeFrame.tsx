@@ -34,6 +34,8 @@ export const SCREEN_SIZES: ScreenSize[] = [
 /** Marks the lab page that sits inside the frame, so it hides the size bar. */
 export const FRAMED_PARAM = 'framed';
 export const SIZE_PARAM = 'size';
+/** Where the framed lab puts its panel: the black space beside the frame. */
+export const PANEL_SLOT_ID = 'lab-panel-slot';
 const SYNC_MS = 700;
 
 const barStyle: CSSProperties = {
@@ -156,10 +158,17 @@ export const SizeFrame = ({
         style={{ display: 'inline-block', marginBottom: 8 }}
       />{' '}
       <small style={{ color: '#9aa3b8' }}>
-        {size.width} x {size.height}, shown at full size (scroll if it is bigger
-        than your window)
+        {size.width} x {size.height}, shown at full size; the lab panel is
+        beside it (below it when the window is too narrow)
       </small>
-      <div style={{ overflow: 'auto' }}>
+      <div
+        style={{
+          alignItems: 'flex-start',
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: 8,
+        }}
+      >
         <iframe
           ref={frameRef}
           src={src}
@@ -168,10 +177,12 @@ export const SizeFrame = ({
             background: '#000',
             border: '1px solid #3a4260',
             display: 'block',
+            flex: 'none',
             height: size.height,
             width: size.width,
           }}
         />
+        <div id={PANEL_SLOT_ID} style={{ flex: '0 0 320px' }} />
       </div>
     </div>
   );

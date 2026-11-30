@@ -1,5 +1,7 @@
 import { useRouter } from 'next/router';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { FRAMED_PARAM, PANEL_SLOT_ID } from './SizeFrame';
 
 /**
  * The lab's floating panel: dragged by its header (double-click docks it top
@@ -15,6 +17,14 @@ export const LabOverlay = ({
 }) => {
   const router = useRouter();
   const [open, setOpen] = useState(true);
+  // Inside the size frame the panel moves out to the black space beside it
+  // (a portal into the parent page; the two pages share an origin).
+  const isFramed = router.query[FRAMED_PARAM] !== undefined;
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    if (isFramed) setSlot(window.parent.document.getElementById(PANEL_SLOT_ID));
+  }, [isFramed]);
+  const isInSlot = slot !== null;
   // The overlay's position (top-left corner, px); null = docked top right.
   // Dragged by its header, remembered in localStorage.
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
@@ -92,13 +102,17 @@ export const LabOverlay = ({
   };
 
   const box = {
-    position: 'fixed',
-    zIndex: 2000,
-    ...(pos ? { left: pos.x, top: pos.y } : { top: 8, right: 8 }),
+    ...(isInSlot
+      ? {}
+      : {
+          position: 'fixed' as const,
+          zIndex: 2000,
+          ...(pos ? { left: pos.x, top: pos.y } : { top: 8, right: 8 }),
+        }),
     font: '13px system-ui, sans-serif',
     color: '#e8eaf2',
   } as const;
-  return (
+  const content = (
     <div ref={boxRef} style={box}>
       <div
         onPointerDown={startDrag}
@@ -140,7 +154,13 @@ export const LabOverlay = ({
         </button>
       </div>
       {open && (
-        <div style={{ position: 'relative', marginTop: 6, width }}>
+        <div
+          style={{
+            position: 'relative',
+            marginTop: 6,
+            width: isInSlot ? '100%' : width,
+          }}
+        >
           <div
             onPointerDown={startResize}
             onPointerMove={moveResize}
@@ -165,9 +185,11 @@ export const LabOverlay = ({
           <div
             style={{
               width: '100%',
-              maxHeight: pos
-                ? `calc(100vh - ${pos.y + 50}px)`
-                : 'calc(100vh - 60px)',
+              maxHeight: isInSlot
+                ? 'calc(100vh - 80px)'
+                : pos
+                  ? `calc(100vh - ${pos.y + 50}px)`
+                  : 'calc(100vh - 60px)',
               overflow: 'auto',
               padding: 12,
               borderRadius: 10,
@@ -197,4 +219,6 @@ export const LabOverlay = ({
       )}
     </div>
   );
+
+  return slot ? createPortal(content, slot) : content;
 };

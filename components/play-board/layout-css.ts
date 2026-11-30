@@ -4,7 +4,6 @@
  * `PLAY_LAYOUT` (the saved "wip" preset from the lab). Param names are the
  * lab's URL keys (see the header comment in pages/board-lab.tsx).
  */
-import { MINION_OVAL_MIN } from './minion-model';
 
 export const CLS = (name: string) => `[class*="play-board_${name}__"]`;
 export const SLOT = '[class*="minion_slot__"]';
@@ -41,7 +40,7 @@ export const CSS_FNS: Record<string, (v: number) => string> = {
   // scales with the table. A container cannot use its own cq units, so the
   // table's own gap stays in px (it follows the section gap through `ls`).
   lm: (v) =>
-    `${CLS('row')}{--m-h:max(${MINION_OVAL_MIN}px, calc(${v} * 0.1cqw)) !important}`,
+    `${CLS('row')}{--m-h:calc(${v} * 0.1cqw) !important}`,
   lg: (v) => `${CLS('row')}{gap:calc(${v} * 0.1cqw) !important}`,
   ls: (v) =>
     `${CLS('table')}{gap:${v}px !important}${CLS('center')}{gap:calc(${v} * 0.1cqw) !important}`,
@@ -943,10 +942,10 @@ export const PLAY_LAYOUT: Record<string, string> = {
   lfx1: '-265',
   lfy0: '99',
   lfy1: '-2',
-  lrx0: '-133',
-  lry0: '141',
-  lrx1: '-130',
-  lry1: '-14',
+  lrx0: '946',
+  lry0: '-367',
+  lrx1: '-501',
+  lry1: '7',
   lgw: '310',
   lgx: '2',
   lgy: '-4',
@@ -1017,7 +1016,7 @@ export const PLAY_LAYOUT: Record<string, string> = {
   lpozo: '0',
   lg: '20',
   lhw1: '97',
-  lm: '110',
+  lm: '96',
   lmdp: '8',
   lmdto: '0.85',
   lmdts: '0.9',
@@ -1082,12 +1081,12 @@ export const PLAY_LAYOUT: Record<string, string> = {
   lswh: '140',
   lswsb: '12',
   lsely: '45',
-  lhx1: '-5',
-  lhy1: '73',
+  lhx1: '-7',
+  lhy1: '61',
   lms: '1.11',
   lmdh: '0',
-  lrs0: '1.10',
-  lrs1: '1.00',
+  lrs0: '1.35',
+  lrs1: '1.30',
 };
 
 /**

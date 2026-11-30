@@ -265,7 +265,7 @@ export const NUMS: Num[] = [
   {
     key: 'lm',
     label: 'Minion height (0.1% of table width)',
-    min: 70,
+    min: 30,
     max: SLIDER_MAX.lm,
     css: CSS_FNS.lm,
     read: () => {
