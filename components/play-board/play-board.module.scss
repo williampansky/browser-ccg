@@ -1,7 +1,42 @@
-// The backdrop: a dark teal vignette with a faint weave. The board lab's Background section sets --bg-c1/-c2/-c3 (centre, middle, edge colours),
-// --bg-mid (where the middle colour sits, %), --bg-weave (weave strength), --bg-base, and for the felt panel --felt-tint, --felt-tint-a, --felt-glow,
-// --felt-glow-a, --felt-rim, --felt-rim-a, --felt-rw, --felt-r, --felt-in, --felt-out, --felt-x, --felt-y. A fixed pseudo-element, because the site's `#__next > main` rule
-// sets a flat background on this element that a class cannot beat.
+// Z layers for the board and its overlays, lowest first. Every z-index that
+// has to beat something outside its own parent is named here, so the order is
+// readable in one place. Small local values (1, 2, -1 inside a button) are not
+// layers and stay as they are. Each layer is also set as --z-<name> on .page,
+// so TypeScript can use `var(--z-attacker)` instead of repeating a number.
+$z-layers: (
+  board-art: -2,
+  cast-area: -1,
+  board: 0,
+  top-buttons: 10,
+  target-line: 20,
+  game-over: 25,
+  hero-skills: 30,
+  modal-backdrop: 30,
+  cast-fx: 35,
+  hand-hits: 40,
+  hand: 50,
+  hand-selected: 51,
+  attacker: 60,
+  tooltip: 60,
+  modal: 1000,
+);
+
+@function z($layer) {
+  @if not map-has-key($z-layers, $layer) {
+    @error 'Unknown z layer: #{$layer}';
+  }
+
+  @return map-get($z-layers, $layer);
+}
+
+// The backdrop: a dark teal vignette with a faint weave. The board lab's
+// Background section sets --bg-c1/-c2/-c3 (centre, middle, edge colours),
+// --bg-mid (where the middle colour sits, %), --bg-weave (weave strength),
+// --bg-base, and for the felt panel --felt-tint, --felt-tint-a, --felt-glow,
+// --felt-glow-a, --felt-rim, --felt-rim-a, --felt-rw, --felt-r, --felt-in,
+// --felt-out, --felt-x, --felt-y. A fixed pseudo-element, because the site's
+// `#__next > main` rule sets a flat background on this element that a
+// class cannot beat.
 .page {
   position: relative;
   isolation: isolate;
@@ -15,13 +50,17 @@
   color: #e8e8ee;
   font-family: system-ui, sans-serif;
   font-size: 14px;
+
+  @each $name, $value in $z-layers {
+    --z-#{$name}: #{$value};
+  }
 }
 
 .page::before {
   content: '';
   position: fixed;
   inset: 0;
-  z-index: -2;
+  z-index: z(board-art);
   background:
     repeating-linear-gradient(
       45deg,
@@ -37,7 +76,8 @@
   pointer-events: none;
 }
 
-// The playfield: a slightly lighter felt panel with a soft rim, behind the boards and hero bars.
+// The playfield: a slightly lighter felt panel with a soft rim,
+// behind the boards and hero bars.
 .table::before {
   content: '';
   position: absolute;
@@ -73,16 +113,22 @@
 
 .table {
   position: relative;
-  isolation: isolate; // so the cast-area overlay (z-index -1) sits behind the board's contents, not behind the page
+
+  // so the cast-area overlay (z-index -1) sits behind the board's contents,
+  // not behind the page
+  isolation: isolate;
   flex: 1;
-  --panel-cap: 100vw; // the log and deck are popups here, so no room is reserved
+
+  // the log and deck are popups here, so no room is reserved
   // The contents are about 0.72 as tall as the table is wide, so a short
   // window (a phone on its side) caps the width to keep the bottom on screen.
+  --panel-cap: 100vw;
   max-width: min(
     70rem,
     var(--panel-cap),
     calc((var(--app-h, 100vh) - 2rem) * var(--table-aspect, 1.35))
   );
+
   --ru: 0.1cqw; // one unit = 1px at a 1000px table (the hero ring uses it)
   container-type: inline-size; // lm, lg and ls size things in cqw of the table
   margin: 0 auto;
@@ -90,10 +136,14 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 0.75rem;
-  z-index: 0; // so the cast-area overlay (z-index -1) sits behind the board's contents, not behind the page
+
+  // so the cast-area overlay (z-index -1) sits behind the board's contents,
+  // not behind the page
+  z-index: z(board);
 }
 
-// The enemy is pinned to the top and you to the bottom; the boards sit between them, centred.
+// The enemy is pinned to the top and you to the bottom;
+// the boards sit between them, centred.
 .top,
 .bottom {
   flex: none;
@@ -120,22 +170,28 @@
 .row {
   display: flex;
   gap: 0.4cqw;
-  // The height of a board minion (8rem oval + caption), so the board does not shift when a side empties.
-  // The minion box is the oval plus 10.4 units (minion.module.scss).
+
+  // The height of a board minion (8rem oval + caption), so the board does not
+  // shift when a side empties. The minion box is the oval plus 10.4 units
+  // (minion.module.scss).
   min-height: calc(var(--m-h, 128px) * (1 + 10.4 / 110));
   flex-wrap: wrap;
   justify-content: center;
 }
 
-// The middle strip (End turn, status text, clock, the two horizontal lines, timer bar). The board lab's "Middle strip" section sets the
-// --mid-* variables: l* lines, p/px/g/h spacing, j alignment, t* text, k* clock, b* End turn button, tb/th/tv/ty/tr/tta/tf*/tl* timer bar.
+// The middle strip (End turn, status text, clock, the two horizontal lines, timer bar).
+// The board lab's "Middle strip" section sets the --mid-* variables: l* lines,
+// p/px/g/h spacing, j alignment, t* text, k* clock, b* End turn button,
+// tb/th/tv/ty/tr/tta/tf*/tl* timer bar.
 .middle {
   position: relative;
   display: flex;
   gap: var(--mid-g, 1.6cqw);
   align-items: center;
   justify-content: var(--mid-j, flex-start);
-  // Text, clock and button are in em: 14 units is the old 14px at a 1000px table.
+
+  // Text, clock and button are in em:
+  // 14 units is the old 14px at a 1000px table.
   font-size: calc(14 * var(--ru));
   min-height: var(--mid-h, 0px);
   padding: var(--mid-p, 0.8cqw) var(--mid-px, 1.2cqw);
@@ -151,6 +207,7 @@
       var(--mid-lc, #afa18c) calc(var(--mid-la, 1) * 100%),
       transparent
     );
+    
   // Centred between the two rows' visible edges: the foe's badges end flush
   // with its row, your ovals start ~7 units below theirs, so nudge it down by
   // half that (about 0.3% of the table's width at the usual minion size).
@@ -163,7 +220,9 @@
   font-weight: var(--mid-tw, 400);
   opacity: var(--mid-to, 1);
   letter-spacing: var(--mid-tl, 0px);
-  // Its own place in the strip, apart from the button (lmdta align, lmdtdx / lmdtdy nudge).
+
+  // Its own place in the strip, apart from the button
+  // (lmdta align, lmdtdx / lmdtdy nudge).
   order: var(--mid-tpo, 0);
   margin-left: var(--mid-tpl, 0px);
   position: var(--mid-tpp, static);
@@ -174,7 +233,6 @@
   flex-flow: row nowrap;
   align-items: center;
   justify-content: flex-start;
-  // display: block;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -183,7 +241,8 @@
     calc(var(--mid-tpsy, 0px) + var(--mid-tdy, 0px));
 }
 
-// The turn timer as a bar across the strip (or the whole window): drains as the turn clock runs down, a second colour for the last 10 s.
+// The turn timer as a bar across the strip (or the whole window): drains as
+// the turn clock runs down, a second colour for the last 10s.
 .timerBar {
   position: absolute;
   left: 50%;
@@ -207,7 +266,9 @@
   display: block;
   height: 100%;
   background: var(--mid-tfc, #5fd16a);
-  transition: background 200ms; // the width is set every frame by PlayBoard, so it needs no transition
+
+  // the width is set every frame by PlayBoard, so it needs no transition
+  transition: background 200ms;
 }
 
 .timerLow .timerFill {
@@ -227,12 +288,15 @@
   font-weight: 600;
 }
 
-// A card in hand: a bare button around the framed card. States are glows that follow the frame's own outline.
+// A card in hand: a bare button around the framed card. States are glows that
+// follow the frame's own outline.
 .handSlot {
-  // Cards are placed with transforms, not flex layout, so adding, removing or hovering a card slides the others to their new
-  // places over 800ms (ease-out-expo, hsclone's settle) instead of jumping. --fan-x is the card's offset from the middle of the
-  // hand (hand-fan.ts), full-size px scaled by --hand-zoom here.
-  // --y-comp keeps the bottom edge where the unscaled card's would be when the hand zooms out.
+  // Cards are placed with transforms, not flex layout, so adding, removing or
+  // hovering a card slides the others to their new places over 800ms
+  // (ease-out-expo, hsclone's settle) instead of jumping. --fan-x is the
+  // card's offset from the middle of the hand (hand-fan.ts), full-size px
+  // scaled by --hand-zoom here. --y-comp keeps the bottom edge where the
+  // unscaled card's would be when the hand zooms out.
   position: absolute;
   left: 50%;
   bottom: 0;
@@ -244,9 +308,13 @@
   background: none;
   color: inherit;
   cursor: pointer;
-  // The board lab's hand knobs (all set on .hand; the fallbacks are the shipped look): --h-tilt / --h-dropk scale the fan's tilt and drop,
-  // --h-overlap is how much neighbours overlap (px at full size; --fan-x was worked out with 20), --h-part is how far a hovered card's
-  // neighbours slide away (set below), --h-settle / --h-draw the times of the settle and the draw-in.
+
+  // The board lab's hand knobs (all set on .hand; the fallbacks are the
+  // shipped look): --h-tilt / --h-dropk scale the fan's tilt and drop,
+  // --h-overlap is how much neighbours overlap (px at full size; --fan-x was
+  // worked out with 20), --h-part is how far a hovered card's neighbours slide
+  // away (set below), --h-settle / --h-draw the times of the settle
+  // and the draw-in.
   --zoom: var(--hand-zoom, 1);
   --x: calc(
     (
@@ -257,8 +325,11 @@
   );
   --y-comp: calc(101px * (1 - var(--zoom)));
   --rot: calc(var(--fan-rot, 0deg) * var(--h-tilt, 1));
-  // --fan-t is 0 for the middle card and 1 for the ends; --h-curve blends the straight V of the drop (0) into a round arc (1) that stays flat
-  // in the middle and falls away faster toward the ends (the drop above 10px is scaled by (1 - curve) + curve * t).
+
+  // --fan-t is 0 for the middle card and 1 for the ends; --h-curve blends the
+  // straight V of the drop (0) into a round arc (1) that stays flat
+  // in the middle and falls away faster toward the ends (the drop above 10px
+  // is scaled by (1 - curve) + curve * t).
   --drop: calc(
     (
         10px + (var(--fan-drop, 10px) - 10px) *
@@ -276,7 +347,8 @@
     filter 0.15s;
   animation: drawCard var(--h-draw, 600ms) cubic-bezier(0.19, 1, 0.22, 1);
 
-  // An invisible strip below the card: the lifted card moves up, so without it the pointer would fall off its lower edge.
+  // An invisible strip below the card: the lifted card moves up, so without
+  // it the pointer would fall off its lower edge.
   &::after {
     content: '';
     position: absolute;
@@ -287,8 +359,10 @@
   }
 }
 
-// The card under the pointer lifts fast. `.slotHover` is the same look held on by the board lab (its "Hover preview" switch).
-// -70px on a tall window; the sink shrinks on a short one, so the lift grows by the same amount and the card stays on screen.
+// The card under the pointer lifts fast. `.slotHover` is the same look held
+// on by the board lab (its "Hover preview" switch). -70px on a tall window;
+// the sink shrinks on a short one, so the lift grows by the same amount
+// and the card stays on screen.
 .handSlot:hover,
 .handSlot.slotHover {
   z-index: 10;
@@ -304,8 +378,10 @@
     filter 0.15s;
 }
 
-// Parting: the neighbours of the hovered card slide away from it, the adjacent ones by --h-part1 and the rest by --h-part2 (px at
-// full size; 0 = they stay put, as shipped). Later rules win ties, so the adjacent ones come after the rest.
+// Parting: the neighbours of the hovered card slide away from it, the adjacent
+// ones by --h-part1 and the rest by --h-part2 (px at full size; 0 = they stay
+// put, as shipped). Later rules win ties, so the adjacent ones come
+// after the rest.
 .handSlot:hover ~ .handSlot,
 .handSlot.slotHover ~ .handSlot {
   --part: var(--h-part2, 0px);
@@ -328,9 +404,11 @@
   --part: calc(var(--h-part1, 0px) * -1);
 }
 
-// The sheen on each hover, from hsclone (`fade`, 250ms ease-out): a white flash that fades while a halo behind the card
-// swells to 1.15x. The halo is a white rounded rectangle under the card (z-index -1 inside the button's own stacking
-// context), so only its swelling edge shows around the frame; the flash is a brightness pulse on the card face itself.
+// The sheen on each hover, from hsclone (`fade`, 250ms ease-out): a white flash
+// that fades while a halo behind the card swells to 1.15x. The halo is a white
+// rounded rectangle under the card (z-index -1 inside the button's own stacking
+// context), so only its swelling edge shows around the frame; the flash is a
+// brightness pulse on the card face itself.
 .handSlot::before {
   content: '';
   position: absolute;
@@ -383,8 +461,11 @@
   }
 }
 
-// The green "you can play this" overlays (hand glow, cast area, board zone, landing gap) read the board lab's "Play overlays" knobs:
-// --po-c colour, --po-w outline width, --po-r radius, --po-op overall opacity (0-1), --po-idle / --po-hot / --po-gap fill strength (%, unitless), --po-glow hand glow, --po-gapw gap width.
+// The green "you can play this" overlays (hand glow, cast area, board zone,
+// landing gap) read the board lab's "Play overlays" knobs: --po-c colour,
+// --po-w outline width, --po-r radius, --po-op overall opacity (0-1),
+// --po-idle / --po-hot / --po-gap fill strength (%, unitless),
+// --po-glow hand glow, --po-gapw gap width.
 .slotReady {
   filter: drop-shadow(
     0 0 var(--po-glow, 5px)
@@ -397,7 +478,8 @@
 }
 
 .slotDim {
-  // Dimmed, never see-through: cards overlap in the hand, so transparency shows the card underneath.
+  // Dimmed, never see-through: cards overlap in the hand,
+  // so transparency shows the card underneath.
   filter: brightness(0.55) saturate(0.6);
   cursor: not-allowed;
 
@@ -410,8 +492,10 @@
   visibility: hidden;
 }
 
-// A card being dragged or clicked to aim at a target: it stays in its hovered look (the same lift and size as `.handSlot:hover`, which
-// it can not rely on because the pointer leaves the card during a drag), with the selection glow on top.
+// A card being dragged or clicked to aim at a target: it stays in its hovered
+// look (the same lift and size as `.handSlot:hover`, which it can not rely on
+// because the pointer leaves the card during a drag),
+// with the selection glow on top.
 .handSlot.slotHeld,
 .handSlot.slotHeld:hover {
   filter: drop-shadow(0 0 8px #ffd45e) drop-shadow(0 0 3px #ffd45e);
@@ -428,8 +512,10 @@
     filter 0.15s;
 }
 
-// Doubled class so it outranks `.handSlot:hover`: a selected card keeps its size and glow while the pointer is on it.
-// The lift is more than a hover's (-170px), because the card is bigger and would otherwise sink below the window edge.
+// Doubled class so it outranks `.handSlot:hover`: a selected card keeps its
+// size and glow while the pointer is on it. The lift is more than a hover's
+// (-170px), because the card is bigger and would otherwise sink
+// below the window edge.
 .handSlot.slotSelected,
 .handSlot.slotSelected:hover {
   filter: drop-shadow(0 0 8px #ffd45e) drop-shadow(0 0 3px #ffd45e);
@@ -521,13 +607,17 @@
 
 .logLines {
   flex: 1;
-  min-height: 0; // so it scrolls inside a panel of fixed height instead of growing past it
+
+  // so it scrolls inside a panel fixed height instead of growing past it
+  min-height: 0;
   overflow-y: auto;
   font-family: var(--lg-font, system-ui, -apple-system, sans-serif);
   font-size: var(--lg-fs, 13px);
   line-height: var(--lg-lh, 1.4);
   color: var(--lg-fg, inherit);
-  // A slim scrollbar that always takes the same space, so it does not pop in and out as lines arrive.
+
+  // A slim scrollbar that always takes the same space,
+  // so it does not pop in and out as lines arrive.
   scrollbar-width: thin;
   scrollbar-color: #3f4660 transparent;
   scrollbar-gutter: stable;
@@ -664,7 +754,7 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 20;
+  z-index: z(target-line);
 }
 
 .race {
@@ -673,9 +763,12 @@
   text-transform: capitalize;
 }
 
-// The green "play here" overlays. Each of the three (global cast area, minion zone, landing gap) has its own colour, opacity, fill and hover look,
-// each falling back to the shared knob. Set by the board lab's "Play overlays" section: --po-{a,z,g}c colour, -o opacity, -i idle fill, -h hover fill,
-// -hc hover colour, -hw hover outline width, -hg hover glow, -t hover fade ms (fills are unitless %).
+// The green "play here" overlays. Each of the three (global cast area, minion
+// zone, landing gap) has its own colour, opacity, fill and hover look, each
+// falling back to the shared knob. Set by the board lab's "Play overlays"
+// section: --po-{a,z,g}c colour, -o opacity, -i idle fill, -h hover fill,
+// -hc hover colour, -hw hover outline width, -hg hover glow, -t hover
+// fade ms (fills are unitless %).
 @function po-mix($colour, $opacity, $fill: 100) {
   @return color-mix(
     in srgb,
@@ -685,7 +778,8 @@
 }
 $po-green: var(--po-c, #5fd16a);
 
-// The cast area: the whole board above the player bar. An overlay, so the dashed outline stops at the bar.
+// The cast area: the whole board above the player bar. An overlay,
+// so the dashed outline stops at the bar.
 .castArea {
   $c: var(--po-ac, #{$po-green});
   $o: calc(var(--po-ao, 1) * var(--po-op, 1));
@@ -698,7 +792,7 @@ $po-green: var(--po-c, #5fd16a);
   outline-offset: calc(var(--po-w, 2px) * -1);
   background: po-mix($c, $o, var(--po-ai, var(--po-idle, 6)));
   pointer-events: none;
-  z-index: -1;
+  z-index: z(cast-area);
   transition:
     background var(--po-at, 100ms),
     outline-color var(--po-at, 100ms),
@@ -715,7 +809,8 @@ $po-green: var(--po-c, #5fd16a);
   box-shadow: 0 0 var(--po-ahg, 0px) po-mix($c, $o);
 }
 
-// Something is selected and a click on this area would play it (the minion zone: your board row).
+// Something is selected and a click on this area would play it
+// (the minion zone: your board row).
 .zone {
   $c: var(--po-zc, #{$po-green});
   $o: calc(var(--po-zo, 1) * var(--po-op, 1));
@@ -741,10 +836,11 @@ $po-green: var(--po-c, #5fd16a);
 }
 
 .sideDivider {
-  // The drag bar between the log and the deck in the connected sidebar (shown by the board lab's "Connected sidebar" arrangement only).
+  // The drag bar between the log and the deck in the connected sidebar
+  // (shown by the board lab's "Connected sidebar" arrangement only).
   display: none;
   position: fixed;
-  z-index: 60;
+  z-index: z(tooltip);
   align-items: center;
   justify-content: center;
   cursor: row-resize;
@@ -798,8 +894,9 @@ $po-green: var(--po-c, #5fd16a);
   scrollbar-color: #3f4660 transparent;
 }
 
-// A deck row: the card's `-DECK` strip (--deck-art, set per row) under a shade that lets the name read. Every number is a `--dk-*` variable
-// from deck-row-tune.ts (the deck lab edits them); the fallbacks here are DECK_DEFAULTS.
+// A deck row: the card's `-DECK` strip (--deck-art, set per row) under a shade
+// that lets the name read. Every number is a `--dk-*` variable from
+// deck-row-tune.ts (the deck lab edits them); the fallbacks here are DECK_DEFAULTS.
 .deckRow {
   position: relative;
   overflow: hidden;
@@ -818,8 +915,10 @@ $po-green: var(--po-c, #5fd16a);
     content: '';
     position: absolute;
     inset: 0;
-    // Longhand on purpose: --deck-art is several stacked images, and in the `background` shorthand the position / size / repeat
-    // would only reach the last layer (the placeholder), leaving the strip at its natural 600px, tiled.
+
+    // Longhand on purpose: --deck-art is several stacked images, and in the
+    // `background` shorthand the position / size / repeat would only reach the
+    // last layer (the placeholder), leaving the strip at its natural 600px, tiled.
     background-image: var(--deck-art, none);
     background-position: var(--dk-ax, 50%) var(--dk-ay, 50%);
     background-size: cover;
@@ -832,7 +931,8 @@ $po-green: var(--po-c, #5fd16a);
       blur(var(--dk-art-blur, 0px));
   }
 
-  // The shade: strongest at the left (where the cost and name are), fading to --dk-sr by --dk-ss of the way across.
+  // The shade: strongest at the left (where the cost and name are), fading
+  // to --dk-sr by --dk-ss of the way across.
   &::after {
     content: '';
     position: absolute;
@@ -874,7 +974,7 @@ $po-green: var(--po-c, #5fd16a);
 
 .deckCardPopup {
   position: fixed;
-  z-index: 1000;
+  z-index: z(modal);
   pointer-events: none;
   filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.6));
   body:global(.dragging) & {
@@ -882,7 +982,8 @@ $po-green: var(--po-c, #5fd16a);
   }
 }
 
-// The first popup drifts in from the side the deck is on (a few px, so it reads as a hint, not a slide).
+// The first popup drifts in from the side the deck is on
+// (a few px, so it reads as a hint, not a slide).
 @keyframes deckPopupInRight {
   from {
     opacity: 0;
@@ -957,7 +1058,7 @@ $po-green: var(--po-c, #5fd16a);
 .modalBackdrop {
   position: fixed;
   inset: 0;
-  z-index: 30;
+  z-index: z(modal-backdrop);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -998,7 +1099,8 @@ $po-green: var(--po-c, #5fd16a);
   gap: 0.75rem;
 }
 
-// The pick dialog (ChooseModal): each option is a real card with a caption. Every number is a --choose-* variable set by the board lab's
+// The pick dialog (ChooseModal): each option is a real card with a caption.
+// Every number is a --choose-* variable set by the board lab's
 // "Choose dialog" knobs (lcm...); the fallbacks here are the saved look.
 .chooseBackdrop {
   // (a hook for the lab's backdrop knob, `lcmd`)
@@ -1078,7 +1180,7 @@ $po-green: var(--po-c, #5fd16a);
 
 .logTip {
   position: fixed;
-  z-index: 1000;
+  z-index: z(modal);
   max-width: 18rem;
   padding: 0.4rem 0.6rem;
   border-radius: 6px;
@@ -1092,8 +1194,10 @@ $po-green: var(--po-c, #5fd16a);
   white-space: pre-line;
 }
 
-// Shown in the gap a minion would land in: it opens up, pushing the neighbours apart (the "in-between" animation: --po-gd length ms,
-// --po-ge easing, --po-gs starting opacity, --po-gp / --po-gb an optional pulse: seconds per beat (0 = none) and its peak brightness).
+// Shown in the gap a minion would land in: it opens up, pushing the neighbours
+// apart (the "in-between" animation: --po-gd length ms,
+// --po-ge easing, --po-gs starting opacity, --po-gp / --po-gb an optional
+// pulse: seconds per beat (0 = none) and its peak brightness).
 .gapSpacer {
   $c: var(--po-gc, #{$po-green});
   $o: calc(var(--po-go, 1) * var(--po-op, 1));
@@ -1128,7 +1232,7 @@ $po-green: var(--po-c, #5fd16a);
   position: fixed;
   top: 1rem;
   right: 1rem;
-  z-index: 10;
+  z-index: z(top-buttons);
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -1138,7 +1242,8 @@ $po-green: var(--po-c, #5fd16a);
   // the look is `ui-btn`
 }
 
-// The opponent's hand: card backs the same size as yours, pushed up past the top edge so only their lower part shows;
+// The opponent's hand: card backs the same size as yours, pushed up past the
+// top edge so only their lower part shows;
 // the one it is about to play drops down into view with a glow.
 .backs {
   // 1 unit = 1px at the saved 1000px table: the backs follow the table's width.
@@ -1158,7 +1263,9 @@ $po-green: var(--po-c, #5fd16a);
   border-radius: calc(8 * var(--bu));
   border: calc(2 * var(--bu)) solid #0008;
   background: #2b3042 url('/images/backs/default.png') center / cover no-repeat;
-  // Fanned the opposite way to your hand: the middle hangs lowest, the ends tilt and rise (--back-rot, --back-rise from the board;
+
+  // Fanned the opposite way to your hand: the middle hangs lowest, the ends
+  // tilt and rise (--back-rot, --back-rise from the board;
   // --back-rise is a number of units).
   transform: translateY(calc(-100% - (3.2 + var(--back-rise, 0)) * var(--bu)))
     rotate(var(--back-rot, 0deg));
@@ -1175,7 +1282,7 @@ $po-green: var(--po-c, #5fd16a);
 .gameOver {
   position: fixed;
   inset: 0;
-  z-index: 25;
+  z-index: z(game-over);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1184,14 +1291,16 @@ $po-green: var(--po-c, #5fd16a);
   background: rgba(0, 0, 0, var(--end-dark, 0.55));
   animation: endFade var(--end-fade, 0ms) ease-out;
 
-  // The lab's "End game" tab sets --end-dark (overlay darkness), --end-fade (fade-in ms), --end-bs (banner size x), --end-bc (banner colour).
+  // The lab's "End game" tab sets --end-dark (overlay darkness), --end-fade
+  // (fade-in ms), --end-bs (banner size x), --end-bc (banner colour).
   .banner {
     font-size: calc(2.4rem * var(--end-bs, 1));
     color: var(--end-bc, #ffd45e);
   }
 }
 
-// A loss against the AI (--end-lc banner colour and --end-dark-l darkness, each following the win look until set).
+// A loss against the AI (--end-lc banner colour and --end-dark-l darkness,
+// each following the win look until set).
 .gameOverLoss {
   background: rgba(0, 0, 0, var(--end-dark-l, var(--end-dark, 0.55)));
 
@@ -1218,7 +1327,8 @@ $po-green: var(--po-c, #5fd16a);
   background-color: #555b70;
 }
 
-// While a card or attacker is being dragged, hover popups stay out of the way (a native drag never sends mouseleave).
+// While a card or attacker is being dragged, hover popups stay out of the way
+// (a native drag never sends mouseleave).
 :global(body.dragging) {
   .logTip {
     display: none;
@@ -1229,15 +1339,17 @@ $po-green: var(--po-c, #5fd16a);
   font-size: 1rem;
 }
 
-// A cast spell flashes in the middle of the screen, then fades. Red-ringed when the enemy cast it.
+// A cast spell flashes in the middle of the screen, then fades.
+// Red-ringed when the enemy cast it.
 .castFx {
   position: fixed;
-  // The board lab's "Played-card overlay" section sets --cast-x / -y (offset), --cast-size, --cast-ms, --cast-peak and --cast-glow.
+  // The board lab's "Played-card overlay" section sets --cast-x / -y (offset),
+  // --cast-size, --cast-ms, --cast-peak and --cast-glow.
   left: calc(
     22rem + var(--cast-x, 0px)
   ); // between the log (ends at 21rem) and the board
   top: calc(45% + var(--cast-y, 0px));
-  z-index: 35;
+  z-index: z(cast-fx);
   pointer-events: none;
   filter: drop-shadow(0 0 var(--cast-glow, 10px) #5fd16a);
   animation: castFlash var(--cast-ms, 1600ms) ease-out forwards;
@@ -1253,7 +1365,8 @@ $po-green: var(--po-c, #5fd16a);
   filter: drop-shadow(0 0 var(--cast-glow, 10px) #ff6b6b);
 }
 
-// Slams in from small and tilted with an overshoot, a shockwave ring spreads from it, then it holds and fades.
+// Slams in from small and tilted with an overshoot, a shockwave ring
+// spreads from it, then it holds and fades.
 @keyframes castFlash {
   0% {
     opacity: 0;
@@ -1316,34 +1429,48 @@ $po-green: var(--po-c, #5fd16a);
   }
 }
 
-// The hand never wraps: the cards shrink together instead (--hand-zoom scales their spacing and size).
+// The hand never wraps: the cards shrink together instead
+// (--hand-zoom scales their spacing and size).
 .hand {
   position: relative;
-  z-index: 50; // a lifted card covers the hero bar, its skills and the mystery tooltip
-  // Cards are absolutely placed around the middle, so the row keeps the room of a full-size card (144px wide, 1 : 1.4)
-  // itself, which also stops the board shifting when the hand empties.
+  z-index: z(hand); // a lifted card covers the hero bar, its skills and the mystery tooltip
+
+  // Cards are absolutely placed around the middle, so the row keeps the room
+  // of a full-size card (144px wide, 1 : 1.4) itself, which also stops the
+  // board shifting when the hand empties.
   // (--hand-base is the table's scale, set inline: 1 at a 1000px table.)
   height: calc(202px * var(--hand-base, 1));
   min-height: calc(202px * var(--hand-base, 1));
-  // A little wider than the board column (hsclone's hand had the room of the whole screen between its side panels). Not more:
-  // the tilted end cards reach ~30px past the row, and the log panel on the left would clip them.
+
+  // A little wider than the board column (hsclone's hand had the room of the
+  // whole screen between its side panels). Not more: the tilted end cards
+  // reach ~30px past the row, and the log panel on the left would clip them.
   margin-left: calc(-10px * var(--hand-base, 1));
   margin-right: calc(-10px * var(--hand-base, 1));
-  // Cards sink this far below their fan position, so only their tops show (hsclone's hand); hover lifts one into view.
+
+  // Cards sink this far below their fan position, so only their tops show
+  // (hsclone's hand); hover lifts one into view.
   // (--hand-sink is set inline by PlayBoard: 100px, less on short windows.)
-  // The row itself must not catch clicks: the lifted cards reach up over the hero bar, which has to stay clickable.
+  // The row itself must not catch clicks: the lifted cards reach up over the
+  // hero bar, which has to stay clickable.
   pointer-events: none;
 
-  // Hover slots: the pointer is tested against these columns, not the cards (which ignore it), so a card that is lifted and enlarged never
-  // blocks the cards beside it, and sweeping along the hand swaps the hovered card right away. A selected card is the exception: it is clicked
+  // Hover slots: the pointer is tested against these columns, not the cards
+  // (which ignore it), so a card that is lifted and enlarged never
+  // blocks the cards beside it, and sweeping along the hand swaps the hovered
+  // card right away. A selected card is the exception: it is clicked
   // on its own face to put it back.
   .handSlot {
     pointer-events: none;
   }
 
+  // enable the hovered slot and the selected / held card to catch clicks,
+  // so a card can be put back by clicking it, and a card can be dropped
+  // into a slot.
   .handSlot.slotSelected,
   .handSlot.slotHeld {
     pointer-events: auto;
+    z-index: z(hand-selected); // above the hand, so a selected card can be clicked to put it back
   }
 }
 
@@ -1351,11 +1478,13 @@ $po-green: var(--po-c, #5fd16a);
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 40; // above every card, so a slot is always reachable
+  z-index: z(hand-hits); // above every card, so a slot is always reachable
 }
 
-// One slot per card: at the card's resting place (it ignores the hover lift, the parting and the draw-in), `--h-slot` x the card spacing wide,
-// from the top of the resting card to well below the window. The hovered card's slot reaches up to where its lifted card ends, so the pointer
+// One slot per card: at the card's resting place (it ignores the hover lift,
+// the parting and the draw-in), `--h-slot` x the card spacing wide,
+// from the top of the resting card to well below the window. The hovered
+// card's slot reaches up to where its lifted card ends, so the pointer
 // can wander over the lifted card without losing it.
 .handHit {
   --zoom: var(--hand-zoom, 1);
@@ -1366,9 +1495,12 @@ $po-green: var(--po-c, #5fd16a);
       ) *
       var(--h-dropk, 1)
   );
-  // The slot is --w wide (card spacing x --h-slot), centred on the card's resting place. The outermost slots can reach outward (--ext-l on the
-  // first, --ext-r on the last): --h-edge of the way to the card's outer edge (1 = the slot ends at the card's edge), plus --h-edge-px more.
-  // The hovered slot grows --h-hot-px on each side, so it is harder to leave sideways.
+
+  // The slot is --w wide (card spacing x --h-slot), centred on the card's
+  // resting place. The outermost slots can reach outward (--ext-l on the
+  // first, --ext-r on the last): --h-edge of the way to the card's outer edge
+  // (1 = the slot ends at the card's edge), plus --h-edge-px more. The hovered
+  // slot grows --h-hot-px on each side, so it is harder to leave sideways.
   --w: calc((144px - var(--h-overlap, 20px)) * var(--zoom) * var(--h-slot, 1));
   --ext: max(
     0px,
@@ -1377,10 +1509,13 @@ $po-green: var(--po-c, #5fd16a);
         var(--h-edge-px, 0px) * var(--zoom)
     )
   );
+
   --hot: 0px;
   position: absolute;
   left: 50%;
-  // The row is 202px * --hand-base tall (the table's scale), the card box 202px.
+
+  // The row is 202px * --hand-base tall (the table's scale),
+  // the card box 202px.
   top: calc(
     202px * var(--hand-base, 1) - 202px * var(--zoom) +
       (var(--drop) + var(--hand-sink)) * var(--zoom)
@@ -1396,6 +1531,7 @@ $po-green: var(--po-c, #5fd16a);
     0;
   pointer-events: auto;
   cursor: pointer;
+
   // lhspv: show the slots
   background: var(--h-slot-show, transparent);
   outline: var(--h-slot-outline, 0) solid rgba(255, 60, 60, 0.9);
@@ -1418,7 +1554,8 @@ $po-green: var(--po-c, #5fd16a);
   );
 }
 
-// Card types: a coloured top bar and type label so minions, spells, weapons and items read apart at a glance.
+// Card types: a coloured top bar and type label so minions, spells,
+// weapons and items read apart at a glance.
 @mixin accent($c) {
   --accent: #{$c};
   border-top: 5px solid $c;
@@ -1442,7 +1579,8 @@ $po-green: var(--po-c, #5fd16a);
   @include accent(#2fb8a6);
 }
 
-// Accessibility mode: a clear keyboard focus outline on every control (the default outline is easy to lose on this dark board).
+// Accessibility mode: a clear keyboard focus outline on every control
+// (the default outline is easy to lose on this dark board).
 .a11y {
   button:focus-visible {
     outline: 3px solid #ffd45e;
@@ -1466,13 +1604,14 @@ $po-green: var(--po-c, #5fd16a);
 .figSlot {
   position: absolute;
   left: 0.8cqw;
-  z-index: 30;
+  z-index: z(hero-skills);
   --figW: 17cqw;
   width: 17cqw;
   z-index: 1;
 }
 
-// The ring sizes itself (its width comes from the ring tune), so the slot does not pin one.
+// The ring sizes itself (its width comes from the ring tune),
+// so the slot does not pin one.
 .figSlotRing {
   width: auto;
 }
@@ -1510,7 +1649,7 @@ $po-green: var(--po-c, #5fd16a);
   .popupOpen {
     position: fixed !important;
     inset: 3.5rem 1rem 1rem 1rem !important;
-    z-index: 60 !important;
+    z-index: z(tooltip) !important;
     display: flex !important;
     width: auto !important;
     max-width: 20vw !important;

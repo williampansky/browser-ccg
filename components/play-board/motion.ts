@@ -293,7 +293,7 @@ const surroundingScale = (element: HTMLElement): number => {
   return parent.getBoundingClientRect().width / parent.offsetWidth || 1;
 };
 
-const ATTACKER_Z = '60';
+const ATTACKER_Z = 'var(--z-attacker)';
 const TABLE = '[class*="play-board_table__"]';
 
 /**

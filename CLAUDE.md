@@ -64,10 +64,14 @@ you read or edit something in it; if you start from somewhere else (a page, a sc
   on a feature branch and merge only when `npm test` and `npm run build` pass. Never push to `main` without being asked.
 - The build is `yarn install --frozen-lockfile --production=false && yarn build && yarn server:build`: keep `yarn.lock` in
   step with `package.json` (never `package-lock.json`), and keep `server/` compiling under `tsconfig.server.json`.
-- A deploy restarts the process, so every live game and the matchmaking queue are lost (state is in memory). Do not
-  deploy casually while people may be playing.
-- Bump the version for a deploy with `npm run semver:patch` (`:minor`, `:major`); `next.config.js` passes it to the build
-  and `VersionLabel` shows it.
+- A deploy restarts the process, so every live game and the matchmaking queue are lost (state is in memory). The game has
+  no players yet beyond the author (as of 2026-11-30), so a push is fine without asking about timing; it is still only
+  done when the author asks.
+- **Bump the version as part of every release, by severity, before the merge to `main`:** `npm run semver:patch` for
+  fixes and small tweaks, `semver:minor` for a new feature or visible change. **Never run `semver:major`:** 1.0.0 is
+  reserved for when the author calls the game done, so stay on 0.x until then. Commit the bump with the work.
+  `next.config.js` passes it to the build and `VersionLabel` shows it.
+  (0.2.0 was the last bump, 2026-11-29; the 2026-11-30 attack/phone fixes shipped without one.)
 - `swcMinify: false` in `next.config.js` is deliberate (the SWC minifier broke spell effects in production; CHANGELOG
   2026-11-26). Look at a production build, not just dev, when you change effects code.
 - `ALLOWED_ORIGINS` on the live server lists only the bccg.io hosts, so `localhost` pages cannot reach it; test online play
