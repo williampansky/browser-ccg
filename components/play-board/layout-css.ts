@@ -1111,10 +1111,13 @@ export const PLAY_LAYOUT_PHONE: Record<string, string> = {
   lmdbdx: '340',
   lmdbs: '1.75',
   lsel: '2.45',
-  lselx: '600',
+  lselx: '700',
   lcx: '-300',
   lcs: '2',
   lhov: '1.75',
+  lent: '120',
+  lenv: '45',
+  lg: '30',
 };
 
 /**
