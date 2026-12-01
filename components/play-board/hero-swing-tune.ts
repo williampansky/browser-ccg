@@ -23,8 +23,6 @@ export interface HeroSwingSettings {
   liftScale: number;
   /** How big it is on impact */
   hitScale: number;
-  /** The fraction of the way to the target centre that it reaches */
-  reach: number;
   /** The vertical scale of the settle squash, 1 = none */
   squash: number;
   /** The shadow when lifted: how far down (px), how soft (px), how dark */
@@ -107,14 +105,6 @@ const KNOB_SPECS: KnobSpec[] = [
     step: 0.01,
   },
   {
-    suffix: 'r',
-    field: 'reach',
-    label: 'Reach (fraction of the way to the target)',
-    min: 0.3,
-    max: 1.1,
-    step: 0.01,
-  },
-  {
     suffix: 'q',
     field: 'squash',
     label: 'Settle squash (vertical scale)',
@@ -156,7 +146,6 @@ const HERO_BASE: HeroSwingSettings = {
   liftY: 22,
   liftScale: 1.16,
   hitScale: 1.1,
-  reach: 0.85,
   squash: 0.96,
   shadowY: 26,
   shadowBlur: 16,
@@ -173,7 +162,6 @@ const MINION_BASE: HeroSwingSettings = {
   liftY: 14,
   liftScale: 1.12,
   hitScale: 1.1,
-  reach: 0.82,
   squash: 0.97,
   shadowY: 16,
   shadowBlur: 12,

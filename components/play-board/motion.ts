@@ -87,7 +87,7 @@ export const swingFrames = (
 ): Keyframe[] => {
   const { totalMs, impact, slamStart, lift, hold, drift, settle } =
     swingTimes(swing);
-  const hit = { x: to.x * swing.reach, y: to.y * swing.reach };
+  const hit = to;
   const t = (x: number, y: number, scaleX: number, scaleY = scaleX) =>
     `translate(${x}px, ${y}px) scale(${scaleX}, ${scaleY})`;
   const frame = (transform: string, ms: number, easing?: string): Keyframe => ({
@@ -221,9 +221,40 @@ const centre = (el: HTMLElement): Point => {
   return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
 };
 
+const BODY =
+  '[class*="hero-variants_ringBezel__"], [class*="hero-variants_figure__"], ' +
+  '[class*="minion_oval__"]';
+
 /**
- * The vector from `attacker`'s centre to `target`'s, read now (so it survives
- * either element leaving the page later).
+ * How much the two bodies overlap when an attack lands, as a fraction of the
+ * distance at which they would just touch. A hero is so much bigger than a
+ * minion that one fraction cannot suit both targets, so each has its own
+ * (tuned by eye: deeper into a hero, lighter on a minion).
+ */
+const HIT_OVERLAP_MINION = 0.4;
+const HIT_OVERLAP_HERO = 0.6;
+const HERO_ROOT = '[class*="hero-variants_root__"]';
+
+/**
+ * Half the size of what you see of `element` (a hero's ring, a minion's oval,
+ * not the bigger box around it) along the unit direction (x, y), on screen.
+ */
+const halfExtentAlong = (
+  element: HTMLElement,
+  unitX: number,
+  unitY: number,
+): number => {
+  const body = element.querySelector<HTMLElement>(BODY) ?? element;
+  const { width, height } = body.getBoundingClientRect();
+
+  return (width / 2) * Math.abs(unitX) + (height / 2) * Math.abs(unitY);
+};
+
+/**
+ * The vector for an attack swing, in screen pixels: from `attacker`'s centre
+ * toward `target`'s, cut short so the two bodies overlap a little. A big hero
+ * then stops further out than a minion, and never lands on top of the target.
+ * Read now, so it survives either element leaving the page later.
  */
 export const aimVector = (
   attacker: HTMLElement,
@@ -231,23 +262,67 @@ export const aimVector = (
 ): Point => {
   const a = centre(attacker);
   const t = centre(target);
-  return { x: t.x - a.x, y: t.y - a.y };
+  const dx = t.x - a.x;
+  const dy = t.y - a.y;
+  const distance = Math.hypot(dx, dy);
+  if (distance === 0) return { x: 0, y: 0 };
+
+  const unitX = dx / distance;
+  const unitY = dy / distance;
+  const touching =
+    halfExtentAlong(attacker, unitX, unitY) +
+    halfExtentAlong(target, unitX, unitY);
+  const overlap = target.matches(HERO_ROOT)
+    ? HIT_OVERLAP_HERO
+    : HIT_OVERLAP_MINION;
+  const travel = Math.max(0, distance - touching * (1 - overlap));
+
+  return { x: unitX * travel, y: unitY * travel };
 };
 
-/** How far a swing goes on a phone, at a hero and at a minion. */
-const PHONE_HERO_REACH = 0.55;
-const PHONE_MINION_REACH = 0.45;
+/**
+ * How much bigger than its own layout size the element's surroundings draw it
+ * (the phone layout scales a hero's wrapper by 1.6). A `translate` on the
+ * element is multiplied by this, so a swing divides its distance by it.
+ */
+const surroundingScale = (element: HTMLElement): number => {
+  let parent = element.parentElement;
+  while (parent && parent.offsetWidth === 0) parent = parent.parentElement;
+  if (!parent) return 1;
+
+  return parent.getBoundingClientRect().width / parent.offsetWidth || 1;
+};
+
+const ATTACKER_Z = '60';
+const TABLE = '[class*="play-board_table__"]';
 
 /**
- * The reach of any attacker's swing on a phone (it overshoots on a small
- * screen, whoever attacks), or undefined to use the tuned one on any other
- * screen.
+ * Puts the attacker above everything else on the table. Its own z-index only
+ * counts inside the stacking context of its parents (a hero strip, a minion
+ * row), so each positioned ancestor up to the table is raised too. Returns the
+ * function that puts them all back.
  */
-export const phoneReach = (isTargetHero: boolean): number | undefined => {
-  const isPhone = document.documentElement.hasAttribute('data-phone');
-  if (!isPhone) return undefined;
+const raiseAttacker = (attacker: HTMLElement): (() => void) => {
+  const table = attacker.closest(TABLE);
+  const raised: { element: HTMLElement; zIndex: string }[] = [];
+  let element: HTMLElement | null = attacker;
+  while (element && element !== table && element !== document.body) {
+    const isPositioned = getComputedStyle(element).position !== 'static';
+    const isFlexItem =
+      !!element.parentElement &&
+      /flex|grid/.test(getComputedStyle(element.parentElement).display);
+    if (element === attacker || isPositioned || isFlexItem) {
+      raised.push({ element, zIndex: element.style.zIndex });
+      element.style.zIndex = ATTACKER_Z;
+    }
+    element = element.parentElement;
+  }
 
-  return isTargetHero ? PHONE_HERO_REACH : PHONE_MINION_REACH;
+  return () => {
+    raised.forEach((entry) => {
+      entry.element.style.zIndex = entry.zIndex;
+    });
+  };
 };
 
 /**
@@ -260,22 +335,18 @@ export const lungeBy = (
   attacker: HTMLElement,
   to: Point,
   kind: SwingKind = 'minion',
-  reach?: number,
 ): number => {
   if (reducedMotion() || !attacker.animate || !attacker.isConnected) return 0;
-  const prev = attacker.style.zIndex;
-  attacker.style.zIndex = '60';
-  const swing =
-    reach === undefined ? getSwing(kind) : { ...getSwing(kind), reach };
-  const anim = attacker.animate(swingFrames(to, swing), {
+  const restoreStacking = raiseAttacker(attacker);
+  const swing = getSwing(kind);
+  const scale = surroundingScale(attacker);
+  const local = { x: to.x / scale, y: to.y / scale };
+  const anim = attacker.animate(swingFrames(local, swing), {
     duration: swing.totalMs,
   });
   animateShadow(attacker, kind, swing);
-  const done = () => {
-    attacker.style.zIndex = prev;
-  };
-  anim.onfinish = done;
-  anim.oncancel = done;
+  anim.onfinish = restoreStacking;
+  anim.oncancel = restoreStacking;
   return swing.totalMs;
 };
 

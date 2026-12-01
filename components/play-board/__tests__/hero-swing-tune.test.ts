@@ -51,7 +51,7 @@ describe('swingFrames', () => {
 
   it('rises first, then reaches the target at the impact time', () => {
     expect(String(frames[1].transform)).toMatch(/translate\(0px, -22px\)/);
-    expect(String(frames[3].transform)).toMatch(/translate\(85px/);
+    expect(String(frames[3].transform)).toMatch(/translate\(100px/);
     expect(frames[3].offset).toBeCloseTo(
       HERO_SWING_DEFAULTS.impactMs / HERO_SWING_DEFAULTS.totalMs,
     );

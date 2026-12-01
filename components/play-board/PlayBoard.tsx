@@ -134,7 +134,6 @@ import {
   IMPACT_MS,
   lunge,
   lungeBy,
-  phoneReach,
   BIG_HIT_DAMAGE,
   FLIGHT_MS,
   fxMs,
@@ -1493,16 +1492,14 @@ export const PlayBoard = ({
         if (from && to) {
           // read now: the target may be dead and gone when the lunge starts
           const vec = aimVector(from, to);
-          const reach = phoneReach(action.target?.kind === 'hero');
           if (attackerDies && action.type === 'Attack') {
             const id = action.attackerId;
             setTimeout(() => {
               const ghost = nodes.current.get(`g${id}`);
-              if (ghost) lungeBy(ghost, vec, kind, reach);
+              if (ghost) lungeBy(ghost, vec, kind);
             }, 30);
-          } else if (wait > 0)
-            setTimeout(() => lungeBy(from, vec, kind, reach), wait);
-          else lungeBy(from, vec, kind, reach);
+          } else if (wait > 0) setTimeout(() => lungeBy(from, vec, kind), wait);
+          else lungeBy(from, vec, kind);
         }
       } else {
         // Anything else that hurts (a spell) uses the default timing, not the
@@ -2010,15 +2007,12 @@ export const PlayBoard = ({
   }, [labKey, gameKey]);
 
   /**
-   * The clock restarts whenever a turn begins (or a new game). It counts only
-   * on a human's turn.
+   * The clock restarts whenever a turn begins (or a new game). It is shown on
+   * every turn, the bot's too, but only a human's turn can run out.
    */
-  const timerApplies =
-    !lab &&
-    (!!online || timerOn) &&
-    !!state &&
-    state.status === 'playing' &&
-    !aiToMove;
+  const isClockShown =
+    !lab && (!!online || timerOn) && !!state && state.status === 'playing';
+  const timerApplies = isClockShown && !aiToMove;
 
   useEffect(() => {
     const msLeft = turnClockMs.current;
@@ -2031,10 +2025,10 @@ export const PlayBoard = ({
   }, [state?.turn, state?.activePlayer, gameKey]);
 
   useEffect(() => {
-    if (!timerApplies) return;
+    if (!isClockShown) return;
     const id = setInterval(() => setNow(Date.now()), 250);
     return () => clearInterval(id);
-  }, [timerApplies]);
+  }, [isClockShown]);
 
   const turnLimit = state ? turnSeconds(state, byId) : DEFAULT_TURN_SECONDS;
   const clockLeft = secondsLeft(turnStartedAt.current, now, turnLimit);
@@ -2046,7 +2040,7 @@ export const PlayBoard = ({
    */
   const timerFillRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
-    if (!timerApplies) return;
+    if (!isClockShown) return;
     let frame = 0;
     const draw = () => {
       const left = Math.max(
@@ -2059,7 +2053,7 @@ export const PlayBoard = ({
     };
     draw();
     return () => cancelAnimationFrame(frame);
-  }, [timerApplies, turnLimit, gameKey, state?.turn, state?.activePlayer]);
+  }, [isClockShown, turnLimit, gameKey, state?.turn, state?.activePlayer]);
 
   useEffect(() => {
     // Online, the server ends the turn when time is up.
@@ -4135,7 +4129,7 @@ export const PlayBoard = ({
             )}
           </div>
           <div className={styles.middle}>
-            {!over && (lab || timerApplies) && (
+            {!over && (lab || isClockShown) && (
               <div
                 className={cx(
                   styles.timerBar,
@@ -4165,7 +4159,7 @@ export const PlayBoard = ({
             ) : (
               <small className={styles.text}>
                 Turn {state.turn}: {label(state.activePlayer)}
-                {timerApplies && (
+                {isClockShown && (
                   <b
                     className={cx(
                       styles.clock,
