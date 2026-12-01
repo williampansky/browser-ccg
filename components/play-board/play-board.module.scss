@@ -10,7 +10,7 @@
   align-items: stretch;
   gap: 1rem;
   padding: 1rem;
-  min-height: 100vh;
+  min-height: var(--app-h, 100vh);
   background: var(--bg-base, #14161c);
   color: #e8e8ee;
   font-family: system-ui, sans-serif;
@@ -81,7 +81,7 @@
   max-width: min(
     70rem,
     var(--panel-cap),
-    calc((100vh - 2rem) * var(--table-aspect, 1.35))
+    calc((var(--app-h, 100vh) - 2rem) * var(--table-aspect, 1.35))
   );
   --ru: 0.1cqw; // one unit = 1px at a 1000px table (the hero ring uses it)
   container-type: inline-size; // lm, lg and ls size things in cqw of the table
@@ -1567,7 +1567,7 @@ $po-green: var(--po-c, #5fd16a);
 
   .chooseBackdrop .modal {
     gap: 0.35rem;
-    max-height: calc(100dvh - 0.5rem);
+    max-height: calc(var(--app-h, 100dvh) - 0.5rem);
     padding: 0.4rem 0.75rem;
   }
 

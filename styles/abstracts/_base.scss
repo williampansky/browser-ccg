@@ -1,5 +1,5 @@
 html {
-  perspective: 100vh;
+  perspective: var(--app-h, 100vh);
   position: fixed;
   overflow: hidden;
 }
@@ -24,9 +24,9 @@ body,
   // Phone browsers' 100vh includes the hidden address bar, which pushes the
   // bottom nav off screen; dvh is the visible height.
   @supports (height: 100dvh) {
-    height: 100dvh;
-    min-height: 100dvh;
-    max-height: 100dvh;
+    height: var(--app-h, 100dvh);
+    min-height: var(--app-h, 100dvh);
+    max-height: var(--app-h, 100dvh);
   }
 }
 

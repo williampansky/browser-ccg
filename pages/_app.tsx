@@ -10,6 +10,7 @@ import { store } from '../store';
 import { siteConfig } from '../app.config';
 import { Dispatcher } from '../components';
 import { installUiSfx } from '../components/ui-theme/ui-sfx';
+import useAppHeight from '../hooks/useAppHeight';
 import useConfigCssVariables from '../hooks/useConfigCssVariables';
 
 /**
@@ -48,6 +49,7 @@ export const noOverlayWorkaroundScript = `
 `;
 
 export default function App({ Component, pageProps }: AppProps) {
+  useAppHeight();
   useConfigCssVariables();
 
   useEffect(() => installUiSfx(), []);

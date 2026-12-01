@@ -52,7 +52,7 @@ export const CSS_FNS: Record<string, (v: number) => string> = {
   // table, `--panel-cap` leaves room for them, so on a narrower window the table
   // (and with it everything that scales with its width) shrinks to fit.
   lw: (v) =>
-    `${CLS('table')}{max-width:min(${v}px, var(--panel-cap, 100vw), calc((100vh - 2rem) * var(--table-aspect, 1.35))) !important}`,
+    `${CLS('table')}{max-width:min(${v}px, var(--panel-cap, 100vw), calc((var(--app-h, 100vh) - 2rem) * var(--table-aspect, 1.35))) !important}`,
   lhs: (v) => `${CLS('hand')}{--hand-sink:${v}px !important}`,
   lhw0: (v) =>
     `${CLS('hand')}{--hand-zoom:calc(${v / 144} * var(--hand-base, 1)) !important}`,
@@ -1163,7 +1163,7 @@ export const buildLayoutCss = (
   // deck and the drag bar so they never come apart.
   const sbx = +one('lgx') || 0;
   const sby = +one('lgy') || 0;
-  const col = 'var(--sb-h, calc(100vh - 2rem))';
+  const col = 'var(--sb-h, calc(var(--app-h, 100vh) - 2rem))';
   const joinCss = join
     ? `${CLS('log')}{${stackSide(preset === 'joinL')};top:1rem !important;bottom:auto !important;width:var(--sb-w,242px) !important;height:calc(${col} * ${cut} - var(--sb-d,12px) / 2) !important}` +
       `${CLS('deckView')}{${stackSide(preset === 'joinL')};top:calc(1rem + ${col} * ${cut} + var(--sb-d,12px) / 2) !important;bottom:auto !important;height:calc(${col} * (1 - ${cut}) - var(--sb-d,12px) / 2) !important;width:var(--sb-w,242px) !important;--lab-x:${sbx}px !important;--lab-y:${sby}px !important}` +
@@ -1174,7 +1174,7 @@ export const buildLayoutCss = (
     : preset === 'swap'
       ? `${CLS('log')}{left:auto !important;right:1rem !important}${CLS('deckView')}{right:auto !important;left:1rem !important}`
       : preset === 'stackL' || preset === 'stackR'
-        ? `${CLS('log')}{${stackSide(preset === 'stackL')};top:1rem !important;bottom:auto !important;height:calc((100vh - 3rem) * ${split}) !important}` +
+        ? `${CLS('log')}{${stackSide(preset === 'stackL')};top:1rem !important;bottom:auto !important;height:calc((var(--app-h, 100vh) - 3rem) * ${split}) !important}` +
           `${CLS('deckView')}{${stackSide(preset === 'stackL')};top:calc(1rem + (100vh - 3rem) * ${split} + 1rem) !important;bottom:1rem !important;height:auto !important}`
         : '';
   // Offsets (hero figures and panels) ride on --lab-x / --lab-y so X and Y can
