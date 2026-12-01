@@ -3,6 +3,10 @@
   min-height: 100vh;
   place-items: center;
   padding: 1rem;
+
+  &.mobile h1 {
+    display: none;
+  }
 }
 
 .panel {
@@ -91,5 +95,9 @@
 
   & .playButton button {
     width: 100%;
+  }
+
+  .mobile & {
+    margin: 0;
   }
 }

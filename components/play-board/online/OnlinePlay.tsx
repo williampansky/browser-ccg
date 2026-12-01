@@ -34,9 +34,11 @@ import { PlayBoard } from '../PlayBoard';
 import { OnlineClient, rehydrate } from './online-client';
 import { loadVsBot, saveVsBot } from './online-prefs';
 import { forSeat } from './seat-flip';
+import { useIsPhone } from '../use-is-phone';
 import type { ClientStatus } from './online-client';
 import type { OnlineGame, OnlineUpdate } from './types';
 import styles from './online.module.scss';
+import { cx } from '../../../utils';
 
 const { cards, byId: baseById } = loadHsCards();
 const byId = withHeroTokens(baseById);
@@ -82,6 +84,7 @@ const ERROR_TEXT: Record<string, string> = {
  */
 export const OnlinePlay = () => {
   const router = useRouter();
+  const isPhone = useIsPhone();
   const [phase, setPhase] = useState<Phase>({ kind: 'menu' });
   const [status, setStatus] = useState<ClientStatus>('connecting');
   const [error, setError] = useState('');
@@ -244,7 +247,7 @@ export const OnlinePlay = () => {
     : 0;
 
   return (
-    <main className={styles.page}>
+    <main className={cx(styles.page, isPhone ? styles.mobile : '')}>
       <Panel className={styles.panel}>
         <h1>Play</h1>
         <p className={styles.note}>
