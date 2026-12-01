@@ -8,7 +8,9 @@ services:
     runtime: node
     plan: starter
     branch: main
-    autoDeploy: true
+    # Off on purpose: the GitHub Action in .github/workflows/deploy.yml
+    # triggers the deploy so GitHub can show its status.
+    autoDeploy: false
     buildCommand: yarn install --frozen-lockfile --production=false && yarn build && yarn server:build
     startCommand: yarn start:prod
     healthCheckPath: /healthz
