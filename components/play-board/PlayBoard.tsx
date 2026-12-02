@@ -191,6 +191,7 @@ import { useTip } from './hooks/useTip';
 import { byId, cards, pool, prime } from './setup';
 import { withGhosts } from './utils/with-ghosts';
 import { MinionTip } from './tooltips/MinionTip';
+import { groupLog } from './utils/group-log';
 
 /**
  * The opaque card that follows the pointer during a hand drag
@@ -204,24 +205,6 @@ let activeGhost: DragGhost | null = null;
  */
 const clearDraggedHandWhenLanded = (set: (v: null) => void) => {
   return activeGhost ? activeGhost.whenDone(() => set(null)) : set(null);
-};
-
-/**
- * Groups log lines into blocks: a turn header and an info line stand alone,
- * and an action takes the result lines under it (a result with no action
- * above it gets a block of its own).
- */
-const groupLog = (lines: LogLine[]): LogLine[][] => {
-  const blocks: LogLine[][] = [];
-
-  for (const line of lines) {
-    const last = blocks[blocks.length - 1];
-    const isOpen = last && last[0].kind === 'action' && line.kind === 'effect';
-    if (isOpen) last.push(line);
-    else blocks.push([line]);
-  }
-
-  return blocks;
 };
 
 interface LogRenderProps {
