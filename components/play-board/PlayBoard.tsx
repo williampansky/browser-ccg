@@ -191,6 +191,7 @@ import { spellFxOn } from './utils/spell-effects-on';
 import { isSpellHitAction } from './utils/is-spell-hit-action';
 import { targetKey } from './utils/target-key';
 import { centerOf } from './utils/center-of';
+import { isSameTarget } from './utils/is-same-target';
 
 /**
  * The opaque card that follows the pointer during a hand drag
@@ -232,11 +233,7 @@ const prime = primePool(cards);
 
 
 
-const sameTarget = (a: TargetRef, b: TargetRef) => {
-  return a.kind === 'hero'
-    ? b.kind === 'hero' && a.player === b.player
-    : b.kind === 'minion' && a.instanceId === b.instanceId;
-};
+
 
 /**
  * Renders log markup: `**Player 1**` (coloured by side) and `__Card__` (bold
@@ -2519,10 +2516,10 @@ export const PlayBoard = ({
 
   const isAimable = (t: TargetRef) => {
     return (
-      aimable.some((x) => sameTarget(x, t)) ||
+      aimable.some((x) => isSameTarget(x, t)) ||
       dragPlays.some((a) => {
         const at = targetOf(a);
-        return !!at && sameTarget(at, t);
+        return !!at && isSameTarget(at, t);
       })
     );
   };
@@ -2535,7 +2532,7 @@ export const PlayBoard = ({
      */
     const matching = options.filter((a) => {
       const at = targetOf(a);
-      return at && sameTarget(at, t);
+      return at && isSameTarget(at, t);
     });
 
     const best = matching.reduce((a, b) =>
@@ -2562,7 +2559,7 @@ export const PlayBoard = ({
   if (hover && !over) {
     const act = options.find((a) => {
       const at = targetOf(a);
-      return !!at && sameTarget(at, hover);
+      return !!at && isSameTarget(at, hover);
     });
 
     if (act) {
@@ -2857,7 +2854,7 @@ export const PlayBoard = ({
       setPendingDrop(null);
       const match = plays.find((a) => {
         const at = targetOf(a);
-        if (ctx.target) return !!at && sameTarget(at, ctx.target);
+        if (ctx.target) return !!at && isSameTarget(at, ctx.target);
         return (
           !at &&
           (ctx.boardIndex === undefined
