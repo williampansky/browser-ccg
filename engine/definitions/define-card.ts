@@ -94,6 +94,8 @@ export interface Aura {
  */
 export interface CostMod {
   affects: (card: Card) => boolean;
+  /** Extra condition on the game, e.g. "the first minion each turn" */
+  when?: (c: { state: GameState; owner: PlayerId }) => boolean;
   /** Negative makes cards cheaper, positive dearer */
   delta: number;
   /**

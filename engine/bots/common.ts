@@ -98,6 +98,7 @@ const snapshot = (s: GameState, handDelta: { player: PlayerId; by: number }) =>
         pl.mysteryFreeOnTurn,
         pl.healthFloorOnTurn,
         pl.freeSpellsOnTurn,
+        pl.lastMinionPlayedOnTurn,
       ];
     }),
   );
