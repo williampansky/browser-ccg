@@ -1133,7 +1133,7 @@
     "cost": 2,
     "attack": 0,
     "health": 3,
-    "text": "%NO_ATTACK%.<br />\nAdjacent minions<br />\nhave +2 Attack",
+    "text": "%NO_ATTACK%.<br />\nAdjacent minions have +2 Attack",
     "mechanics": [
       "%SET_VALUE%",
       "%NO_ATTACK%",
