@@ -57,7 +57,7 @@
   },
   {
     "id": "PRIME_275",
-    "name": "Spellward Golem",
+    "name": "Spellward Husk",
     "set": "%SET_003%",
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_COMMON%",
@@ -66,11 +66,15 @@
     "cost": 4,
     "attack": 3,
     "health": 5,
+    "text": "<strong>%BULWARK%</strong>",
     "mechanics": [
       "%BULWARK%"
     ],
     "availability": "STARTER",
-    "active": true
+    "active": true,
+    "artistName": "a-ravlik",
+    "artistUrl": "https://graphicriver.net/user/a-ravlik",
+    "artStatus": "FINAL"
   },
   {
     "id": "PRIME_168",
