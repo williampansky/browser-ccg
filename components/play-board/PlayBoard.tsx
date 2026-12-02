@@ -188,6 +188,7 @@ import { namedDeck } from './utils/named-deck';
 import { playerLabel } from './utils/player-label';
 import { setBodyDraggingClass } from './utils/set-body-dragging-class';
 import { spellFxOn } from './utils/spell-effects-on';
+import { isSpellHitAction } from './utils/is-spell-hit-action';
 
 /**
  * The opaque card that follows the pointer during a hand drag
@@ -228,9 +229,7 @@ const SUMMON_RENDER_MS = 80;
 /** A played minion's card flies in first; the effect starts as it arrives. */
 const SUMMON_LANDED_MS = FLIGHT_MS;
 
-const isSpellHitAction = (action: Action): boolean => {
-  return action.type === 'HeroSkill' || action.type === 'PlayCard';
-};
+
 
 const targetKey = (t: TargetRef) => {
   return t.kind === 'hero' ? `h${t.player}` : `m${t.instanceId}`;
