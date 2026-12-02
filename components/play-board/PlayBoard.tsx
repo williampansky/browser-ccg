@@ -362,13 +362,11 @@ export const PlayBoard = ({
    */
   const [figUi, setFigUi] = useState(true);
 
-  useEffect(
-    () =>
-      setFigUi(
-        new URLSearchParams(window.location.search).get('herofig') !== '0',
-      ),
-    [],
-  );
+  useEffect(() => {
+    return setFigUi(
+      new URLSearchParams(window.location.search).get('herofig') !== '0',
+    );
+  }, []);
 
   /**
    * The hero is drawn as the thin ring with orbiting sockets (its look:
@@ -443,12 +441,13 @@ export const PlayBoard = ({
     const broken = { ...weapon, durability: 0 };
     setHeldWeapons((old) => ({ ...old, [owner]: broken }));
     setTimeout(
-      () =>
-        setHeldWeapons((old) => {
+      () => {
+        return setHeldWeapons((old) => {
           const next = { ...old };
           delete next[owner];
           return next;
-        }),
+        });
+      },
       delayMs + getSwing('hero').totalMs,
     );
   };
@@ -737,11 +736,12 @@ export const PlayBoard = ({
          */
         const attackerDies =
           action.type === 'Attack' &&
-          result.events.some(
-            (event) =>
+          result.events.some((event) => {
+            return (
               event.type === 'MinionDied' &&
-              event.instanceId === action.attackerId,
-          );
+              event.instanceId === action.attackerId
+            );
+          });
 
         if (from && to) {
           // read now: the target may be dead and gone when the lunge starts
@@ -783,14 +783,14 @@ export const PlayBoard = ({
 
       // A big hit from anything (an attack or a spell) jolts the table when
       // it lands.
-      const dealt = result.events.reduce(
-        (count, event) =>
+      const dealt = result.events.reduce((count, event) => {
+        return (
           count +
           (event.type === 'MinionDamaged' || event.type === 'HeroDamaged'
             ? event.amount
-            : 0),
-        0,
-      );
+            : 0)
+        );
+      }, 0);
 
       if (dealt >= BIG_HIT_DAMAGE && tableRef.current) {
         nudge(tableRef.current, dealt);
@@ -862,11 +862,11 @@ export const PlayBoard = ({
               ? ['0', '1']
               : [foe];
 
-        const covered = sides.flatMap((side) =>
-          state.players[side as PlayerId].board.map((minion) =>
+        const covered = sides.flatMap((side) => {
+          return state.players[side as PlayerId].board.map((minion) =>
             nodes.current.get(`m${minion.instanceId}`),
-          ),
-        );
+          );
+        });
 
         const els = covered.filter((el): el is HTMLElement => !!el);
         if (els.length > 0) {
@@ -1054,8 +1054,8 @@ export const PlayBoard = ({
         reducedMotion() ? 0 : isAttack ? getImpactMs() / 1000 : 0,
       );
 
-      setLog((old) =>
-        [
+      setLog((old) => {
+        return [
           ...old,
           describeEvents(
             result.events,
@@ -1064,8 +1064,8 @@ export const PlayBoard = ({
             result.state,
             modeRef.current !== 'hotseat' ? '0' : null,
           ),
-        ].slice(-100),
-      );
+        ].slice(-100);
+      });
     },
     [state],
   );
@@ -1888,13 +1888,13 @@ export const PlayBoard = ({
       return at && isSameTarget(at, target);
     });
 
-    const best = matching.reduce((action, second) =>
-      action.type === 'PlayCard' &&
-      second.type === 'PlayCard' &&
-      (second.boardIndex ?? 0) > (action.boardIndex ?? 0)
+    const best = matching.reduce((action, second) => {
+      return action.type === 'PlayCard' &&
+        second.type === 'PlayCard' &&
+        (second.boardIndex ?? 0) > (action.boardIndex ?? 0)
         ? second
-        : action,
-    );
+        : action;
+    });
 
     dispatch(best);
     return true;
@@ -1965,12 +1965,13 @@ export const PlayBoard = ({
    * "Attack hero" button: with no enemy minions in the way, every ready minion
    * and the hero's weapon hit the enemy hero.
    */
-  const heroHits = actions.filter(
-    (action) =>
+  const heroHits = actions.filter((action) => {
+    return (
       (action.type === 'Attack' || action.type === 'WeaponAttack') &&
       action.target.kind === 'hero' &&
-      action.target.player === foe,
-  );
+      action.target.player === foe
+    );
+  });
 
   /**
    * "Attack hero" is only available when it can be done: the foe has no
@@ -2418,37 +2419,45 @@ export const PlayBoard = ({
 
   if (droneModal) {
     chooseTitle = `${selectedCard?.name}: pick a card to keep on top`;
-    chooseOptions = choiceOptions.map((choice) => ({
-      card: topOfDeck(choice),
-      label: 'Empty',
-      caption: choiceLabel(choice).split(':')[0],
-    }));
+    chooseOptions = choiceOptions.map((choice) => {
+      return {
+        card: topOfDeck(choice),
+        label: 'Empty',
+        caption: choiceLabel(choice).split(':')[0],
+      };
+    });
     pickChooseOption = (index) => pickChoice(choiceOptions[index]);
   } else if (choiceModal) {
     chooseTitle = `${selectedCard?.name}: choose one`;
     // Options print as their own entourage card where one exists (CORE_051a,
     // CORE_128b...).
-    chooseOptions = choiceOptions.map((choice) => ({
-      card: activeCard(byId.get(`${selectedCard?.id}${'abcdef'[choice]}`)),
-      label: choiceLabel(choice),
-      caption: choiceLabel(choice),
-    }));
+    chooseOptions = choiceOptions.map((choice) => {
+      return {
+        card: activeCard(byId.get(`${selectedCard?.id}${'abcdef'[choice]}`)),
+        label: choiceLabel(choice),
+        caption: choiceLabel(choice),
+      };
+    });
     pickChooseOption = (index) => pickChoice(choiceOptions[index]);
   } else if (skillModal) {
     chooseTitle = `${skillPick?.name}: choose a minion to bring back`;
-    chooseOptions = skillOptions.map((option) => ({
-      card: option.cardId ? activeCard(byId.get(option.cardId)) : undefined,
-      label: option.label,
-      caption: `${option.keyword === 'BUBBLE' ? 'with Bubble' : 'with Guard'}${option.from && option.from !== me ? ' · from the enemy' : ''}`,
-    }));
+    chooseOptions = skillOptions.map((option) => {
+      return {
+        card: option.cardId ? activeCard(byId.get(option.cardId)) : undefined,
+        label: option.label,
+        caption: `${option.keyword === 'BUBBLE' ? 'with Bubble' : 'with Guard'}${option.from && option.from !== me ? ' · from the enemy' : ''}`,
+      };
+    });
     pickChooseOption = pickSkillOption;
   } else if (lab?.choosePreview) {
     chooseTitle = `${previewCard?.name ?? 'Sample'}: choose one`;
-    chooseOptions = ['a', 'b'].map((key, choice) => ({
-      card: activeCard(byId.get(`${previewCard?.id}${key}`)),
-      label: `Option ${choice + 1}`,
-      caption: `Option ${choice + 1}`,
-    }));
+    chooseOptions = ['a', 'b'].map((key, choice) => {
+      return {
+        card: activeCard(byId.get(`${previewCard?.id}${key}`)),
+        label: `Option ${choice + 1}`,
+        caption: `Option ${choice + 1}`,
+      };
+    });
   }
 
   /**
@@ -2456,48 +2465,53 @@ export const PlayBoard = ({
    * selects the card, so the same drop zones, targets and arrow show as for a
    * click; dropping plays it exactly as a click would.
    */
-  const dropOnTarget = (dropTarget: TargetRef) => ({
-    onDragOver: (dragEvent: React.DragEvent) => {
-      if (!isAimable(dropTarget)) return;
-      dragEvent.preventDefault();
-      // same target: no re-render per dragover event
-      setHover((hovered) =>
-        hovered && targetKey(hovered) === targetKey(dropTarget)
-          ? hovered
-          : dropTarget,
-      );
-    },
-    onDragLeave: () => setHover(null),
-    onDrop: (event: React.DragEvent) => {
-      if (!isAimable(dropTarget)) return;
-      event.preventDefault();
-      // The play area behind it must not treat this drop as its own.
-      event.stopPropagation();
-      if (dragIndex !== null) dropChoiceCard({ target: dropTarget });
-      else clickTarget(dropTarget);
-      setHover(null);
-    },
-  });
+  const dropOnTarget = (dropTarget: TargetRef) => {
+    return {
+      onDragOver: (dragEvent: React.DragEvent) => {
+        if (!isAimable(dropTarget)) return;
+        dragEvent.preventDefault();
+        // same target: no re-render per dragover event
+        setHover((hovered) => {
+          return hovered && targetKey(hovered) === targetKey(dropTarget)
+            ? hovered
+            : dropTarget;
+        });
+      },
+      onDragLeave: () => setHover(null),
+      onDrop: (event: React.DragEvent) => {
+        if (!isAimable(dropTarget)) return;
+        event.preventDefault();
+        // The play area behind it must not treat this drop as its own.
+        event.stopPropagation();
+        if (dragIndex !== null) dropChoiceCard({ target: dropTarget });
+        else clickTarget(dropTarget);
+        setHover(null);
+      },
+    };
+  };
 
   /**
    * Drag an attacker (your minion or hero) onto an enemy: it is selected for
    * the drag, exactly like a click.
    */
-  const dragFrom = (sel: Selection) => ({
-    draggable: true,
-    onDragStart: (event: React.DragEvent) => {
-      event.dataTransfer.setData('text/plain', 'attack');
-      event.dataTransfer.effectAllowed = 'move';
-      setBodyDraggingClass(true);
-      if (blankDragImage) event.dataTransfer.setDragImage(blankDragImage, 0, 0);
-      setTimeout(() => setSelection(sel), 0);
-    },
-    onDragEnd: () => {
-      setBodyDraggingClass(false);
-      setSelection(null);
-      setHover(null);
-    },
-  });
+  const dragFrom = (sel: Selection) => {
+    return {
+      draggable: true,
+      onDragStart: (event: React.DragEvent) => {
+        event.dataTransfer.setData('text/plain', 'attack');
+        event.dataTransfer.effectAllowed = 'move';
+        setBodyDraggingClass(true);
+        if (blankDragImage)
+          event.dataTransfer.setDragImage(blankDragImage, 0, 0);
+        setTimeout(() => setSelection(sel), 0);
+      },
+      onDragEnd: () => {
+        setBodyDraggingClass(false);
+        setSelection(null);
+        setHover(null);
+      },
+    };
+  };
 
   /**
    * The oval height of every board minion, set on both rows (the CSS reads
@@ -2573,23 +2587,25 @@ export const PlayBoard = ({
     );
   };
 
-  const renderGhost = (game: Ghost) => (
-    <div
-      key={`dead${game.key}`}
-      data-gap
-      aria-hidden="true"
-      className={cx(minionStyles.slot, minionStyles.dying)}
-      ref={track(`g${game.key}`)}
-      style={{ animationDelay: `${game.delay}ms` }}
-    >
-      <MinionFace
-        card={byId.get(game.m.cardId)}
-        m={game.m}
-        turn={state.turn}
-        sick={false}
-      />
-    </div>
-  );
+  const renderGhost = (game: Ghost) => {
+    return (
+      <div
+        key={`dead${game.key}`}
+        data-gap
+        aria-hidden="true"
+        className={cx(minionStyles.slot, minionStyles.dying)}
+        ref={track(`g${game.key}`)}
+        style={{ animationDelay: `${game.delay}ms` }}
+      >
+        <MinionFace
+          card={byId.get(game.m.cardId)}
+          m={game.m}
+          turn={state.turn}
+          sick={false}
+        />
+      </div>
+    );
+  };
 
   const renderHero = (owner: PlayerId, isMe: boolean) => {
     const ownerState = state.players[owner];
@@ -2609,22 +2625,24 @@ export const PlayBoard = ({
         interactive={isMe && !over && myTurn}
         nodeRef={(index) => track(`s${owner}-${index}`)}
         onPick={pickSkill}
-        skills={liveSkills.map((side) => ({
-          index: side.index,
-          icon: skillIconSrc(hero.id, side),
-          name: side.name,
-          cost: side.cost,
-          text: side.text,
-          usable:
-            isMe &&
-            actions.some(
-              (action) =>
-                action.type === 'HeroSkill' && action.skill === side.index,
-            ),
-          cooldownLeft: ownerState.hero!.cooldowns[side.index] ?? 0,
-          spent: !!ownerState.hero!.spent[side.index],
-          targeted: !!side.target,
-        }))}
+        skills={liveSkills.map((side) => {
+          return {
+            index: side.index,
+            icon: skillIconSrc(hero.id, side),
+            name: side.name,
+            cost: side.cost,
+            text: side.text,
+            usable:
+              isMe &&
+              actions.some(
+                (action) =>
+                  action.type === 'HeroSkill' && action.skill === side.index,
+              ),
+            cooldownLeft: ownerState.hero!.cooldowns[side.index] ?? 0,
+            spent: !!ownerState.hero!.spent[side.index],
+            targeted: !!side.target,
+          };
+        })}
       />
     );
 
@@ -2696,11 +2714,11 @@ export const PlayBoard = ({
                   isMe &&
                   !over &&
                   myTurn &&
-                  actions.some(
-                    (action) =>
-                      action.type === 'HeroSkill' &&
-                      action.skill === side.index,
-                  ),
+                  actions.some((action) => {
+                    return (
+                      action.type === 'HeroSkill' && action.skill === side.index
+                    );
+                  }),
                 cooldownLeft,
                 spent,
                 selected:
@@ -3336,11 +3354,13 @@ export const PlayBoard = ({
                       setPicker({ ...picker, [player]: event.target.value })
                     }
                   >
-                    {options.map((entry) => (
-                      <option key={entry.value} value={entry.value}>
-                        {entry.label}
-                      </option>
-                    ))}
+                    {options.map((entry) => {
+                      return (
+                        <option key={entry.value} value={entry.value}>
+                          {entry.label}
+                        </option>
+                      );
+                    })}
                   </Select>
                   <small>{picked.plan ?? ' '}</small>
                   <Select
@@ -3352,25 +3372,28 @@ export const PlayBoard = ({
                         : undefined
                     }
                     value={deckHero(picked.value) ?? heroPicker[player]}
-                    onChange={(event) =>
-                      setHeroPicker({
+                    onChange={(event) => {
+                      return setHeroPicker({
                         ...heroPicker,
                         [player]: event.target.value,
-                      })
-                    }
+                      });
+                    }}
                   >
-                    {heroOptions().map((entry) => (
-                      <option key={entry.value} value={entry.value}>
-                        Hero: {entry.label}
-                      </option>
-                    ))}
+                    {heroOptions().map((entry) => {
+                      return (
+                        <option key={entry.value} value={entry.value}>
+                          Hero: {entry.label}
+                        </option>
+                      );
+                    })}
                   </Select>
                   <small>
-                    {heroOptions().find(
-                      (option) =>
+                    {heroOptions().find((option) => {
+                      return (
                         option.value ===
-                        (deckHero(picked.value) ?? heroPicker[player]),
-                    )?.plan ?? ' '}
+                        (deckHero(picked.value) ?? heroPicker[player])
+                      );
+                    })?.plan ?? ' '}
                   </small>
                 </label>
               );
@@ -3448,22 +3471,24 @@ export const PlayBoard = ({
         )}
         <section className={cx(styles.side, styles.top)}>
           <div className={styles.backs}>
-            {state.players[foe].hand.map((_, index, all) => (
-              <div
-                key={index}
-                style={{
-                  ['--back-rot' as string]: `${-fanRotation(index, all.length)}deg`,
-                  ['--back-rise' as string]: fanDrop(index, all.length) * 0.4,
-                }}
-                className={cx(
-                  styles.cardBack,
-                  foeAim?.action.type === 'PlayCard' &&
-                    foeAim.action.handIndex === index
-                    ? styles.backPicked
-                    : '',
-                )}
-              />
-            ))}
+            {state.players[foe].hand.map((_, index, all) => {
+              return (
+                <div
+                  key={index}
+                  style={{
+                    ['--back-rot' as string]: `${-fanRotation(index, all.length)}deg`,
+                    ['--back-rise' as string]: fanDrop(index, all.length) * 0.4,
+                  }}
+                  className={cx(
+                    styles.cardBack,
+                    foeAim?.action.type === 'PlayCard' &&
+                      foeAim.action.handIndex === index
+                      ? styles.backPicked
+                      : '',
+                  )}
+                />
+              );
+            })}
           </div>
           {renderHero(foe, false)}
         </section>
@@ -3555,10 +3580,12 @@ export const PlayBoard = ({
               )}
               style={minionRowStyle}
               onClick={(event) => playFromArea(event, 'board')}
-              onMouseMove={(event) =>
-                boardZone &&
-                setHoverGap(gapAt(event.currentTarget, event.clientX))
-              }
+              onMouseMove={(event) => {
+                return (
+                  boardZone &&
+                  setHoverGap(gapAt(event.currentTarget, event.clientX))
+                );
+              }}
               onMouseLeave={() => setHoverGap(null)}
               onDragOver={(event) => {
                 if (!boardZone) return;
@@ -3586,14 +3613,16 @@ export const PlayBoard = ({
               }}
             >
               {withGhosts(
-                myBoard.map((minion, index) => (
-                  <Fragment key={minion.instanceId}>
-                    {gapMarker === index && (
-                      <div data-gap className={styles.gapSpacer} />
-                    )}
-                    {renderMinion(me, minion)}
-                  </Fragment>
-                )),
+                myBoard.map((minion, index) => {
+                  return (
+                    <Fragment key={minion.instanceId}>
+                      {gapMarker === index && (
+                        <div data-gap className={styles.gapSpacer} />
+                      )}
+                      {renderMinion(me, minion)}
+                    </Fragment>
+                  );
+                }),
                 ghosts,
                 me,
                 renderGhost,
@@ -3634,23 +3663,25 @@ export const PlayBoard = ({
 
           {a11y && (
             <div className={styles.controls}>
-              {untargetedPlays.map((action, index) => (
-                <button
-                  key={index}
-                  type="button"
-                  className={styles.primary}
-                  onClick={() => dispatch(action)}
-                >
-                  Play {selectedCard?.name}
-                  {action.type === 'PlayCard' &&
-                  action.boardIndex !== undefined &&
-                  state.players[me].board.length > 0
-                    ? action.boardIndex === 0
-                      ? ' (far left)'
-                      : ' (far right)'
-                    : ''}
-                </button>
-              ))}
+              {untargetedPlays.map((action, index) => {
+                return (
+                  <button
+                    key={index}
+                    type="button"
+                    className={styles.primary}
+                    onClick={() => dispatch(action)}
+                  >
+                    Play {selectedCard?.name}
+                    {action.type === 'PlayCard' &&
+                    action.boardIndex !== undefined &&
+                    state.players[me].board.length > 0
+                      ? action.boardIndex === 0
+                        ? ' (far left)'
+                        : ' (far right)'
+                      : ''}
+                  </button>
+                );
+              })}
             </div>
           )}
         </section>
@@ -3675,14 +3706,16 @@ export const PlayBoard = ({
             startDecks[me],
             state.players[me].deck.map((card) => card.cardId),
             byId,
-          ).map((result) => (
-            <DeckRowView
-              key={result.id}
-              row={result}
-              card={byId.get(result.id)}
-              hoverDelayMs={deckTune.hoverDelay}
-            />
-          ))}
+          ).map((result) => {
+            return (
+              <DeckRowView
+                key={result.id}
+                row={result}
+                card={byId.get(result.id)}
+                hoverDelayMs={deckTune.hoverDelay}
+              />
+            );
+          })}
         </div>
       </aside>
 
@@ -3711,20 +3744,22 @@ export const PlayBoard = ({
               el.scrollHeight - el.scrollTop - el.clientHeight < 24;
           }}
         >
-          {logBlocks.map((block, index) => (
-            <Fragment key={index}>
-              {renderLogBlock(
-                block,
-                {
-                  colors: sideColors,
-                  myName: profile.name,
-                  onInspect: setInspect,
-                  trigger: logCardTrigger,
-                },
-                index === firstTurnBlock,
-              )}
-            </Fragment>
-          ))}
+          {logBlocks.map((block, index) => {
+            return (
+              <Fragment key={index}>
+                {renderLogBlock(
+                  block,
+                  {
+                    colors: sideColors,
+                    myName: profile.name,
+                    onInspect: setInspect,
+                    trigger: logCardTrigger,
+                  },
+                  index === firstTurnBlock,
+                )}
+              </Fragment>
+            );
+          })}
         </div>
       </aside>
     </main>
