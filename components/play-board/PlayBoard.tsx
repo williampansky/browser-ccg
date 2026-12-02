@@ -189,6 +189,7 @@ import { isSameTarget } from './utils/is-same-target';
 import { plain } from './utils/plain';
 import { useTip } from './hooks/useTip';
 import { byId, cards, pool, prime } from './setup';
+import { withGhosts } from './utils/with-ghosts';
 
 /**
  * The opaque card that follows the pointer during a hand drag
@@ -202,27 +203,6 @@ let activeGhost: DragGhost | null = null;
  */
 const clearDraggedHandWhenLanded = (set: (v: null) => void) => {
   return activeGhost ? activeGhost.whenDone(() => set(null)) : set(null);
-};
-
-/**
- * The row of minions with this owner's ghosts put back at the places their
- * minions died.
- */
-const withGhosts = (
-  nodes: React.ReactNode[],
-  ghosts: Ghost[],
-  owner: PlayerId,
-  renderGhost: (g: Ghost) => React.ReactNode,
-) => {
-  const out = [...nodes];
-  [...ghosts]
-    .filter((g) => g.owner === owner)
-    .sort((a, b) => a.index - b.index)
-    .forEach((g) =>
-      out.splice(Math.min(g.index, out.length), 0, renderGhost(g)),
-    );
-
-  return out;
 };
 
 /**
@@ -3223,7 +3203,12 @@ export const PlayBoard = ({
         );
 
   const baseNow = handBase(boardWidth);
-  const zoomNow = handZoom(handWidth, handCount, playBoardConfig.HAND_CARD_WIDTH, baseNow);
+  const zoomNow = handZoom(
+    handWidth,
+    handCount,
+    playBoardConfig.HAND_CARD_WIDTH,
+    baseNow,
+  );
 
   const renderHandCard = (
     card: Card | undefined,
