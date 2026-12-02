@@ -190,6 +190,7 @@ import { plain } from './utils/plain';
 import { useTip } from './hooks/useTip';
 import { byId, cards, pool, prime } from './setup';
 import { withGhosts } from './utils/with-ghosts';
+import { MinionTip } from './tooltips/MinionTip';
 
 /**
  * The opaque card that follows the pointer during a hand drag
@@ -203,53 +204,6 @@ let activeGhost: DragGhost | null = null;
  */
 const clearDraggedHandWhenLanded = (set: (v: null) => void) => {
   return activeGhost ? activeGhost.whenDone(() => set(null)) : set(null);
-};
-
-/**
- * A board minion: hovering shows its printed card next to its current stats.
- */
-const MinionTip = ({
-  card,
-  m,
-  className,
-  onClick,
-  children,
-  nodeRef,
-  quiet,
-  ...rest
-}: any) => {
-  const printed = card
-    ? (tipByName.get(card.name) ??
-      [card.name, card.text].filter(Boolean).join('\n'))
-    : undefined;
-
-  const { handlers, node } = useTip(
-    printed && `${printed}\nNow: ${m.attack}/${m.health} (max ${m.maxHealth})`,
-    'right',
-    quiet,
-    playBoardConfig.MINION_TIP_DELAY_MS,
-  );
-
-  return (
-    <button
-      {...rest}
-      ref={nodeRef}
-      type="button"
-      className={className}
-      onClick={onClick}
-      onMouseEnter={(e) => {
-        handlers.onMouseEnter(e);
-        rest.onMouseEnter?.(e);
-      }}
-      onMouseLeave={(e) => {
-        handlers.onMouseLeave();
-        rest.onMouseLeave?.(e);
-      }}
-    >
-      {children}
-      {node}
-    </button>
-  );
 };
 
 /**
