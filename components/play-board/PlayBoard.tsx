@@ -208,10 +208,8 @@ const clearDraggedHandWhenLanded = (set: (v: null) => void) => {
   return activeGhost ? activeGhost.whenDone(() => set(null)) : set(null);
 };
 
-
-
 /**
- * The cards and the minions and weapons hero skills create, keyed by ID. The 
+ * The cards and the minions and weapons hero skills create, keyed by ID. The
  * base cards are the ones that can be in a deck; the hero tokens are the
  * ones that are created by hero skills and are not in a deck.
  */
@@ -222,36 +220,22 @@ const byId = withHeroTokens(baseById);
 const pool = playablePool(cards);
 const prime = primePool(cards);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /**
  * Tooltips for cards and hero skills: "Card name (cost) type: text". Hero skills
  * are treated as cards so the log can show their tooltip and open their big
  * view like any card's.
  */
 const tipByName = new Map(
-  cards.map((c) => [
-    c.name,
-    `${c.name} (${c.cost})${c.type === 'minion' || c.type === 'weapon' ? ` ${c.attack}/${c.health}` : ''}${
-      c.race && c.race !== 'NONE'
-        ? ` ${(c.raceName ?? c.race).toLowerCase()}`
-        : ''
-    }: ${plain(c.text)}`,
-  ]),
+  cards.map((c) => {
+    return [
+      c.name,
+      `${c.name} (${c.cost})${c.type === 'minion' || c.type === 'weapon' ? ` ${c.attack}/${c.health}` : ''}${
+        c.race && c.race !== 'NONE'
+          ? ` ${(c.raceName ?? c.race).toLowerCase()}`
+          : ''
+      }: ${plain(c.text)}`,
+    ];
+  }),
 );
 
 /**
@@ -259,9 +243,9 @@ const tipByName = new Map(
  * their big view like any card's.
  */
 const skillCardByName = new Map(
-  heroes().flatMap((h) =>
-    h.skills.map((s) => [s.name, skillCard(h.id, s)] as const),
-  ),
+  heroes().flatMap((h) => {
+    return h.skills.map((s) => [s.name, skillCard(h.id, s)] as const);
+  }),
 );
 
 /**
@@ -1344,7 +1328,9 @@ export const PlayBoard = ({
           if (e.type !== 'MinionSummoned' && e.type !== 'MinionPlayed') return;
           const { instanceId } = e;
           const wait =
-            e.type === 'MinionPlayed' ? playBoardConfig.SUMMON_LANDED_MS : playBoardConfig.SUMMON_RENDER_MS;
+            e.type === 'MinionPlayed'
+              ? playBoardConfig.SUMMON_LANDED_MS
+              : playBoardConfig.SUMMON_RENDER_MS;
           setTimeout(() => {
             const node = nodes.current.get(`m${instanceId}`);
             if (node) spot(node, tuneForSpell(summonKey), true);
@@ -1984,7 +1970,11 @@ export const PlayBoard = ({
       );
       const to = targetOf(action);
       if (!to) return dispatch(action);
-      setFoeAim({ action, from: aimSource(action, playBoardConfig.AI_PLAYER), to });
+      setFoeAim({
+        action,
+        from: aimSource(action, playBoardConfig.AI_PLAYER),
+        to,
+      });
     }, playBoardConfig.AI_DELAY_MS);
     return () => clearTimeout(timer);
   }, [aiToMove, state, dispatch, foeAim, smartAi]);
@@ -2699,7 +2689,11 @@ export const PlayBoard = ({
       const weaponSwing = swings.findIndex((e) => e.type === 'WeaponAttacked');
 
       if (weaponBefore && weaponSwing >= 0 && !cur.players[me].weapon) {
-        holdBrokenWeapon(me, weaponBefore, weaponSwing * playBoardConfig.NUKE_STAGGER_MS);
+        holdBrokenWeapon(
+          me,
+          weaponBefore,
+          weaponSwing * playBoardConfig.NUKE_STAGGER_MS,
+        );
       }
 
       swings.forEach((e, i) => {
@@ -3747,7 +3741,11 @@ export const PlayBoard = ({
             </marker>
           </defs>
           <path
-            d={targetLinePath(foeFrom, foeTo, playBoardConfig.TARGET_LINE_STYLE)}
+            d={targetLinePath(
+              foeFrom,
+              foeTo,
+              playBoardConfig.TARGET_LINE_STYLE,
+            )}
             fill="none"
             stroke="#ff6b6b"
             strokeWidth={4}
@@ -3888,7 +3886,9 @@ export const PlayBoard = ({
             <h3>New game: choose decks</h3>
             {(['0', '1'] as PlayerId[]).map((p) => {
               const savedDecks =
-                mode === 'ai' && p === playBoardConfig.AI_PLAYER ? [] : loadDecks(byId);
+                mode === 'ai' && p === playBoardConfig.AI_PLAYER
+                  ? []
+                  : loadDecks(byId);
               const options = deckOptions(savedDecks);
               /** The hero a picked saved deck brings with it, if it has one. */
               const deckHero = (value: string) =>
