@@ -4,6 +4,7 @@ What changed, newest first. Written from the git history; `git log` has the deta
 
 ## 2026-12-01
 
+- **PRIME_039 Lumencap (5/4, On Play: heal your hero for 5):** now named, with art and artist credit; the definition already existed. Version 0.4.0.
 - **PRIME_053 Glimmermoth (2/2, "Your first minion each turn costs 1 less"):** new playable card with a definition and art. A cost mod can now carry a `when` condition (`CostMod.when`, read in `rules/cost.ts`), and each player remembers the turn they last played a minion from hand (`lastMinionPlayedOnTurn`, set in `play-card.ts`); the discount applies while that is not the current turn, so Glimmermoth does not discount itself. Test in `batch-f.test.ts`. Version 0.3.0.
 
 ## 2026-11-29
