@@ -222,12 +222,7 @@ const prime = primePool(cards);
 
 
 
-/** The key of the summon effect in `EVENT_FX` / `SPELL_FX_VARIANTS`. */
-const SUMMON_FX_KEY = 'summon';
-/** A summoned minion needs a render before its node exists. */
-const SUMMON_RENDER_MS = 80;
-/** A played minion's card flies in first; the effect starts as it arrives. */
-const SUMMON_LANDED_MS = FLIGHT_MS;
+
 
 
 
@@ -1353,9 +1348,9 @@ export const PlayBoard = ({
       if (spellFxOn()) {
         // A skill or card that starts from the summon look uses its own tweaks.
         const summonKey =
-          spellKey && fxChain(spellKey).includes(SUMMON_FX_KEY)
+          spellKey && fxChain(spellKey).includes(playBoardConfig.SUMMON_FX_KEY)
             ? spellKey
-            : SUMMON_FX_KEY;
+            : playBoardConfig.SUMMON_FX_KEY;
 
         // Each in its own callback: a delayed closure over a loop variable
         // would see the last minion (this build shares those variables).
@@ -1363,7 +1358,7 @@ export const PlayBoard = ({
           if (e.type !== 'MinionSummoned' && e.type !== 'MinionPlayed') return;
           const { instanceId } = e;
           const wait =
-            e.type === 'MinionPlayed' ? SUMMON_LANDED_MS : SUMMON_RENDER_MS;
+            e.type === 'MinionPlayed' ? playBoardConfig.SUMMON_LANDED_MS : playBoardConfig.SUMMON_RENDER_MS;
           setTimeout(() => {
             const node = nodes.current.get(`m${instanceId}`);
             if (node) spot(node, tuneForSpell(summonKey), true);

@@ -1,4 +1,5 @@
 import { PlayerId } from "../../engine";
+import { FLIGHT_MS } from "./motion";
 import { TargetLineStyle } from "./target-line";
 
 /**
@@ -30,6 +31,21 @@ const AI_AIM_MS = 1100;
 const TARGET_LINE_STYLE: TargetLineStyle = 'curve';
 
 /**
+ * The key of the summon effect in `EVENT_FX` / `SPELL_FX_VARIANTS`.
+ */
+const SUMMON_FX_KEY = 'summon';
+
+/**
+ * A summoned minion needs a render before its node exists.
+ */
+const SUMMON_RENDER_MS = 80;
+
+/**
+ * A played minion's card flies in first; the effect starts as it arrives.
+ */
+const SUMMON_LANDED_MS = FLIGHT_MS;
+
+/**
  * The configuration for the play board. This is used to determine how the play
  * board behaves, and can be used to tweak the game for different
  * modes or players.
@@ -39,5 +55,8 @@ export const playBoardConfig = {
   AI_DELAY_MS,
   AI_PLAYER,
   NUKE_STAGGER_MS,
+  SUMMON_FX_KEY,
+  SUMMON_LANDED_MS,
+  SUMMON_RENDER_MS,
   TARGET_LINE_STYLE,
 };
