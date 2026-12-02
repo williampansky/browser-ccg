@@ -187,6 +187,7 @@ import { playBoardConfig } from './config';
 import { namedDeck } from './utils/named-deck';
 import { playerLabel } from './utils/player-label';
 import { setBodyDraggingClass } from './utils/set-body-dragging-class';
+import { spellFxOn } from './utils/spell-effects-on';
 
 /**
  * The opaque card that follows the pointer during a hand drag
@@ -218,10 +219,7 @@ const prime = primePool(cards);
 
 
 
-/** Spell effects (Pixi layer, projectiles, flashes) are on; ?fx=off stops them. */
-const spellFxOn = (): boolean => {
-  return new URLSearchParams(window.location.search).get('fx') !== 'off';
-};
+
 
 /** The key of the summon effect in `EVENT_FX` / `SPELL_FX_VARIANTS`. */
 const SUMMON_FX_KEY = 'summon';
