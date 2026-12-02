@@ -4035,7 +4035,7 @@
     "cost": 3,
     "attack": 3,
     "health": 3,
-    "text": "%DESTROY% all<br />\n%BUBBLE%s<br />\n<small>Gain +3/+3 for each</small>",
+    "text": "%DESTROY% all %BUBBLE%s and gain +3/+3 for each",
     "mechanics": [
       "%ON_PLAY%",
       "%SET_VALUE%"
