@@ -196,6 +196,18 @@ const clearDraggedHandWhenLanded = (set: (v: null) => void) => {
   return activeGhost ? activeGhost.whenDone(() => set(null)) : set(null);
 };
 
+/**
+ * The main game board: the two heroes, their hands and boards, the log and the
+ * deck tracker. The game state is kept here, and passed down to the other
+ * components that render it. The game state is updated by the engine, and the
+ * effects, sounds and log lines are played here.
+ *
+ * The board is a single page app, so it does not reload when you start a new
+ * game. The game state is kept in memory, and the board is re-rendered when it
+ * changes. The board is also a single page app, so it does not reload when you
+ * start a new game. The game state is kept in memory, and the board is
+ * re-rendered when it changes.
+ */
 export const PlayBoard = ({
   lab,
   online,
@@ -203,7 +215,13 @@ export const PlayBoard = ({
   lab?: LabProps;
   online?: OnlineGame;
 }) => {
+  /**
+   * The current game state, or null if the game has not started yet. The
+   * state is updated by the engine, and the effects, sounds and log lines
+   * are played here.
+   */
   const [state, setState] = useState<GameState | null>(null);
+
   /** One entry per action, oldest first. */
   const [log, setLog] = useState<LogLine[][]>([]);
 
