@@ -184,6 +184,7 @@ import { otherPlayer } from './utils/other-player';
 import { activeCard } from './utils/active-card';
 import { logHeroName } from './utils/log-hero-name';
 import { playBoardConfig } from './config';
+import { namedDeck } from './utils/named-deck';
 
 /**
  * The opaque card that follows the pointer during a hand drag
@@ -201,7 +202,11 @@ const clearDraggedHandWhenLanded = (set: (v: null) => void) => {
 
 
 
-
+/**
+ * The cards and the minions and weapons hero skills create, keyed by ID. The 
+ * base cards are the ones that can be in a deck; the hero tokens are the
+ * ones that are created by hero skills and are not in a deck.
+ */
 const { cards, byId: baseById } = loadHsCards();
 
 /** The cards plus the minions and weapons hero skills create. */
@@ -211,15 +216,7 @@ const prime = primePool(cards);
 
 
 
-/**
- * A deck's own name for the deck panel's heading; undefined for an unnamed deck
- * (the generated "a random deck" names read as sentence text, not a title).
- */
-const namedDeck = (name?: string) => {
-  return name && !/^an? random /i.test(name) && name !== 'Unnamed'
-    ? name
-    : undefined;
-};
+
 
 /**
  * What a player is called on the board: your own name for Player 1, "Player 2"
