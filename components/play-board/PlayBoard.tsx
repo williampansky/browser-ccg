@@ -206,17 +206,7 @@ const clearDraggedHandWhenLanded = (set: (v: null) => void) => {
 
 
 
-/**
- * Width of a card in hand at full size (the hand shrinks them together when it
- * gets crowded).
- */
-const HAND_CARD_WIDTH = 144;
 
-/**
- * How many px of the tops of the cards in hand stay visible above the bottom
- * edge of the window.
- */
-const HAND_PEEK = 110;
 
 interface Ghost {
   key: number;
@@ -227,11 +217,7 @@ interface Ghost {
   delay: number;
 }
 
-/**
- * How long a death plays before the slot is gone (see `minionDie` in
- * minion.module.scss).
- */
-const DEATH_MS = 750;
+
 
 /**
  * The row of minions with this owner's ghosts put back at the places their
@@ -1514,7 +1500,7 @@ export const PlayBoard = ({
         setGhosts((old) => [...old, ...fresh]);
         setTimeout(
           () => setGhosts((old) => old.filter((g) => !fresh.includes(g))),
-          DEATH_MS + getImpactMs() + 50,
+          playBoardConfig.DEATH_MS + getImpactMs() + 50,
         );
       }
 
@@ -1926,7 +1912,7 @@ export const PlayBoard = ({
       const zoom = handZoom(
         el.clientWidth,
         el.querySelectorAll('[class*="play-board_handSlot__"]').length,
-        HAND_CARD_WIDTH,
+        playBoardConfig.HAND_CARD_WIDTH,
         handBase(tableRef.current?.clientWidth ?? 0),
       );
       setHandSink(
@@ -1934,7 +1920,7 @@ export const PlayBoard = ({
           window.innerHeight,
           el.getBoundingClientRect().bottom,
           zoom,
-          HAND_PEEK,
+          playBoardConfig.HAND_PEEK,
         ),
       );
       if (tableRef.current) setBoardWidth(tableRef.current.clientWidth);
@@ -3252,7 +3238,7 @@ export const PlayBoard = ({
         );
 
   const baseNow = handBase(boardWidth);
-  const zoomNow = handZoom(handWidth, handCount, HAND_CARD_WIDTH, baseNow);
+  const zoomNow = handZoom(handWidth, handCount, playBoardConfig.HAND_CARD_WIDTH, baseNow);
 
   const renderHandCard = (
     card: Card | undefined,
@@ -3279,7 +3265,7 @@ export const PlayBoard = ({
     const fanVars = {
       ['--fan-rot' as string]: `${fanRotation(index, handCount)}deg`,
       ['--fan-drop' as string]: `${fanDrop(index, handCount)}px`,
-      ['--fan-x' as string]: `${fanX(index, handCount, HAND_CARD_WIDTH)}px`,
+      ['--fan-x' as string]: `${fanX(index, handCount, playBoardConfig.HAND_CARD_WIDTH)}px`,
       ['--fan-i' as string]: index - (handCount - 1) / 2,
       ['--fan-t' as string]:
         Math.abs(index - (handCount - 1) / 2) /
@@ -3384,8 +3370,8 @@ export const PlayBoard = ({
         activeGhost = startDragGhost(
           (nodes.current.get(`c${index}`) as HTMLElement | undefined) ??
             (e.currentTarget as HTMLElement),
-          HAND_CARD_WIDTH,
-          HAND_CARD_WIDTH * 1.4,
+          playBoardConfig.HAND_CARD_WIDTH,
+          playBoardConfig.HAND_CARD_WIDTH * 1.4,
           e.clientX,
           e.clientY,
         );
@@ -3461,7 +3447,7 @@ export const PlayBoard = ({
         {card && (
           <CardFace
             card={card}
-            width={HAND_CARD_WIDTH}
+            width={playBoardConfig.HAND_CARD_WIDTH}
             isFlowOn={
               playable &&
               (isComboOn(state.players[viewer]) || !!lab?.flowPreview) &&

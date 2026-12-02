@@ -21,6 +21,24 @@ const AI_DELAY_MS = 800;
 const AI_AIM_MS = 1100;
 
 /**
+ * How long a death plays before the slot is gone (see `minionDie` in
+ * minion.module.scss).
+ */
+const DEATH_MS = 750;
+
+/**
+ * Width of a card in hand at full size (the hand shrinks them together when it
+ * gets crowded).
+ */
+const HAND_CARD_WIDTH = 144;
+
+/**
+ * How many px of the tops of the cards in hand stay visible above the bottom
+ * edge of the window.
+ */
+const HAND_PEEK = 110;
+
+/**
  * How long the pointer must rest on a board minion before
  * its tooltip shows (ms).
  */
@@ -60,6 +78,9 @@ export const playBoardConfig = {
   AI_AIM_MS,
   AI_DELAY_MS,
   AI_PLAYER,
+  DEATH_MS,
+  HAND_CARD_WIDTH,
+  HAND_PEEK,
   MINION_TIP_DELAY_MS,
   NUKE_STAGGER_MS,
   SUMMON_FX_KEY,
