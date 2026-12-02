@@ -182,6 +182,7 @@ import type { Mode, PlayAction, Selection } from './types';
 import { blankDragImage } from './utils/blank-image-drag';
 import { otherPlayer } from './utils/other-player';
 import { activeCard } from './utils/active-card';
+import { logHeroName } from './utils/log-hero-name';
 
 /**
  * The opaque card that follows the pointer during a hand drag
@@ -214,11 +215,7 @@ const byId = withHeroTokens(baseById);
 const pool = playablePool(cards);
 const prime = primePool(cards);
 
-/** " as Zeus" for the start-of-game log line; empty without a hero. */
-const heroText = (s: GameState, p: PlayerId) => {
-  const hero = getHero(s.players[p].hero?.id);
-  return hero ? ` as ${hero.name}` : '';
-};
+
 
 /**
  * A deck's own name for the deck panel's heading; undefined for an unnamed deck
@@ -1240,7 +1237,7 @@ export const PlayBoard = ({
         },
         {
           kind: 'info',
-          text: `**Player 1** plays ${g.deckNames['0']}${heroText(g.state, '0')}; **Player 2** plays ${g.deckNames['1']}${heroText(g.state, '1')}.`,
+          text: `**Player 1** plays ${g.deckNames['0']}${logHeroName(g.state, '0')}; **Player 2** plays ${g.deckNames['1']}${logHeroName(g.state, '1')}.`,
         },
       ],
     ]);
