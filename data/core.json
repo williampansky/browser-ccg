@@ -1030,7 +1030,7 @@
     "set": "%SET_002%",
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_FREE%",
-    "race": "%RACE_NONE%",
+    "race": "%RACE_ANDROID%",
     "cost": 4,
     "attack": 2,
     "health": 4,
