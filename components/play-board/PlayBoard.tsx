@@ -195,6 +195,7 @@ import { groupLog } from './utils/group-log';
 import { renderLogBlock } from './log/renderLogBlock';
 import { targetOf } from './utils/target-of';
 import { aimSource } from './utils/aim-source';
+import { previewFor } from './utils/preview-for';
 
 /**
  * The opaque card that follows the pointer during a hand drag
@@ -208,25 +209,6 @@ let activeGhost: DragGhost | null = null;
  */
 const clearDraggedHandWhenLanded = (set: (v: null) => void) => {
   return activeGhost ? activeGhost.whenDone(() => set(null)) : set(null);
-};
-
-/**
- * The preview of a move the online opponent is about to make: an arrow to its
- * target, or just the picked card in its hand for a card with no target.
- */
-const previewFor = (action: Action) => {
-  const to = targetOf(action);
-  if (to) return { action, from: aimSource(action, '1'), to };
-
-  if (action.type === 'PlayCard') {
-    return {
-      action,
-      from: aimSource(action, '1'),
-      holdMs: playBoardConfig.FOE_PICK_MS,
-    };
-  }
-
-  return null;
 };
 
 /** A `?h0=` value in its current form (an old hero key is its class key). */
