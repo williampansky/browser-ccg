@@ -192,6 +192,7 @@ import { byId, cards, pool, prime } from './setup';
 import { withGhosts } from './utils/with-ghosts';
 import { MinionTip } from './tooltips/MinionTip';
 import { groupLog } from './utils/group-log';
+import { renderLogBlock } from './log/renderLogBlock';
 
 /**
  * The opaque card that follows the pointer during a hand drag
@@ -205,110 +206,6 @@ let activeGhost: DragGhost | null = null;
  */
 const clearDraggedHandWhenLanded = (set: (v: null) => void) => {
   return activeGhost ? activeGhost.whenDone(() => set(null)) : set(null);
-};
-
-interface LogRenderProps {
-  colors: Record<'0' | '1', string>;
-  myName: string;
-  onInspect: (card: Card) => void;
-  trigger: LogCardTrigger;
-}
-
-/** Log markup (`**Player 1**`, `__0|Card__`) as styled text. */
-const renderLogMarkup = (text: string, props: LogRenderProps) => {
-  const { colors, myName, onInspect, trigger } = props;
-  return text.split(/(\*\*.+?\*\*|__.+?__)/g).map((part, i) => {
-    if (part.startsWith('**')) {
-      const player = part.slice(2, -2);
-      const side = player === 'Player 1' ? '0' : '1';
-      return (
-        <strong
-          key={i}
-          className={side === '0' ? styles.logMe : styles.logFoe}
-          style={{ color: colors[side] }}
-        >
-          {logName(player, myName)}
-        </strong>
-      );
-    }
-
-    if (part.startsWith('__')) {
-      const [first, rest] = part.slice(2, -2).split('|');
-      const owner = rest === undefined ? undefined : first;
-      const name = rest ?? first;
-      return (
-        <LogCard
-          key={i}
-          color={owner === '0' || owner === '1' ? colors[owner] : undefined}
-          name={name}
-          onInspect={onInspect}
-          trigger={trigger}
-        />
-      );
-    }
-
-    return part;
-  });
-};
-
-/**
- * One block of the log. A side's stripe and card colours say whose it is, so
- * the lines do not repeat the player's name.
- */
-const renderLogBlock = (
-  block: LogLine[],
-  props: LogRenderProps,
-  isFirstTurn: boolean,
-) => {
-  const [head, ...results] = block;
-  const side = head.actor;
-  const style = {
-    '--who': side ? props.colors[side] : undefined,
-  } as React.CSSProperties;
-
-  if (head.kind === 'turn' && side) {
-    return (
-      <div
-        className={cx(styles.logTurn, isFirstTurn && styles.logTurnFirst)}
-        style={style}
-      >
-        <span>{head.text}</span>
-        {renderLogMarkup(`**Player ${Number(side) + 1}**`, props)}
-      </div>
-    );
-  }
-
-  if (head.kind === 'info') {
-    return (
-      <div className={styles.logInfo}>
-        {head.icon && <span className={styles.logIcon}>{head.icon}</span>}
-        <span>{renderLogMarkup(head.text, props)}</span>
-      </div>
-    );
-  }
-
-  return (
-    <div className={styles.logBlock} style={style}>
-      {[head, ...results].map((line, i) =>
-        line.kind === 'action' ? (
-          <div key={i} className={styles.logAction}>
-            <span className={styles.logIcon}>{line.icon}</span>
-            <span>{renderLogMarkup(line.text, props)}</span>
-            {line.note && <em className={styles.logNote}>{line.note}</em>}
-          </div>
-        ) : (
-          <div
-            key={i}
-            className={cx(styles.logEffect, styles[`tone_${line.tone}`])}
-          >
-            <span className={styles.logChip}>{line.amount ?? line.icon}</span>
-            <span>{renderLogMarkup(line.text, props)}</span>
-            {line.note && <em className={styles.logNote}>{line.note}</em>}
-          </div>
-        ),
-      )}
-    </div>
-  );
 };
 
 /**
