@@ -3431,6 +3431,7 @@
   },
   {
     "id": "PRIME_039",
+    "name": "Lumencap",
     "set": "%SET_003%",
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_COMMON%",
@@ -3438,14 +3439,17 @@
     "cost": 6,
     "attack": 5,
     "health": 4,
-    "text": "Heal your player<br />\nfor 5 Health",
+    "text": "Heal your player<br />\nfor %NUM1% Health",
     "mechanics": [
       "%ON_PLAY%",
       "%SET_VALUE%"
     ],
     "numberPrimary": 5,
     "availability": "COLLECTIBLE",
-    "active": true
+    "active": true,
+    "artistName": "a-ravlik",
+    "artistUrl": "https://graphicriver.net/user/a-ravlik",
+    "artStatus": "FINAL"
   },
   {
     "id": "PRIME_003",
