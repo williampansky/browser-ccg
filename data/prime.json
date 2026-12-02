@@ -279,9 +279,10 @@
     "cost": 2,
     "attack": 4,
     "health": 5,
-    "text": "%NO_ATTACK%",
+    "text": "%NO_ATTACK%<br />\n<strong>%BULWARK%</strong>",
     "mechanics": [
-      "%NO_ATTACK%"
+      "%NO_ATTACK%",
+      "%BULWARK%"
     ],
     "availability": "COLLECTIBLE",
     "active": true,
