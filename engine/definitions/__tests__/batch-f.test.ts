@@ -555,3 +555,16 @@ describe('the big ones', () => {
     ]);
   });
 });
+
+describe('PRIME_053', () => {
+  it('discounts only the first minion played each turn, and not itself', () => {
+    const alone = setup('PRIME_053');
+    expect(effectiveCost(alone, '0', realCard('PRIME_053'), catalog)).toBe(2);
+    const s = setup('PRIME_053', { mine: [[2, 2, 'PRIME_053']] });
+    expect(effectiveCost(s, '0', realCard('PRIME_053'), catalog)).toBe(1);
+    const after = play(s).state;
+    expect(effectiveCost(after, '0', realCard('PRIME_053'), catalog)).toBe(2);
+    const spell = realCard('CORE_043');
+    expect(effectiveCost(s, '0', spell, catalog)).toBe(spell.cost);
+  });
+});

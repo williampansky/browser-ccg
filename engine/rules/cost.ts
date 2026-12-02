@@ -36,6 +36,7 @@ export const effectiveCost = (
   for (const m of state.players[player].board) {
     for (const mod of minionDef(m, catalog, defs)?.costMods ?? []) {
       if (!mod.affects(card)) continue;
+      if (mod.when && !mod.when({ state, owner: player })) continue;
       delta += mod.delta;
       if (mod.delta < 0) floor = Math.max(floor, mod.floor ?? 0);
     }

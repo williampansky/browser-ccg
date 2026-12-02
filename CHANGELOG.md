@@ -2,6 +2,10 @@
 
 What changed, newest first. Written from the git history; `git log` has the detail.
 
+## 2026-12-01
+
+- **PRIME_053 Glimmermoth (2/2, "Your first minion each turn costs 1 less"):** new playable card with a definition and art. A cost mod can now carry a `when` condition (`CostMod.when`, read in `rules/cost.ts`), and each player remembers the turn they last played a minion from hand (`lastMinionPlayedOnTurn`, set in `play-card.ts`); the discount applies while that is not the current turn, so Glimmermoth does not discount itself. Test in `batch-f.test.ts`. Version 0.3.0.
+
 ## 2026-11-29
 
 - **Relative layout, step 6 (tiers and the phone viewport hack retired):** the board no longer sets a wide viewport tag on a phone and scaling the page down (`phone-viewport.ts`, `PhoneFit`), and the medium/small layout tiers (`PLAY_LAYOUT_TIERS`, `@media` block, the lab's size switch and phone preview, `npm run board -- --tier=`) are gone: one saved layout (`PLAY_LAYOUT`) that scales with the table. A phone held upright still gets the "turn sideways" prompt (`RotatePrompt`), and `data-phone` still switches the log and deck to popups. The small tier's old knob values (tuned for the 1650 px scaled page) were dropped, so the phone look needs a pass on a real phone; tests and tsc pass, not yet looked at in a browser.

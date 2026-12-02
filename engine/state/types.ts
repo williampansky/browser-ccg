@@ -193,6 +193,17 @@ export interface PlayerState {
    */
   freeSpellsOnTurn?: number;
   /**
+   * The turn number on which this player last played a minion from hand, for
+   * "your first minion each turn" (PRIME_053). It is a turn number, not a
+   * count, and stays unset until the first minion is played.
+   *
+   * Example: on turn 3 it is unset or 1, so a minion in hand still gets the
+   * discount. Playing a minion sets it to 3, so the next one that turn costs
+   * full price. On turn 5 it still says 3, which is not the current turn, so
+   * the discount is back until a minion is played and it becomes 5.
+   */
+  lastMinionPlayedOnTurn?: number;
+  /**
    * On this turn number this player's minions cannot be reduced below 1 Health
    * (Ring of the Lucii)
    */
