@@ -16,14 +16,20 @@ const AI_PLAYER: PlayerId = '1';
 const AI_DELAY_MS = 800;
 
 /**
- * The gap between one attacker and the next when "Attack hero" swings all
- */
-const NUKE_STAGGER_MS = 320;
-
-/**
  * How long the AI's aiming arrow shows before a targeted action happens.
  */
 const AI_AIM_MS = 1100;
+
+/**
+ * How long the pointer must rest on a board minion before
+ * its tooltip shows (ms).
+ */
+const MINION_TIP_DELAY_MS = 800;
+
+/**
+ * The gap between one attacker and the next when "Attack hero" swings all
+ */
+const NUKE_STAGGER_MS = 320;
 
 /**
  * 'curve' or 'straight'; both are supported by `targetLinePath`.
@@ -54,6 +60,7 @@ export const playBoardConfig = {
   AI_AIM_MS,
   AI_DELAY_MS,
   AI_PLAYER,
+  MINION_TIP_DELAY_MS,
   NUKE_STAGGER_MS,
   SUMMON_FX_KEY,
   SUMMON_LANDED_MS,

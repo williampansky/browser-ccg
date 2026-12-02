@@ -251,9 +251,12 @@ const skillCardByName = new Map(
 /**
  * Hero skill tooltips: "Fireball (2) hero skill: Deal 3 damage to a minion or player."
  */
-skillCardByName.forEach((c, name) =>
-  tipByName.set(name, `${name} (${c.cost}) hero skill: ${plain(c.text)}`),
-);
+skillCardByName.forEach((c, name) => {
+  return tipByName.set(
+    name,
+    `${name} (${c.cost}) hero skill: ${plain(c.text)}`,
+  );
+});
 
 /** A card (or hero skill) by the name the log prints. */
 const logCardByName = (name: string): Card | undefined => {
@@ -264,12 +267,6 @@ const logCardByName = (name: string): Card | undefined => {
  * Instant tooltip (fixed-position, so scrolling panels can't clip it). `side`
  * is which way it opens from the element.
  */
-
-/**
- * How long the pointer must rest on a board minion before its tooltip shows
- * (ms).
- */
-const MINION_TIP_DELAY_MS = 800;
 
 const useTip = (
   tip: string | undefined,
@@ -443,7 +440,7 @@ const MinionTip = ({
     printed && `${printed}\nNow: ${m.attack}/${m.health} (max ${m.maxHealth})`,
     'right',
     quiet,
-    MINION_TIP_DELAY_MS,
+    playBoardConfig.MINION_TIP_DELAY_MS,
   );
 
   return (
