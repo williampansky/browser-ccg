@@ -192,6 +192,7 @@ import { isSpellHitAction } from './utils/is-spell-hit-action';
 import { targetKey } from './utils/target-key';
 import { centerOf } from './utils/center-of';
 import { isSameTarget } from './utils/is-same-target';
+import { plain } from './utils/plain';
 
 /**
  * The opaque card that follows the pointer during a hand drag
@@ -235,16 +236,7 @@ const prime = primePool(cards);
 
 
 
-/**
- * Renders log markup: `**Player 1**` (coloured by side) and `__Card__` (bold
- * italic).
- */
-const plain = (text?: string) => {
-  return (text ?? '')
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-};
+
 
 /**
  * Tooltips for cards and hero skills: "Card name (cost) type: text". Hero skills
