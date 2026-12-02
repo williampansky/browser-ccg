@@ -216,13 +216,7 @@ const byId = withHeroTokens(baseById);
 const pool = playablePool(cards);
 const prime = primePool(cards);
 
-/**
- * Card type -> accent colour class (minion blue, spell purple, weapon orange,
- * item teal).
- */
-const typeClass = (type?: string) => {
-  return type ? (styles[`type_${type}`] ?? '') : '';
-};
+
 
 /** Spell effects (Pixi layer, projectiles, flashes) are on; ?fx=off stops them. */
 const spellFxOn = (): boolean => {
