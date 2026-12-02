@@ -40,7 +40,7 @@ import {
   effectiveCost,
   MAX_HAND,
 } from '../../engine';
-import { baseById, cards, tipByName } from './utils/card-tips';
+import { tipByName } from './utils/card-tips';
 import { LogCard } from './log/LogCard';
 import { gapIndex } from './board-position';
 import { PlayMenu } from './play-menu';
@@ -188,6 +188,7 @@ import { centerOf } from './utils/center-of';
 import { isSameTarget } from './utils/is-same-target';
 import { plain } from './utils/plain';
 import { useTip } from './hooks/useTip';
+import { byId, cards, pool, prime } from './setup';
 
 /**
  * The opaque card that follows the pointer during a hand drag
@@ -203,16 +204,7 @@ const clearDraggedHandWhenLanded = (set: (v: null) => void) => {
   return activeGhost ? activeGhost.whenDone(() => set(null)) : set(null);
 };
 
-/**
- * The cards and the minions and weapons hero skills create, keyed by ID. The
- * base cards are the ones that can be in a deck; the hero tokens are the
- * ones that are created by hero skills and are not in a deck.
- */
 
-/** The cards plus the minions and weapons hero skills create. */
-const byId = withHeroTokens(baseById);
-const pool = playablePool(cards);
-const prime = primePool(cards);
 
 /**
  * Width of a card in hand at full size (the hand shrinks them together when it

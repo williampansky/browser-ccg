@@ -1,11 +1,6 @@
-import { Card, heroes, loadHsCards, skillCard } from '../../../engine';
+import { Card, heroes, skillCard } from '../../../engine';
+import { cards } from '../setup';
 import { plain } from './plain';
-
-/**
- * Every card, loaded once here so the tooltips and the board share the same
- * data instead of loading it twice.
- */
-export const { cards, byId: baseById } = loadHsCards();
 
 /**
  * Hero skills by name, as cards: so the log can show their tooltip and open
