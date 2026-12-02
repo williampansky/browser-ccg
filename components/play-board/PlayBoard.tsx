@@ -172,7 +172,7 @@ import { Button, Panel, Select } from '../ui';
 import { playUiSound } from '../ui-theme/ui-sfx';
 import styles from './play-board.module.scss';
 import { TurnControls } from './turn-controls';
-import type { Mode, PlayAction, Selection } from './types';
+import type { Ghost, Mode, PlayAction, Selection } from './types';
 import { blankDragImage } from './utils/blank-image-drag';
 import { otherPlayer } from './utils/other-player';
 import { activeCard } from './utils/active-card';
@@ -203,21 +203,6 @@ let activeGhost: DragGhost | null = null;
 const clearDraggedHandWhenLanded = (set: (v: null) => void) => {
   return activeGhost ? activeGhost.whenDone(() => set(null)) : set(null);
 };
-
-
-
-
-
-interface Ghost {
-  key: number;
-  owner: PlayerId;
-  index: number;
-  m: MinionInstance;
-  /** ms to wait before dying: an attack's killing blow has to land first */
-  delay: number;
-}
-
-
 
 /**
  * The row of minions with this owner's ghosts put back at the places their
