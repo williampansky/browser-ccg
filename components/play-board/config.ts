@@ -50,6 +50,12 @@ const HAND_PEEK = 110;
 const HOVER_RELEASE_MS = 70;
 
 /**
+ * The seed for the lab random number generator. This is used to make the lab
+ * deterministic, so that the same seed will always produce the same lab.
+ */
+const LAB_SEED = 20261114;
+
+/**
  * How long the pointer must rest on a board minion before
  * its tooltip shows (ms).
  */
@@ -100,6 +106,7 @@ export const playBoardConfig = {
   HAND_CARD_WIDTH,
   HAND_PEEK,
   HOVER_RELEASE_MS,
+  LAB_SEED,
   MINION_TIP_DELAY_MS,
   NUKE_STAGGER_MS,
   SIDE_SPLIT_KEY,

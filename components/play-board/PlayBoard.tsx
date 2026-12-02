@@ -148,7 +148,6 @@ import {
 } from './sounds';
 import type { LogLine } from './log-line';
 import { sampleLog } from './sample-log';
-import type { LogSample } from './sample-log';
 import { targetLinePath } from './target-line';
 import { startDragGhost, DragGhost } from './drag-ghost';
 import { fireEndConfetti } from './end-celebration';
@@ -196,13 +195,6 @@ let activeGhost: DragGhost | null = null;
 const clearDraggedHandWhenLanded = (set: (v: null) => void) => {
   return activeGhost ? activeGhost.whenDone(() => set(null)) : set(null);
 };
-
-/**
- * Hot-seat board: the active player is always at the bottom, the other player's
- * hand is hidden.
- */
-
-const LAB_SEED = 20261114;
 
 export const PlayBoard = ({
   lab,
@@ -468,7 +460,10 @@ export const PlayBoard = ({
   };
 
   const start = useCallback(() => {
-    const g = newGame(modeRef.current === 'ai', lab ? LAB_SEED : undefined);
+    const g = newGame(
+      modeRef.current === 'ai',
+      lab ? playBoardConfig.LAB_SEED : undefined,
+    );
     rngRef.current = g.rng;
     setState(g.state);
     setStartDecks(g.decks);
