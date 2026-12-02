@@ -180,6 +180,7 @@ import styles from './play-board.module.scss';
 import { TurnControls } from './turn-controls';
 import type { Mode } from './types';
 import { blankDragImage } from './utils/blank-image-drag';
+import { otherPlayer } from './utils/other-player';
 
 /**
  * The opaque card that follows the pointer during a hand drag
@@ -239,7 +240,6 @@ const namedDeck = (name?: string) => {
  * missing (the choose dialog then shows a blank card).
  */
 const activeCard = (c?: Card): Card | undefined => (c?.active ? c : undefined);
-const otherPlayer = (p: PlayerId): PlayerId => (p === '0' ? '1' : '0');
 
 /**
  * What a player is called on the board: your own name for Player 1, "Player 2"
