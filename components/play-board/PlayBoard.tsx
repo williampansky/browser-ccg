@@ -209,18 +209,6 @@ const clearDraggedHandWhenLanded = (set: (v: null) => void) => {
 };
 
 /**
- * Store the side split in localStorage, so it persists across page reloads. The
- * split is a fraction of the board width (0 = all Player 1, 1 = all Player 2).
- */
-const SIDE_SPLIT_KEY = 'ccg.sideSplit.v1';
-
-/**
- * How long the hover look stays after the pointer leaves a hover slot (ms), so
- * crossing the gap to the next slot does not flicker.
- */
-const HOVER_RELEASE_MS = 70;
-
-/**
  * The target of an action, if it has one.
  * e.g. PlayCard, Attack, WeaponAttack, HeroSkill
  */
@@ -1769,7 +1757,9 @@ export const PlayBoard = ({
   const deckPanel = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    const saved = parseFloat(window.localStorage.getItem(SIDE_SPLIT_KEY) ?? '');
+    const saved = parseFloat(
+      window.localStorage.getItem(playBoardConfig.SIDE_SPLIT_KEY) ?? '',
+    );
     if (!Number.isNaN(saved))
       setSideDrag(Math.min(0.88, Math.max(0.12, saved)));
   }, []);
@@ -1804,7 +1794,7 @@ export const PlayBoard = ({
       el.removeEventListener('pointercancel', up);
       if (sideDragRef.current !== null)
         window.localStorage.setItem(
-          SIDE_SPLIT_KEY,
+          playBoardConfig.SIDE_SPLIT_KEY,
           String(sideDragRef.current),
         );
     };
@@ -1815,7 +1805,7 @@ export const PlayBoard = ({
 
   const resetDivider = () => {
     setSide(null);
-    window.localStorage.removeItem(SIDE_SPLIT_KEY);
+    window.localStorage.removeItem(playBoardConfig.SIDE_SPLIT_KEY);
   };
 
   /**
@@ -3224,7 +3214,7 @@ export const PlayBoard = ({
         stopStepping();
         applyHover(null);
         cancelCardHover();
-      }, HOVER_RELEASE_MS);
+      }, playBoardConfig.HOVER_RELEASE_MS);
     };
 
     const cardEl = (

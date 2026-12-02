@@ -1,6 +1,6 @@
-import { PlayerId } from "../../engine";
-import { FLIGHT_MS } from "./motion";
-import { TargetLineStyle } from "./target-line";
+import { PlayerId } from '../../engine';
+import { FLIGHT_MS } from './motion';
+import { TargetLineStyle } from './target-line';
 
 /**
  * The PlayerId of the AI player. This is used to determine if the current
@@ -39,6 +39,12 @@ const HAND_CARD_WIDTH = 144;
 const HAND_PEEK = 110;
 
 /**
+ * How long the hover look stays after the pointer leaves a hover slot (ms), so
+ * crossing the gap to the next slot does not flicker.
+ */
+const HOVER_RELEASE_MS = 70;
+
+/**
  * How long the pointer must rest on a board minion before
  * its tooltip shows (ms).
  */
@@ -50,9 +56,10 @@ const MINION_TIP_DELAY_MS = 800;
 const NUKE_STAGGER_MS = 320;
 
 /**
- * 'curve' or 'straight'; both are supported by `targetLinePath`.
+ * Store the side split in localStorage, so it persists across page reloads. The
+ * split is a fraction of the board width (0 = all Player 1, 1 = all Player 2).
  */
-const TARGET_LINE_STYLE: TargetLineStyle = 'curve';
+const SIDE_SPLIT_KEY = 'ccg.sideSplit.v1';
 
 /**
  * The key of the summon effect in `EVENT_FX` / `SPELL_FX_VARIANTS`.
@@ -70,6 +77,11 @@ const SUMMON_RENDER_MS = 80;
 const SUMMON_LANDED_MS = FLIGHT_MS;
 
 /**
+ * 'curve' or 'straight'; both are supported by `targetLinePath`.
+ */
+const TARGET_LINE_STYLE: TargetLineStyle = 'curve';
+
+/**
  * The configuration for the play board. This is used to determine how the play
  * board behaves, and can be used to tweak the game for different
  * modes or players.
@@ -81,8 +93,10 @@ export const playBoardConfig = {
   DEATH_MS,
   HAND_CARD_WIDTH,
   HAND_PEEK,
+  HOVER_RELEASE_MS,
   MINION_TIP_DELAY_MS,
   NUKE_STAGGER_MS,
+  SIDE_SPLIT_KEY,
   SUMMON_FX_KEY,
   SUMMON_LANDED_MS,
   SUMMON_RENDER_MS,
