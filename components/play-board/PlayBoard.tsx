@@ -193,6 +193,7 @@ import { withGhosts } from './utils/with-ghosts';
 import { MinionTip } from './tooltips/MinionTip';
 import { groupLog } from './utils/group-log';
 import { renderLogBlock } from './log/renderLogBlock';
+import { targetOf } from './utils/target-of';
 
 /**
  * The opaque card that follows the pointer during a hand drag
@@ -207,18 +208,6 @@ let activeGhost: DragGhost | null = null;
 const clearDraggedHandWhenLanded = (set: (v: null) => void) => {
   return activeGhost ? activeGhost.whenDone(() => set(null)) : set(null);
 };
-
-/**
- * The target of an action, if it has one.
- * e.g. PlayCard, Attack, WeaponAttack, HeroSkill
- */
-const targetOf = (a: Action): TargetRef | undefined =>
-  a.type === 'PlayCard' ||
-  a.type === 'Attack' ||
-  a.type === 'WeaponAttack' ||
-  a.type === 'HeroSkill'
-    ? a.target
-    : undefined;
 
 /** The element key an action starts from (a minion, a skill socket, a hero). */
 const aimSource = (action: Action, owner: PlayerId): string => {
