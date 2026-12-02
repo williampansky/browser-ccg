@@ -193,6 +193,7 @@ import { targetKey } from './utils/target-key';
 import { centerOf } from './utils/center-of';
 import { isSameTarget } from './utils/is-same-target';
 import { plain } from './utils/plain';
+import { useTip } from './hooks/useTip';
 
 /**
  * The opaque card that follows the pointer during a hand drag
@@ -261,75 +262,6 @@ skillCardByName.forEach((c, name) => {
 /** A card (or hero skill) by the name the log prints. */
 const logCardByName = (name: string): Card | undefined => {
   return cards.find((c) => c.name === name) ?? skillCardByName.get(name);
-};
-
-/**
- * Instant tooltip (fixed-position, so scrolling panels can't clip it). `side`
- * is which way it opens from the element.
- */
-
-const useTip = (
-  tip: string | undefined,
-  side: 'left' | 'right' = 'right',
-  quiet = false,
-  delayMs = 0,
-) => {
-  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>();
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const tipRef = useRef<HTMLSpanElement>(null);
-
-  // Once drawn, slide it back inside the window if it opened past an edge.
-  useLayoutEffect(() => {
-    if (tipRef.current) nudgeIntoViewport(tipRef.current);
-  }, [pos, tip]);
-
-  const handlers = {
-    onMouseEnter: (e: React.MouseEvent<HTMLElement>) => {
-      const el = e.currentTarget;
-      const show = () => {
-        // measured when it shows, not when the pointer arrived
-        // (a minion may have lifted since)
-        const r = el.getBoundingClientRect();
-        setPos({ x: side === 'right' ? r.right + 8 : r.left - 8, y: r.top });
-      };
-
-      clearTimeout(timer.current);
-      if (delayMs > 0) timer.current = setTimeout(show, delayMs);
-      else show();
-    },
-
-    onMouseLeave: () => {
-      clearTimeout(timer.current);
-      setPos(null);
-    },
-  };
-
-  /**
-   * Rendered into <body>: inside a minion (which is scaled while selected and
-   * thrown while attacking) a fixed element
-   * is positioned against that transform, not the window, and the tip landed
-   * far away (playtest 2026-11-13).
-   */
-  const node =
-    pos && tip && !quiet && typeof document !== 'undefined'
-      ? createPortal(
-          <span
-            ref={tipRef}
-            className={styles.logTip}
-            style={{
-              left: pos.x,
-              top: pos.y,
-              transform: side === 'left' ? 'translateX(-100%)' : undefined,
-            }}
-          >
-            {tip}
-          </span>,
-          document.body,
-        )
-      : null;
-
-  return { handlers, node };
 };
 
 /**
