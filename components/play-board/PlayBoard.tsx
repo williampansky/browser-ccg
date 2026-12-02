@@ -181,6 +181,7 @@ import { TurnControls } from './turn-controls';
 import type { Mode } from './types';
 import { blankDragImage } from './utils/blank-image-drag';
 import { otherPlayer } from './utils/other-player';
+import { activeCard } from './utils/active-card';
 
 /**
  * The opaque card that follows the pointer during a hand drag
@@ -234,12 +235,6 @@ const namedDeck = (name?: string) => {
     ? name
     : undefined;
 };
-
-/**
- * A card only if its Airtable row is active; an inactive one is treated as
- * missing (the choose dialog then shows a blank card).
- */
-const activeCard = (c?: Card): Card | undefined => (c?.active ? c : undefined);
 
 /**
  * What a player is called on the board: your own name for Player 1, "Player 2"
