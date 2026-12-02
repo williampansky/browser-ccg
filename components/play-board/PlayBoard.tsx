@@ -863,9 +863,9 @@ export const PlayBoard = ({
               : [foe];
 
         const covered = sides.flatMap((side) => {
-          return state.players[side as PlayerId].board.map((minion) =>
-            nodes.current.get(`m${minion.instanceId}`),
-          );
+          return state.players[side as PlayerId].board.map((minion) => {
+            return nodes.current.get(`m${minion.instanceId}`);
+          });
         });
 
         const els = covered.filter((el): el is HTMLElement => !!el);
@@ -1004,8 +1004,9 @@ export const PlayBoard = ({
       }
 
       const died = result.events.filter(
-        (event): event is Extract<GameEvent, { type: 'MinionDied' }> =>
-          event.type === 'MinionDied',
+        (event): event is Extract<GameEvent, { type: 'MinionDied' }> => {
+          return event.type === 'MinionDied';
+        },
       );
 
       // A death can have an effect of its own where the minion stood (once its
@@ -1862,10 +1863,9 @@ export const PlayBoard = ({
   const dragPlays =
     dragIndex === null
       ? []
-      : actions.filter(
-          (action): action is PlayAction =>
-            action.type === 'PlayCard' && action.handIndex === dragIndex,
-        );
+      : actions.filter((action): action is PlayAction => {
+          return action.type === 'PlayCard' && action.handIndex === dragIndex;
+        });
 
   const isAimable = (target: TargetRef) => {
     return (
@@ -2051,10 +2051,11 @@ export const PlayBoard = ({
     // "Attack hero" swings every attacker in turn: each is thrown at the hero,
     // one after another, then the turn passes.
     if (!reducedMotion()) {
-      const swings = heard.filter(
-        (event) =>
-          event.type === 'MinionAttacked' || event.type === 'WeaponAttacked',
-      );
+      const swings = heard.filter((event) => {
+        return (
+          event.type === 'MinionAttacked' || event.type === 'WeaponAttacked'
+        );
+      });
 
       const weaponBefore = state.players[me].weapon;
       const weaponSwing = swings.findIndex(
@@ -2093,10 +2094,11 @@ export const PlayBoard = ({
   };
 
   const canAttack = (minion: MinionInstance) => {
-    return actions.some(
-      (action) =>
-        action.type === 'Attack' && action.attackerId === minion.instanceId,
-    );
+    return actions.some((action) => {
+      return (
+        action.type === 'Attack' && action.attackerId === minion.instanceId
+      );
+    });
   };
 
   const heroCanSwing = actions.some((action) => action.type === 'WeaponAttack');
@@ -2542,9 +2544,9 @@ export const PlayBoard = ({
         nodeRef={track(`m${targetMinion.instanceId}`)}
         // No tooltips while an attack or skill is being aimed.
         quiet={!!selection && selection.kind !== 'hand'}
-        onMouseEnter={() =>
-          setHover({ kind: 'minion', instanceId: targetMinion.instanceId })
-        }
+        onMouseEnter={() => {
+          setHover({ kind: 'minion', instanceId: targetMinion.instanceId });
+        }}
         onMouseLeave={() => setHover(null)}
         // Right-click shows the card in the collection's big view (while
         // something is selected, right-click cancels it instead).
@@ -2634,10 +2636,11 @@ export const PlayBoard = ({
             text: side.text,
             usable:
               isMe &&
-              actions.some(
-                (action) =>
-                  action.type === 'HeroSkill' && action.skill === side.index,
-              ),
+              actions.some((action) => {
+                return (
+                  action.type === 'HeroSkill' && action.skill === side.index
+                );
+              }),
             cooldownLeft: ownerState.hero!.cooldowns[side.index] ?? 0,
             spent: !!ownerState.hero!.spent[side.index],
             targeted: !!side.target,
@@ -2905,10 +2908,9 @@ export const PlayBoard = ({
      */
     const doubleClick = () => {
       if (over || !playable) return;
-      const plays = actions.filter(
-        (other): other is PlayAction =>
-          other.type === 'PlayCard' && other.handIndex === index,
-      );
+      const plays = actions.filter((other): other is PlayAction => {
+        return other.type === 'PlayCard' && other.handIndex === index;
+      });
 
       const placed = plays.filter((other) => {
         return (
@@ -3350,9 +3352,9 @@ export const PlayBoard = ({
                   <Select
                     value={picked.value}
                     aria-label={`${label(player)} deck`}
-                    onChange={(event) =>
-                      setPicker({ ...picker, [player]: event.target.value })
-                    }
+                    onChange={(event) => {
+                      setPicker({ ...picker, [player]: event.target.value });
+                    }}
                   >
                     {options.map((entry) => {
                       return (
@@ -3433,12 +3435,12 @@ export const PlayBoard = ({
         onMouseMove={(event) => areaZone && setAreaHot(aboveBar(event.clientY))}
         onMouseLeave={() => setAreaHot(false)}
         // Capture: a target under the pointer may stop the event.
-        onDragOverCapture={(event) =>
-          areaZone && setAreaHot(aboveBar(event.clientY))
-        }
-        onDragOver={(event) =>
-          areaZone && aboveBar(event.clientY) && event.preventDefault()
-        }
+        onDragOverCapture={(event) => {
+          return areaZone && setAreaHot(aboveBar(event.clientY));
+        }}
+        onDragOver={(event) => {
+          return areaZone && aboveBar(event.clientY) && event.preventDefault();
+        }}
         onDrop={(event) => {
           if (!areaZone || event.defaultPrevented || !aboveBar(event.clientY))
             return;
@@ -3496,9 +3498,9 @@ export const PlayBoard = ({
         <div className={styles.center}>
           <div className={styles.row} style={minionRowStyle}>
             {withGhosts(
-              state.players[foe].board.map((minion) =>
-                renderMinion(foe, minion),
-              ),
+              state.players[foe].board.map((minion) => {
+                return renderMinion(foe, minion);
+              }),
               ghosts,
               foe,
               renderGhost,
@@ -3647,9 +3649,13 @@ export const PlayBoard = ({
             }}
           >
             {(() => {
-              const rendered = state.players[me].hand.map((card, index) =>
-                renderHandCard(byId.get(card.cardId), index, card.instanceId),
-              );
+              const rendered = state.players[me].hand.map((card, index) => {
+                return renderHandCard(
+                  byId.get(card.cardId),
+                  index,
+                  card.instanceId,
+                );
+              });
               return (
                 <>
                   {rendered.map((result) => result.cardEl)}
