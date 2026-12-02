@@ -185,6 +185,7 @@ import { activeCard } from './utils/active-card';
 import { logHeroName } from './utils/log-hero-name';
 import { playBoardConfig } from './config';
 import { namedDeck } from './utils/named-deck';
+import { playerLabel } from './utils/player-label';
 
 /**
  * The opaque card that follows the pointer during a hand drag
@@ -218,15 +219,7 @@ const prime = primePool(cards);
 
 
 
-/**
- * What a player is called on the board: your own name for Player 1, "Player 2"
- * (and "(AI)" against the bot) for the other seat.
- */
-const playerLabel = (p: PlayerId, mode: Mode, myName: string) => {
-  return p === '0'
-    ? myName
-    : `Player 2${mode === 'ai' && p === playBoardConfig.AI_PLAYER ? ' (AI)' : ''}`;
-};
+
 
 /**
  * The art of a card (`artBackground`: art, then `fallbackId`'s art, then
