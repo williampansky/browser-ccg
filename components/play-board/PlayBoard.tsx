@@ -189,6 +189,7 @@ import { playerLabel } from './utils/player-label';
 import { setBodyDraggingClass } from './utils/set-body-dragging-class';
 import { spellFxOn } from './utils/spell-effects-on';
 import { isSpellHitAction } from './utils/is-spell-hit-action';
+import { targetKey } from './utils/target-key';
 
 /**
  * The opaque card that follows the pointer during a hand drag
@@ -226,9 +227,7 @@ const prime = primePool(cards);
 
 
 
-const targetKey = (t: TargetRef) => {
-  return t.kind === 'hero' ? `h${t.player}` : `m${t.instanceId}`;
-};
+
 
 const centerOf = (el: HTMLElement) => {
   const r = el.getBoundingClientRect();
