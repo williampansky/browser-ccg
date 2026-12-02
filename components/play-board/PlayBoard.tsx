@@ -194,6 +194,7 @@ import { MinionTip } from './tooltips/MinionTip';
 import { groupLog } from './utils/group-log';
 import { renderLogBlock } from './log/renderLogBlock';
 import { targetOf } from './utils/target-of';
+import { aimSource } from './utils/aim-source';
 
 /**
  * The opaque card that follows the pointer during a hand drag
@@ -207,14 +208,6 @@ let activeGhost: DragGhost | null = null;
  */
 const clearDraggedHandWhenLanded = (set: (v: null) => void) => {
   return activeGhost ? activeGhost.whenDone(() => set(null)) : set(null);
-};
-
-/** The element key an action starts from (a minion, a skill socket, a hero). */
-const aimSource = (action: Action, owner: PlayerId): string => {
-  if (action.type === 'Attack') return `m${action.attackerId}`;
-  if (action.type === 'HeroSkill') return `s${owner}-${action.skill}`;
-
-  return `h${owner}`;
 };
 
 /**
