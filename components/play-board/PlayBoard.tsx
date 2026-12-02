@@ -190,6 +190,7 @@ import { setBodyDraggingClass } from './utils/set-body-dragging-class';
 import { spellFxOn } from './utils/spell-effects-on';
 import { isSpellHitAction } from './utils/is-spell-hit-action';
 import { targetKey } from './utils/target-key';
+import { centerOf } from './utils/center-of';
 
 /**
  * The opaque card that follows the pointer during a hand drag
@@ -229,10 +230,7 @@ const prime = primePool(cards);
 
 
 
-const centerOf = (el: HTMLElement) => {
-  const r = el.getBoundingClientRect();
-  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-};
+
 
 const sameTarget = (a: TargetRef, b: TargetRef) => {
   return a.kind === 'hero'
