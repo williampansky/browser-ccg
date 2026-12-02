@@ -183,6 +183,7 @@ import { blankDragImage } from './utils/blank-image-drag';
 import { otherPlayer } from './utils/other-player';
 import { activeCard } from './utils/active-card';
 import { logHeroName } from './utils/log-hero-name';
+import { playBoardConfig } from './config';
 
 /**
  * The opaque card that follows the pointer during a hand drag
@@ -199,14 +200,7 @@ const clearDraggedHandWhenLanded = (set: (v: null) => void) => {
 };
 
 
-const AI_PLAYER: PlayerId = '1';
-const AI_DELAY_MS = 800;
-/** The gap between one attacker and the next when "Attack hero" swings all */
-const NUKE_STAGGER_MS = 320;
-/** How long the AI's aiming arrow shows before a targeted action happens. */
-const AI_AIM_MS = 1100;
-/** 'curve' or 'straight'; both are supported by `targetLinePath`. */
-const TARGET_LINE_STYLE: TargetLineStyle = 'curve';
+
 
 const { cards, byId: baseById } = loadHsCards();
 
@@ -234,7 +228,7 @@ const namedDeck = (name?: string) => {
 const playerLabel = (p: PlayerId, mode: Mode, myName: string) => {
   return p === '0'
     ? myName
-    : `Player 2${mode === 'ai' && p === AI_PLAYER ? ' (AI)' : ''}`;
+    : `Player 2${mode === 'ai' && p === playBoardConfig.AI_PLAYER ? ' (AI)' : ''}`;
 };
 
 /**
@@ -1943,7 +1937,7 @@ export const PlayBoard = ({
     !!state &&
     mode === 'ai' &&
     state.status === 'playing' &&
-    state.activePlayer === AI_PLAYER;
+    state.activePlayer === playBoardConfig.AI_PLAYER;
 
   /**
    * Lab mode: keep the boards and energy in step with the props without
@@ -2049,8 +2043,8 @@ export const PlayBoard = ({
       );
       const to = targetOf(action);
       if (!to) return dispatch(action);
-      setFoeAim({ action, from: aimSource(action, AI_PLAYER), to });
-    }, AI_DELAY_MS);
+      setFoeAim({ action, from: aimSource(action, playBoardConfig.AI_PLAYER), to });
+    }, playBoardConfig.AI_DELAY_MS);
     return () => clearTimeout(timer);
   }, [aiToMove, state, dispatch, foeAim, smartAi]);
 
@@ -2070,7 +2064,7 @@ export const PlayBoard = ({
       if (isOnline) announcedUpdate.current = playedUpdates.current;
       else dispatchRef.current(foeAim.action);
       setFoeAim(null);
-    }, foeAim.holdMs ?? AI_AIM_MS);
+    }, foeAim.holdMs ?? playBoardConfig.AI_AIM_MS);
     return () => clearTimeout(timer);
   }, [foeAim, isOnline]);
 
@@ -2764,7 +2758,7 @@ export const PlayBoard = ({
       const weaponSwing = swings.findIndex((e) => e.type === 'WeaponAttacked');
 
       if (weaponBefore && weaponSwing >= 0 && !cur.players[me].weapon) {
-        holdBrokenWeapon(me, weaponBefore, weaponSwing * NUKE_STAGGER_MS);
+        holdBrokenWeapon(me, weaponBefore, weaponSwing * playBoardConfig.NUKE_STAGGER_MS);
       }
 
       swings.forEach((e, i) => {
@@ -2777,7 +2771,7 @@ export const PlayBoard = ({
           );
           if (from && to)
             lunge(from, to, e.type === 'WeaponAttacked' ? 'hero' : 'minion');
-        }, i * NUKE_STAGGER_MS);
+        }, i * playBoardConfig.NUKE_STAGGER_MS);
       });
     }
 
@@ -3266,7 +3260,7 @@ export const PlayBoard = ({
     const shownWeapon = p.weapon ?? heldWeapons[owner];
     const weapon = shownWeapon && byId.get(shownWeapon.cardId);
     const aim = isAimable({ kind: 'hero', player: owner });
-    const isAi = mode === 'ai' && owner === AI_PLAYER;
+    const isAi = mode === 'ai' && owner === playBoardConfig.AI_PLAYER;
     const hero = p.hero && getHero(p.hero.id);
     const liveSkills = hero
       ? hero.skills.map((s) => skillFor(p.hero, s.index) ?? s)
@@ -3812,7 +3806,7 @@ export const PlayBoard = ({
             </marker>
           </defs>
           <path
-            d={targetLinePath(foeFrom, foeTo, TARGET_LINE_STYLE)}
+            d={targetLinePath(foeFrom, foeTo, playBoardConfig.TARGET_LINE_STYLE)}
             fill="none"
             stroke="#ff6b6b"
             strokeWidth={4}
@@ -3953,7 +3947,7 @@ export const PlayBoard = ({
             <h3>New game: choose decks</h3>
             {(['0', '1'] as PlayerId[]).map((p) => {
               const savedDecks =
-                mode === 'ai' && p === AI_PLAYER ? [] : loadDecks(byId);
+                mode === 'ai' && p === playBoardConfig.AI_PLAYER ? [] : loadDecks(byId);
               const options = deckOptions(savedDecks);
               /** The hero a picked saved deck brings with it, if it has one. */
               const deckHero = (value: string) =>
