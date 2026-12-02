@@ -2833,7 +2833,7 @@
     "set": "%SET_002%",
     "type": "%TYPE_SPELL%",
     "rarity": "%RARITY_FREE%",
-    "cost": 2,
+    "cost": 1,
     "text": "%DESTROY% an already<br />\ndamaged minion",
     "mechanics": [
       "%DESTROY%",
