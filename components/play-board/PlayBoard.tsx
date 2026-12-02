@@ -186,6 +186,7 @@ import { logHeroName } from './utils/log-hero-name';
 import { playBoardConfig } from './config';
 import { namedDeck } from './utils/named-deck';
 import { playerLabel } from './utils/player-label';
+import { setBodyDraggingClass } from './utils/set-body-dragging-class';
 
 /**
  * The opaque card that follows the pointer during a hand drag
@@ -214,14 +215,6 @@ const { cards, byId: baseById } = loadHsCards();
 const byId = withHeroTokens(baseById);
 const pool = playablePool(cards);
 const prime = primePool(cards);
-
-/**
- * While a drag is active the body carries this class, which hides the hover
- * popups (see play-board.module.scss).
- */
-const setDragging = (on: boolean) => {
-  return document.body.classList.toggle('dragging', on);
-};
 
 /**
  * Card type -> accent colour class (minion blue, spell purple, weapon orange,
@@ -1273,7 +1266,7 @@ export const PlayBoard = ({
   // none during a native drag), and whenever the game state changes, so the
   // tooltips can never stay hidden.
   useEffect(() => {
-    const off = () => setDragging(false);
+    const off = () => setBodyDraggingClass(false);
     window.addEventListener('mousemove', off);
     window.addEventListener('drop', off, true);
     window.addEventListener('dragend', off, true);
@@ -1285,7 +1278,7 @@ export const PlayBoard = ({
   }, []);
 
   useEffect(() => {
-    setDragging(false);
+    setBodyDraggingClass(false);
     // the card under the pointer may be a different one now
     underHand.current = null;
     stopStepping();
@@ -3139,12 +3132,12 @@ export const PlayBoard = ({
     onDragStart: (e: React.DragEvent) => {
       e.dataTransfer.setData('text/plain', 'attack');
       e.dataTransfer.effectAllowed = 'move';
-      setDragging(true);
+      setBodyDraggingClass(true);
       if (blankDragImage) e.dataTransfer.setDragImage(blankDragImage, 0, 0);
       setTimeout(() => setSelection(sel), 0);
     },
     onDragEnd: () => {
-      setDragging(false);
+      setBodyDraggingClass(false);
       setSelection(null);
       setHover(null);
     },
@@ -3560,7 +3553,7 @@ export const PlayBoard = ({
     const dragStart = (e: React.DragEvent) => {
       e.dataTransfer.setData('text/plain', String(index)); // Firefox needs data to start a drag
       e.dataTransfer.effectAllowed = 'move';
-      setDragging(true);
+      setBodyDraggingClass(true);
       underHand.current = null;
       stopStepping();
       hoverRef.current = null;
@@ -3613,7 +3606,7 @@ export const PlayBoard = ({
     };
 
     const dragEnd = () => {
-      setDragging(false);
+      setBodyDraggingClass(false);
       activeGhost?.stop();
       clearDraggedHandWhenLanded(setDraggedHand);
       activeGhost = null;
