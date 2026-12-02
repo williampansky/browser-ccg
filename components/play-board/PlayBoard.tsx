@@ -215,20 +215,6 @@ const byId = withHeroTokens(baseById);
 const pool = playablePool(cards);
 const prime = primePool(cards);
 
-
-
-
-
-
-
-/**
- * The art of a card (`artBackground`: art, then `fallbackId`'s art, then
- * PLACEHOLDER.jpg when a file is missing).
- */
-const artStyle = (id?: string, fallbackId?: string): React.CSSProperties => ({
-  backgroundImage: artBackground(id, fallbackId),
-});
-
 /**
  * While a drag is active the body carries this class, which hides the hover
  * popups (see play-board.module.scss).
