@@ -1653,7 +1653,7 @@
     "type": "%TYPE_ITEM%",
     "rarity": "%RARITY_FREE%",
     "cost": 1,
-    "text": "Give a minion <strong>%RUSH%</strong><br />\n<small>Allows for immediate attack</small>",
+    "text": "Give a minion <strong>%RUSH%</strong><br />\n<small>Can attack immediately</small>",
     "mechanics": [
       "%BUFF%",
       "%RUSH%",
