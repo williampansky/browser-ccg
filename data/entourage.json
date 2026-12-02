@@ -343,7 +343,7 @@
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_SUPERIOR%",
     "cardClass": "0 %CLASS_MYSTIC%",
-    "race": "%RACE_ELEMENT%",
+    "race": "%RACE_NONE%",
     "cost": 0,
     "attack": 2,
     "health": 3,
