@@ -178,7 +178,7 @@ import { Button, Panel, Select } from '../ui';
 import { playUiSound } from '../ui-theme/ui-sfx';
 import styles from './play-board.module.scss';
 import { TurnControls } from './turn-controls';
-import type { Mode } from './types';
+import type { Mode, PlayAction, Selection } from './types';
 import { blankDragImage } from './utils/blank-image-drag';
 import { otherPlayer } from './utils/other-player';
 import { activeCard } from './utils/active-card';
@@ -197,7 +197,7 @@ const clearDraggedHandWhenLanded = (set: (v: null) => void) => {
   return activeGhost ? activeGhost.whenDone(() => set(null)) : set(null);
 };
 
-type PlayAction = Extract<Action, { type: 'PlayCard' }>;
+
 const AI_PLAYER: PlayerId = '1';
 const AI_DELAY_MS = 800;
 /** The gap between one attacker and the next when "Attack hero" swings all */
@@ -206,12 +206,6 @@ const NUKE_STAGGER_MS = 320;
 const AI_AIM_MS = 1100;
 /** 'curve' or 'straight'; both are supported by `targetLinePath`. */
 const TARGET_LINE_STYLE: TargetLineStyle = 'curve';
-
-type Selection =
-  | { kind: 'hand'; index: number; choice?: number }
-  | { kind: 'minion'; id: number }
-  | { kind: 'hero' }
-  | { kind: 'skill'; index: number };
 
 const { cards, byId: baseById } = loadHsCards();
 
