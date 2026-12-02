@@ -217,9 +217,6 @@ const aimSource = (action: Action, owner: PlayerId): string => {
   return `h${owner}`;
 };
 
-/** How long an untargeted card the opponent plays is shown picked first. */
-const FOE_PICK_MS = 700;
-
 /**
  * The preview of a move the online opponent is about to make: an arrow to its
  * target, or just the picked card in its hand for a card with no target.
@@ -229,7 +226,11 @@ const previewFor = (action: Action) => {
   if (to) return { action, from: aimSource(action, '1'), to };
 
   if (action.type === 'PlayCard') {
-    return { action, from: aimSource(action, '1'), holdMs: FOE_PICK_MS };
+    return {
+      action,
+      from: aimSource(action, '1'),
+      holdMs: playBoardConfig.FOE_PICK_MS,
+    };
   }
 
   return null;

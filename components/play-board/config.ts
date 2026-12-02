@@ -27,6 +27,11 @@ const AI_AIM_MS = 1100;
 const DEATH_MS = 750;
 
 /**
+ * How long an untargeted card the opponent plays is shown picked first.
+ */
+const FOE_PICK_MS = 700;
+
+/**
  * Width of a card in hand at full size (the hand shrinks them together when it
  * gets crowded).
  */
@@ -91,6 +96,7 @@ export const playBoardConfig = {
   AI_DELAY_MS,
   AI_PLAYER,
   DEATH_MS,
+  FOE_PICK_MS,
   HAND_CARD_WIDTH,
   HAND_PEEK,
   HOVER_RELEASE_MS,
