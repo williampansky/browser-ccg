@@ -1,5 +1,4 @@
 import { produce } from 'immer';
-import { createPortal } from 'react-dom';
 import { AimArrow } from './AimArrow';
 import {
   Fragment,
@@ -21,7 +20,6 @@ import {
   isComboOn,
   skillCard,
   skillFor,
-  withHeroTokens,
   Card,
   classCardsFor,
   createGame,
@@ -30,8 +28,6 @@ import {
   GameState,
   legalActions,
   MinionInstance,
-  playablePool,
-  primePool,
   turnSeconds,
   PlayerId,
   Rng,
@@ -40,14 +36,12 @@ import {
   effectiveCost,
   MAX_HAND,
 } from '../../engine';
-import { tipByName } from './utils/card-tips';
-import { LogCard } from './log/LogCard';
 import { gapIndex } from './board-position';
 import { PlayMenu } from './play-menu';
 import type { OnlineGame } from './online/types';
 import { getSwing } from './hero-swing-tune';
 import { isAccessible, setAccessible, titleIf } from './accessibility';
-import { LogCardTrigger, useLogCardTrigger } from './log-card-trigger';
+import { useLogCardTrigger } from './log-card-trigger';
 import { ChooseModal, ChooseOption } from './ChooseModal';
 import { CardDetailOverlay } from '../card-detail/CardDetailOverlay';
 import { useKeepTipsInViewport } from './viewport-nudge';
@@ -67,7 +61,6 @@ import {
   DEFAULT_PROFILE,
   foeTheme,
   loadProfile,
-  logName,
   PlayerProfile,
   themeOf,
 } from '../player-profile/profile';
@@ -114,7 +107,6 @@ import {
   skillIconSrc,
 } from './hero-images';
 import { fxScaleFor } from './fx-scale';
-import { currentHeroKey } from '../../engine/heroes/classes';
 import {
   aimVector,
   flashHit,
@@ -187,7 +179,6 @@ import { targetKey } from './utils/target-key';
 import { centerOf } from './utils/center-of';
 import { isSameTarget } from './utils/is-same-target';
 import { plain } from './utils/plain';
-import { useTip } from './hooks/useTip';
 import { byId, cards, pool, prime } from './setup';
 import { withGhosts } from './utils/with-ghosts';
 import { MinionTip } from './tooltips/MinionTip';
