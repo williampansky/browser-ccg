@@ -179,6 +179,7 @@ import { playUiSound } from '../ui-theme/ui-sfx';
 import styles from './play-board.module.scss';
 import { TurnControls } from './turn-controls';
 import type { Mode } from './types';
+import { blankDragImage } from './utils/blank-image-drag';
 
 /**
  * The opaque card that follows the pointer during a hand drag
@@ -257,18 +258,6 @@ const playerLabel = (p: PlayerId, mode: Mode, myName: string) => {
 const artStyle = (id?: string, fallbackId?: string): React.CSSProperties => ({
   backgroundImage: artBackground(id, fallbackId),
 });
-
-/**
- * An invisible 1px drag image: the aim arrow shows an attack, so no ghost of
- * the attacker needs to cover the targets.
- */
-const blankDragImage = (() => {
-  if (typeof Image === 'undefined') return null;
-  const img = new Image();
-  img.src = `data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7`;
-
-  return img;
-})();
 
 /**
  * While a drag is active the body carries this class, which hides the hover
