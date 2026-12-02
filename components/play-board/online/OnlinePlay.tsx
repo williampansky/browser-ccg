@@ -39,8 +39,8 @@ import type { ClientStatus } from './online-client';
 import type { OnlineGame, OnlineUpdate } from './types';
 import styles from './online.module.scss';
 import { cx } from '../../../utils';
+import { baseById, cards } from '../utils/card-tips';
 
-const { cards, byId: baseById } = loadHsCards();
 const byId = withHeroTokens(baseById);
 const pool = playablePool(cards);
 const prime = primePool(cards);

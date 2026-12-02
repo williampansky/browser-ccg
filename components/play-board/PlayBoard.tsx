@@ -5,7 +5,6 @@ import {
   Fragment,
   useCallback,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -14,15 +13,12 @@ import {
   Action,
   ActionResult,
   applyAction,
-  buildDeck,
   chooseGreedyAction,
   chooseRandomAction,
   DEFAULT_TURN_SECONDS,
   getCardDef,
   getHero,
-  heroes,
   isComboOn,
-  heroSkill,
   skillCard,
   skillFor,
   withHeroTokens,
@@ -33,7 +29,6 @@ import {
   GameEvent,
   GameState,
   legalActions,
-  loadHsCards,
   MinionInstance,
   playablePool,
   primePool,
@@ -45,6 +40,8 @@ import {
   effectiveCost,
   MAX_HAND,
 } from '../../engine';
+import { baseById, cards, tipByName } from './utils/card-tips';
+import { LogCard } from './log/LogCard';
 import { gapIndex } from './board-position';
 import { PlayMenu } from './play-menu';
 import type { OnlineGame } from './online/types';
@@ -53,13 +50,12 @@ import { isAccessible, setAccessible, titleIf } from './accessibility';
 import { LogCardTrigger, useLogCardTrigger } from './log-card-trigger';
 import { ChooseModal, ChooseOption } from './ChooseModal';
 import { CardDetailOverlay } from '../card-detail/CardDetailOverlay';
-import { nudgeIntoViewport, useKeepTipsInViewport } from './viewport-nudge';
+import { useKeepTipsInViewport } from './viewport-nudge';
 import { formatClock, isTimerOn, secondsLeft, setTimerOn } from './turn-timer';
 import {
   fanDrop,
   fanRotation,
   fanX,
-  HAND_CARD_HEIGHT,
   handBase,
   handSink as computeHandSink,
   handZoom,
@@ -91,7 +87,6 @@ import { spotScaleFor, spotSides } from './spot-anchor';
 import type { PixiFx } from './pixi-fx';
 import minionStyles from '../minion/minion.module.scss';
 import {
-  artBackground,
   artUrl,
   PLACEHOLDER_ART,
   tokenSkillIcons,
@@ -135,7 +130,6 @@ import {
   lunge,
   lungeBy,
   BIG_HIT_DAMAGE,
-  FLIGHT_MS,
   fxMs,
   nudge,
   reducedMotion,
@@ -149,7 +143,7 @@ import {
   saveHeroChoices,
   HeroChoice,
 } from './hero-choice';
-import { deckRows, type DeckRow } from './deck-rows';
+import { deckRows } from './deck-rows';
 import {
   describeEvents,
   MYSTERY_HINT,
@@ -170,7 +164,7 @@ import {
 import type { LogLine } from './log-line';
 import { sampleLog } from './sample-log';
 import type { LogSample } from './sample-log';
-import { targetLinePath, TargetLineStyle } from './target-line';
+import { targetLinePath } from './target-line';
 import { startDragGhost, DragGhost } from './drag-ghost';
 import { fireEndConfetti } from './end-celebration';
 import cx from '../../utils/cx';
@@ -214,55 +208,11 @@ const clearDraggedHandWhenLanded = (set: (v: null) => void) => {
  * base cards are the ones that can be in a deck; the hero tokens are the
  * ones that are created by hero skills and are not in a deck.
  */
-const { cards, byId: baseById } = loadHsCards();
 
 /** The cards plus the minions and weapons hero skills create. */
 const byId = withHeroTokens(baseById);
 const pool = playablePool(cards);
 const prime = primePool(cards);
-
-/**
- * Tooltips for cards and hero skills: "Card name (cost) type: text". Hero skills
- * are treated as cards so the log can show their tooltip and open their big
- * view like any card's.
- */
-const tipByName = new Map(
-  cards.map((c) => {
-    return [
-      c.name,
-      `${c.name} (${c.cost})${c.type === 'minion' || c.type === 'weapon' ? ` ${c.attack}/${c.health}` : ''}${
-        c.race && c.race !== 'NONE'
-          ? ` ${(c.raceName ?? c.race).toLowerCase()}`
-          : ''
-      }: ${plain(c.text)}`,
-    ];
-  }),
-);
-
-/**
- * Hero skills by name, as cards: so the log can show their tooltip and open
- * their big view like any card's.
- */
-const skillCardByName = new Map(
-  heroes().flatMap((h) => {
-    return h.skills.map((s) => [s.name, skillCard(h.id, s)] as const);
-  }),
-);
-
-/**
- * Hero skill tooltips: "Fireball (2) hero skill: Deal 3 damage to a minion or player."
- */
-skillCardByName.forEach((c, name) => {
-  return tipByName.set(
-    name,
-    `${name} (${c.cost}) hero skill: ${plain(c.text)}`,
-  );
-});
-
-/** A card (or hero skill) by the name the log prints. */
-const logCardByName = (name: string): Card | undefined => {
-  return cards.find((c) => c.name === name) ?? skillCardByName.get(name);
-};
 
 /**
  * Width of a card in hand at full size (the hand shrinks them together when it
@@ -275,44 +225,6 @@ const HAND_CARD_WIDTH = 144;
  * edge of the window.
  */
 const HAND_PEEK = 110;
-
-/**
- * A card name in the log: hover for its text; right-click (or a click, if the
- * player chose that) for the collection's big view.
- */
-const LogCard = ({
-  color,
-  name,
-  onInspect,
-  trigger,
-}: {
-  color?: string;
-  name: string;
-  onInspect: (card: Card) => void;
-  trigger: LogCardTrigger;
-}) => {
-  const { handlers, node } = useTip(tipByName.get(name));
-  const open = (e: React.MouseEvent) => {
-    const card = logCardByName(name);
-    if (!card) return;
-    e.preventDefault();
-    handlers.onMouseLeave();
-    onInspect(card);
-  };
-
-  return (
-    <strong
-      className={styles.logCard}
-      style={color ? ({ '--who': color } as React.CSSProperties) : undefined}
-      {...handlers}
-      onClick={trigger === 'click' ? open : undefined}
-      onContextMenu={trigger === 'rightClick' ? open : undefined}
-    >
-      {name}
-      {node}
-    </strong>
-  );
-};
 
 interface Ghost {
   key: number;
