@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactElement } from 'react';
-import { PHONE_PARAM } from '../play-board/use-is-phone';
+import { PHONE_PARAM, PORTRAIT_DEVICE } from '../play-board/use-is-phone';
 
 type ScreenSize = {
   height: number;
   id: string;
   isPhone: boolean;
+  /** A phone held upright: its own layout overlay (`PLAY_LAYOUT_PORTRAIT`). */
+  isPortrait?: boolean;
   label: string;
   width: number;
 };
@@ -26,6 +28,22 @@ export const SCREEN_SIZES: ScreenSize[] = [
     width: 932,
     height: 430,
     isPhone: true,
+  },
+  {
+    id: 'phone-p',
+    label: 'Portrait phone',
+    width: 390,
+    height: 844,
+    isPhone: true,
+    isPortrait: true,
+  },
+  {
+    id: 'phone-ps',
+    label: 'Small portrait',
+    width: 360,
+    height: 740,
+    isPhone: true,
+    isPortrait: true,
   },
   { id: 'tablet', label: 'Tablet', width: 1024, height: 768, isPhone: false },
   { id: 'laptop', label: 'Laptop', width: 1440, height: 900, isPhone: false },
@@ -108,11 +126,16 @@ export const SizeFrame = ({
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [src, setSrc] = useState<string | null>(null);
 
-  const buildSrc = (search: string, isPhone: boolean): string => {
+  const buildSrc = (
+    search: string,
+    isPhone: boolean,
+    isPortrait: boolean,
+  ): string => {
     const params = new URLSearchParams(search);
     params.delete(SIZE_PARAM);
     params.set(FRAMED_PARAM, '1');
-    if (isPhone) params.set(PHONE_PARAM, 'phone');
+    if (isPhone)
+      params.set(PHONE_PARAM, isPortrait ? PORTRAIT_DEVICE : 'phone');
     else params.delete(PHONE_PARAM);
 
     return `${window.location.pathname}?${params.toString()}`;
@@ -120,10 +143,11 @@ export const SizeFrame = ({
 
   // A phone size needs `device=phone` (a reload); other sizes resize live.
   const isPhone = size?.isPhone ?? false;
+  const isPortrait = size?.isPortrait ?? false;
   useEffect(() => {
     const live = frameRef.current?.contentWindow?.location.search;
-    setSrc(buildSrc(live ?? window.location.search, isPhone));
-  }, [isPhone]);
+    setSrc(buildSrc(live ?? window.location.search, isPhone, isPortrait));
+  }, [isPhone, isPortrait]);
 
   useEffect(() => {
     const timer = setInterval(() => {

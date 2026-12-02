@@ -1121,6 +1121,16 @@ export const PLAY_LAYOUT_PHONE: Record<string, string> = {
 };
 
 /**
+ * Knobs for a phone held upright (`device=phone-portrait`, which the lab's
+ * portrait sizes set): laid over `PLAY_LAYOUT` and `PLAY_LAYOUT_PHONE`. Bake
+ * into it with `npm run board -- --portrait "<url>"`. Real phones still get the
+ * "turn your phone sideways" prompt until this is ready to ship.
+ */
+export const PLAY_LAYOUT_PORTRAIT: Record<string, string> = {
+  lm: '100',
+};
+
+/**
  * The board's background image (the lab's Background section): `lbgf` the image
  * URL (none = off), `lbgt` where it goes (`table` = the play
  * surface, the default; `page` = behind everything), `lbgm` `cover` or `tile`,

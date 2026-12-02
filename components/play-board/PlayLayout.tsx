@@ -1,10 +1,15 @@
 import { useRouter } from 'next/router';
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
-import { buildLayoutCss, PLAY_LAYOUT, PLAY_LAYOUT_PHONE } from './layout-css';
+import {
+  buildLayoutCss,
+  PLAY_LAYOUT,
+  PLAY_LAYOUT_PHONE,
+  PLAY_LAYOUT_PORTRAIT,
+} from './layout-css';
 import { RotatePrompt } from './RotatePrompt';
 import { lpanFor, useSidebarMode } from './sidebar-mode';
-import { useIsPhone } from './use-is-phone';
+import { isPortraitForced, useIsPhone } from './use-is-phone';
 
 /**
  * The saved board layout (`PLAY_LAYOUT`, the board lab's "wip" preset) as a
@@ -33,6 +38,7 @@ export const PlayLayout = ({ children }: { children: ReactNode }) => {
   const params = {
     ...PLAY_LAYOUT,
     ...(isPhone ? PLAY_LAYOUT_PHONE : {}),
+    ...(isPortraitForced() ? PLAY_LAYOUT_PORTRAIT : {}),
     ...overrides,
   };
   // The player's own choice of connected or separate log and deck (the menu)

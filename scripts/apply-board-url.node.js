@@ -12,6 +12,7 @@
  *
  *   npm run board -- "http://localhost:3000/board-lab?les=0.8&lex=-1281&lry0=151"
  *   npm run board -- --phone "<url>"   bake into the phone overlay instead
+ *   npm run board -- --portrait "<url>"   bake into the portrait overlay
  *   npm run board -- --dry "les=0.8&lex=-1281"      show the changes, write nothing
  */
 const fs = require('fs');
@@ -27,7 +28,12 @@ const FILE = path.join(
 const args = process.argv.slice(2);
 const dry = args.includes('--dry');
 // `--phone` bakes into PLAY_LAYOUT_PHONE (laid over PLAY_LAYOUT on a phone).
-const NAME = args.includes('--phone') ? 'PLAY_LAYOUT_PHONE' : 'PLAY_LAYOUT';
+// `--portrait` bakes into PLAY_LAYOUT_PORTRAIT (a phone held upright).
+const NAME = args.includes('--portrait')
+  ? 'PLAY_LAYOUT_PORTRAIT'
+  : args.includes('--phone')
+    ? 'PLAY_LAYOUT_PHONE'
+    : 'PLAY_LAYOUT';
 const input = args.find((a) => !a.startsWith('--'));
 if (!input) {
   console.error('Usage: npm run board -- [--dry] "<board-lab url or query>"');

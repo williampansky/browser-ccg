@@ -10,6 +10,7 @@
     "ring": "node ./scripts/apply-ring-url.node.js",
     "board": "node ./scripts/apply-board-url.node.js",
     "board:phone": "node ./scripts/apply-board-url.node.js --phone",
+    "board:portrait": "node ./scripts/apply-board-url.node.js --portrait",
     "deck": "node ./scripts/apply-deck-url.node.js",
     "spell": "node ./scripts/apply-spell-url.node.js",
     "fxsprite": "node ./scripts/add-fx-sprite.node.js",

@@ -9,6 +9,15 @@ export const PHONE_MAX_SHORT_SIDE = 700;
 /** `?device=phone` pretends to be a phone. */
 export const PHONE_PARAM = 'device';
 
+/** `?device=phone-portrait` pretends to be a phone held upright. */
+export const PORTRAIT_DEVICE = 'phone-portrait';
+
+/** Whether the URL asks for the upright phone layout (the lab's portrait sizes). */
+export const isPortraitForced = (): boolean =>
+  typeof window !== 'undefined' &&
+  new URLSearchParams(window.location.search).get(PHONE_PARAM) ===
+    PORTRAIT_DEVICE;
+
 export const isPhoneScreen = (): boolean => {
   const { width, height } = window.screen;
 
@@ -18,7 +27,9 @@ export const isPhoneScreen = (): boolean => {
 const detect = (): boolean => {
   const isForced = new URLSearchParams(window.location.search).get(PHONE_PARAM);
 
-  return isForced === 'phone' || isPhoneScreen();
+  return (
+    isForced === 'phone' || isForced === PORTRAIT_DEVICE || isPhoneScreen()
+  );
 };
 
 /**
