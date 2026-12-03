@@ -25,13 +25,13 @@ const customJestConfig = {
 };
 
 /**
- * pixelfx ships ES modules, and next/jest never transforms node_modules (a
- * custom ignore pattern can only add to its list). So after next/jest builds
- * the config, swap its blanket node_modules rule for one that lets pixelfx
- * through to the same SWC transform.
+ * pixelfx ships ES modules, and next/jest ignores node_modules (it only
+ * exempts a few packages of its own). So after next/jest builds the config,
+ * add pixelfx to the exemptions of its blanket node_modules rule, so the
+ * package reaches the same SWC transform.
  */
-const NODE_MODULES_RULE = '/node_modules/';
-const NODE_MODULES_EXCEPT_PIXELFX = '/node_modules/(?!pixelfx/)';
+const NODE_MODULES_RULE = '/node_modules/(?!.pnpm)';
+const NODE_MODULES_RULE_WITH_PIXELFX = '/node_modules/(?!.pnpm)(?!pixelfx/)';
 
 export default async () => {
   const config = await createJestConfig(customJestConfig)();
@@ -40,8 +40,8 @@ export default async () => {
   return {
     ...config,
     transformIgnorePatterns: ignored.map((pattern: string) => {
-      return pattern === NODE_MODULES_RULE
-        ? NODE_MODULES_EXCEPT_PIXELFX
+      return pattern.startsWith(NODE_MODULES_RULE)
+        ? pattern.replace(NODE_MODULES_RULE, NODE_MODULES_RULE_WITH_PIXELFX)
         : pattern;
     }),
   };
