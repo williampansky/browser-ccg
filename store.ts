@@ -1,25 +1,15 @@
 import { configureStore } from '@reduxjs/toolkit';
 import {
   addressBarSizeSlice,
-  cardModalSlice,
   collectionSlice,
-  configSlice,
   decksSlice,
-  gameOverSlice,
-  popupOverlaysSlice,
-  windowSizeSlice,
 } from './features';
 
 export const store = configureStore({
   reducer: {
     addressBarSize: addressBarSizeSlice,
-    cardModal: cardModalSlice,
     collection: collectionSlice,
-    config: configSlice,
     decks: decksSlice,
-    gameOver: gameOverSlice,
-    popupOverlays: popupOverlaysSlice,
-    windowSize: windowSizeSlice,
   },
 });
 

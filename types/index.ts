@@ -18,28 +18,5 @@ export type {
   Decks,
 } from './card.interface';
 
-export type {
-  CardIndex,
-  Counts,
-  GameOver,
-  GameState,
-  LastMoveMade,
-  SelectedCardIndex,
-} from './g.interface';
-
 export type { Mechanic } from './mechanic.interface';
 
-export type {
-  ActionPoints,
-  Player,
-  PlayerCards,
-  PlayerID,
-  PlayerName,
-} from './player.interface';
-
-export type {
-  Zone,
-  ZoneBase,
-  Zones,
-  ZonesCardsReference,
-} from './zone.interface';
