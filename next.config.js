@@ -1,4 +1,3 @@
-const withSvgr = require('next-svgr');
 const { version } = require('./package.json');
 
 /** @type {import('next').NextConfig} */
@@ -14,4 +13,4 @@ const nextConfig = {
   env: { NEXT_PUBLIC_APP_VERSION: version },
 };
 
-module.exports = withSvgr(nextConfig);
+module.exports = nextConfig;
