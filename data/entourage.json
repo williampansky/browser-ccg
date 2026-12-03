@@ -565,7 +565,6 @@
   },
   {
     "id": "PRIME_019a",
-    "name": "Warrior Bot",
     "set": "%SET_003%",
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_COMMON%",
@@ -578,9 +577,6 @@
     ],
     "availability": "NONE",
     "active": true,
-    "artistName": "Rexard",
-    "artistUrl": "https://graphicriver.net/user/rexard",
-    "artStatus": "FINAL",
     "isEntourage": true
   },
   {
