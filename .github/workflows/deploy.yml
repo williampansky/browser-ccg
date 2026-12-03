@@ -21,4 +21,4 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           github_deployment: true
           deployment_environment: 'production'
-          wait_deploy: true
+          wait_deploy: false
