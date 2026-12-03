@@ -144,6 +144,7 @@ export const playCard = (
       });
     }
     if (!def?.mystery) g.played[me].push(card.id);
+    if (card.type === 'minion') p.lastMinionPlayedOnTurn = g.turn;
     p.plays = { now: (p.plays?.now ?? 0) + 1, prev: p.plays?.prev ?? 0 };
     // Spell damage only counts for spells, not On Play effects (RULES 8.3, Q16)
     const spellDamage =

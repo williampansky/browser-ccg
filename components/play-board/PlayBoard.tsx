@@ -1,84 +1,154 @@
 import { produce } from 'immer';
-import { createPortal } from 'react-dom';
-import { AimArrow } from './AimArrow';
 import {
   Fragment,
   useCallback,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from 'react';
+
 import {
   Action,
   ActionResult,
   applyAction,
-  buildDeck,
+  Card,
   chooseGreedyAction,
   chooseRandomAction,
-  DEFAULT_TURN_SECONDS,
-  getCardDef,
-  getHero,
-  heroes,
-  isComboOn,
-  heroSkill,
-  skillCard,
-  skillFor,
-  withHeroTokens,
-  Card,
-  classCardsFor,
-  createGame,
   createSeededRng,
+  DEFAULT_TURN_SECONDS,
+  effectiveCost,
   GameEvent,
   GameState,
+  getCardDef,
+  getHero,
+  isComboOn,
   legalActions,
-  loadHsCards,
   MinionInstance,
-  playablePool,
-  primePool,
-  turnSeconds,
   PlayerId,
   Rng,
+  skillCard,
+  skillFor,
   TargetRef,
+  turnSeconds,
   WeaponInstance,
-  effectiveCost,
-  MAX_HAND,
 } from '../../engine';
-import { gapIndex } from './board-position';
-import { PlayMenu } from './play-menu';
-import type { OnlineGame } from './online/types';
-import { getSwing } from './hero-swing-tune';
-import { isAccessible, setAccessible, titleIf } from './accessibility';
-import { LogCardTrigger, useLogCardTrigger } from './log-card-trigger';
-import { ChooseModal, ChooseOption } from './ChooseModal';
+import cx from '../../utils/cx';
 import { CardDetailOverlay } from '../card-detail/CardDetailOverlay';
-import { nudgeIntoViewport, useKeepTipsInViewport } from './viewport-nudge';
-import { formatClock, isTimerOn, secondsLeft, setTimerOn } from './turn-timer';
-import {
-  fanDrop,
-  fanRotation,
-  fanX,
-  HAND_CARD_HEIGHT,
-  handBase,
-  handSink as computeHandSink,
-  handZoom,
-} from './hand-fan';
+import { loadDecks } from '../deck-builder/deck-storage';
+import { HandTray } from './HandTray';
 import { isPortraitForced } from './use-is-phone';
-import { applyDebugSetup, DebugSetup } from './debug-setup';
-import { nukeHero } from './nuke-hero';
-import { CardFace } from './CardFace';
 import {
   DEFAULT_PROFILE,
   foeTheme,
   loadProfile,
-  logName,
   PlayerProfile,
   themeOf,
 } from '../player-profile/profile';
-import { MinionFace } from './MinionFace';
+import { Button, Panel, Select } from '../ui';
+import { playUiSound } from '../ui-theme/ui-sfx';
+
+import { isAccessible, setAccessible, titleIf } from './accessibility';
+import { AimArrow } from './AimArrow';
+import { gapIndex } from './board-position';
+import { BOOST_PREVIEW_DELAY_MS, boostedMinions } from './boost-preview';
+import {
+  artUrl,
+  PLACEHOLDER_ART,
+  tokenSkillIcons,
+  withSpellDamageText,
+} from './card-face-model';
+import { CardFace } from './CardFace';
+import { ChooseModal, ChooseOption } from './ChooseModal';
+import { playBoardConfig } from './config';
+import { loadDelayDamage, saveDelayDamage } from './damage-delay';
+import { applyDebugSetup } from './debug-setup';
+import {
+  DeckChoice,
+  deckOptions,
+  loadChoices,
+  saveChoices,
+} from './deck-choice';
+import { deckRowVars, parseDeckTune } from './deck-row-tune';
+import { deckRows } from './deck-rows';
+import { DeckRowView } from './DeckRowView';
+import {
+  describeEvents,
+  MYSTERY_HINT,
+  mysteryCategory,
+} from './describe-events';
+import { DragGhost, startDragGhost } from './drag-ghost';
+import { fireEndConfetti } from './end-celebration';
+import { EnergyBar } from './EnergyBar';
+import { fxScaleFor } from './fx-scale';
+import {
+  fanDrop,
+  fanRotation,
+  fanX,
+  handBase,
+  handSink as computeHandSink,
+  handZoom,
+} from './hand-fan';
+import {
+  HeroChoice,
+  heroOptions,
+  loadHeroChoices,
+  saveHeroChoices,
+} from './hero-choice';
+import {
+  cardSkillArt,
+  heroImage,
+  skillCardArt,
+  skillIconSrc,
+} from './hero-images';
+import { getSwing } from './hero-swing-tune';
+import { HeroBar } from './HeroBar';
+import { HeroSkills } from './HeroSkills';
+import { HeroFigure, HeroRing } from './HeroVariants';
+import { LabProps } from './lab-props';
+import { useLogCardTrigger } from './log-card-trigger';
+import type { LogLine } from './log-line';
+import { renderLogBlock } from './log/renderLogBlock';
 import { buffedMinionIds, minionOvalHeight } from './minion-model';
+import { MinionFace } from './MinionFace';
 import type { FlashTone } from './motion';
+import {
+  aimVector,
+  area,
+  BIG_HIT_DAMAGE,
+  flashHit,
+  fxMs,
+  getImpactMs,
+  IMPACT_MS,
+  lunge,
+  lungeBy,
+  nudge,
+  reducedMotion,
+  setFxScale,
+  setImpactMs,
+  setPixiFx,
+  shoot,
+  spot,
+  swingImpactMs,
+} from './motion';
+import { nukeHero } from './nuke-hero';
+import type { OnlineGame } from './online/types';
+import type { PixiFx } from './pixi-fx';
+import { PlayMenu } from './play-menu';
+import { parseRingTune } from './ring-tune';
+import { sampleLog } from './sample-log';
+import { byId } from './setup';
+import {
+  cancelCardHover,
+  isMuted,
+  playCardHover,
+  playSounds,
+  preloadSounds,
+  setMuted,
+  soundsFor,
+  startHoldSound,
+  stopHoldSound,
+} from './sounds';
 import {
   EVENT_FX,
   spellFxFor,
@@ -86,101 +156,36 @@ import {
   spellFxTotalMs,
   spellKeyFor,
 } from './spell-fx';
-import { loadDelayDamage, saveDelayDamage } from './damage-delay';
 import { fxChain, tuneForSpell } from './spell-fx-tune';
 import { spotScaleFor, spotSides } from './spot-anchor';
-import type { PixiFx } from './pixi-fx';
-import minionStyles from '../minion/minion.module.scss';
-import {
-  artBackground,
-  artUrl,
-  PLACEHOLDER_ART,
-  tokenSkillIcons,
-  withSpellDamageText,
-} from './card-face-model';
-import { loadDecks } from '../deck-builder/deck-storage';
-import {
-  aiDeckChoice,
-  DeckChoice,
-  deckOptions,
-  loadChoices,
-  resolveDeck,
-  saveChoices,
-  savedDeckHero,
-} from './deck-choice';
-import { HandTray } from './HandTray';
-import { HeroBar } from './HeroBar';
-import { HeroFigure, HeroRing } from './HeroVariants';
-import { parseRingTune } from './ring-tune';
-import { DeckRowView } from './DeckRowView';
-import { deckRowVars, parseDeckTune } from './deck-row-tune';
-import {
-  cardSkillArt,
-  heroImage,
-  skillCardArt,
-  skillIconSrc,
-} from './hero-images';
-import { fxScaleFor } from './fx-scale';
-import { currentHeroKey } from '../../engine/heroes/classes';
-import {
-  aimVector,
-  flashHit,
-  getImpactMs,
-  setFxScale,
-  setImpactMs,
-  setPixiFx,
-  shoot,
-  spot,
-  area,
-  swingImpactMs,
-  IMPACT_MS,
-  lunge,
-  lungeBy,
-  BIG_HIT_DAMAGE,
-  FLIGHT_MS,
-  fxMs,
-  nudge,
-  reducedMotion,
-} from './motion';
-import { EnergyBar } from './EnergyBar';
-import { HeroSkills } from './HeroSkills';
-import {
-  heroOptions,
-  loadHeroChoices,
-  resolveHero,
-  saveHeroChoices,
-  HeroChoice,
-} from './hero-choice';
-import { deckRows, type DeckRow } from './deck-rows';
-import {
-  describeEvents,
-  MYSTERY_HINT,
-  mysteryCategory,
-} from './describe-events';
-import { BOOST_PREVIEW_DELAY_MS, boostedMinions } from './boost-preview';
-import {
-  isMuted,
-  playSounds,
-  cancelCardHover,
-  playCardHover,
-  preloadSounds,
-  setMuted,
-  soundsFor,
-  startHoldSound,
-  stopHoldSound,
-} from './sounds';
-import type { LogLine } from './log-line';
-import { sampleLog } from './sample-log';
-import type { LogSample } from './sample-log';
-import { targetLinePath, TargetLineStyle } from './target-line';
-import { startDragGhost, DragGhost } from './drag-ghost';
-import { fireEndConfetti } from './end-celebration';
-import cx from '../../utils/cx';
-import { Button, Panel, Select } from '../ui';
-import { playUiSound } from '../ui-theme/ui-sfx';
-import styles from './play-board.module.scss';
+import { targetLinePath } from './target-line';
+import { MinionTip } from './tooltips/MinionTip';
 import { TurnControls } from './turn-controls';
-import type { Mode } from './types';
+import { formatClock, isTimerOn, secondsLeft, setTimerOn } from './turn-timer';
+import type { Ghost, Mode, PlayAction, Selection } from './types';
+import { activeCard } from './utils/active-card';
+import { aimSource } from './utils/aim-source';
+import { blankDragImage } from './utils/blank-image-drag';
+import { centerOf } from './utils/center-of';
+import { groupLog } from './utils/group-log';
+import { isSameTarget } from './utils/is-same-target';
+import { isSpellHitAction } from './utils/is-spell-hit-action';
+import { logHeroName } from './utils/log-hero-name';
+import { namedDeck } from './utils/named-deck';
+import { newGame } from './utils/new-game';
+import { otherPlayer } from './utils/other-player';
+import { plain } from './utils/plain';
+import { playerLabel } from './utils/player-label';
+import { previewFor } from './utils/preview-for';
+import { setBodyDraggingClass } from './utils/set-body-dragging-class';
+import { spellFxOn } from './utils/spell-effects-on';
+import { targetKey } from './utils/target-key';
+import { targetOf } from './utils/target-of';
+import { withGhosts } from './utils/with-ghosts';
+import { useKeepTipsInViewport } from './viewport-nudge';
+
+import minionStyles from '../minion/minion.module.scss';
+import styles from './play-board.module.scss';
 
 /**
  * The opaque card that follows the pointer during a hand drag
@@ -192,797 +197,22 @@ let activeGhost: DragGhost | null = null;
  * when there is no ghost), so the real card and the ghost are never both
  * visible.
  */
-const clearDraggedHandWhenLanded = (set: (v: null) => void) => {
+const clearDraggedHandWhenLanded = (set: (value: null) => void) => {
   return activeGhost ? activeGhost.whenDone(() => set(null)) : set(null);
 };
 
-type PlayAction = Extract<Action, { type: 'PlayCard' }>;
-const AI_PLAYER: PlayerId = '1';
-const AI_DELAY_MS = 800;
-/** The gap between one attacker and the next when "Attack hero" swings all */
-const NUKE_STAGGER_MS = 320;
-/** How long the AI's aiming arrow shows before a targeted action happens. */
-const AI_AIM_MS = 1100;
-/** 'curve' or 'straight'; both are supported by `targetLinePath`. */
-const TARGET_LINE_STYLE: TargetLineStyle = 'curve';
-
-type Selection =
-  | { kind: 'hand'; index: number; choice?: number }
-  | { kind: 'minion'; id: number }
-  | { kind: 'hero' }
-  | { kind: 'skill'; index: number };
-
-const { cards, byId: baseById } = loadHsCards();
-
-/** The cards plus the minions and weapons hero skills create. */
-const byId = withHeroTokens(baseById);
-const pool = playablePool(cards);
-const prime = primePool(cards);
-
-/** " as Zeus" for the start-of-game log line; empty without a hero. */
-const heroText = (s: GameState, p: PlayerId) => {
-  const hero = getHero(s.players[p].hero?.id);
-  return hero ? ` as ${hero.name}` : '';
-};
-
 /**
- * A deck's own name for the deck panel's heading; undefined for an unnamed deck
- * (the generated "a random deck" names read as sentence text, not a title).
+ * The main game board: the two heroes, their hands and boards, the log and the
+ * deck tracker. The game state is kept here, and passed down to the other
+ * components that render it. The game state is updated by the engine, and the
+ * effects, sounds and log lines are played here.
+ *
+ * The board is a single page app, so it does not reload when you start a new
+ * game. The game state is kept in memory, and the board is re-rendered when it
+ * changes. The board is also a single page app, so it does not reload when you
+ * start a new game. The game state is kept in memory, and the board is
+ * re-rendered when it changes.
  */
-const namedDeck = (name?: string) => {
-  return name && !/^an? random /i.test(name) && name !== 'Unnamed'
-    ? name
-    : undefined;
-};
-
-/**
- * A card only if its Airtable row is active; an inactive one is treated as
- * missing (the choose dialog then shows a blank card).
- */
-const activeCard = (c?: Card): Card | undefined => (c?.active ? c : undefined);
-const otherPlayer = (p: PlayerId): PlayerId => (p === '0' ? '1' : '0');
-
-/**
- * What a player is called on the board: your own name for Player 1, "Player 2"
- * (and "(AI)" against the bot) for the other seat.
- */
-const playerLabel = (p: PlayerId, mode: Mode, myName: string) => {
-  return p === '0'
-    ? myName
-    : `Player 2${mode === 'ai' && p === AI_PLAYER ? ' (AI)' : ''}`;
-};
-
-/**
- * The art of a card (`artBackground`: art, then `fallbackId`'s art, then
- * PLACEHOLDER.jpg when a file is missing).
- */
-const artStyle = (id?: string, fallbackId?: string): React.CSSProperties => ({
-  backgroundImage: artBackground(id, fallbackId),
-});
-
-/**
- * An invisible 1px drag image: the aim arrow shows an attack, so no ghost of
- * the attacker needs to cover the targets.
- */
-const blankDragImage = (() => {
-  if (typeof Image === 'undefined') return null;
-  const img = new Image();
-  img.src = `data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7`;
-
-  return img;
-})();
-
-/**
- * While a drag is active the body carries this class, which hides the hover
- * popups (see play-board.module.scss).
- */
-const setDragging = (on: boolean) => {
-  return document.body.classList.toggle('dragging', on);
-};
-
-/**
- * Card type -> accent colour class (minion blue, spell purple, weapon orange,
- * item teal).
- */
-const typeClass = (type?: string) => {
-  return type ? (styles[`type_${type}`] ?? '') : '';
-};
-
-/** Spell effects (Pixi layer, projectiles, flashes) are on; ?fx=off stops them. */
-const spellFxOn = (): boolean => {
-  return new URLSearchParams(window.location.search).get('fx') !== 'off';
-};
-
-/** The key of the summon effect in `EVENT_FX` / `SPELL_FX_VARIANTS`. */
-const SUMMON_FX_KEY = 'summon';
-/** A summoned minion needs a render before its node exists. */
-const SUMMON_RENDER_MS = 80;
-/** A played minion's card flies in first; the effect starts as it arrives. */
-const SUMMON_LANDED_MS = FLIGHT_MS;
-
-const isSpellHitAction = (action: Action): boolean => {
-  return action.type === 'HeroSkill' || action.type === 'PlayCard';
-};
-
-const targetKey = (t: TargetRef) => {
-  return t.kind === 'hero' ? `h${t.player}` : `m${t.instanceId}`;
-};
-
-const centerOf = (el: HTMLElement) => {
-  const r = el.getBoundingClientRect();
-  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-};
-
-const sameTarget = (a: TargetRef, b: TargetRef) => {
-  return a.kind === 'hero'
-    ? b.kind === 'hero' && a.player === b.player
-    : b.kind === 'minion' && a.instanceId === b.instanceId;
-};
-
-/**
- * Renders log markup: `**Player 1**` (coloured by side) and `__Card__` (bold
- * italic).
- */
-const plain = (text?: string) => {
-  return (text ?? '')
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-};
-
-/**
- * Tooltips for cards and hero skills: "Card name (cost) type: text". Hero skills
- * are treated as cards so the log can show their tooltip and open their big
- * view like any card's.
- */
-const tipByName = new Map(
-  cards.map((c) => [
-    c.name,
-    `${c.name} (${c.cost})${c.type === 'minion' || c.type === 'weapon' ? ` ${c.attack}/${c.health}` : ''}${
-      c.race && c.race !== 'NONE'
-        ? ` ${(c.raceName ?? c.race).toLowerCase()}`
-        : ''
-    }: ${plain(c.text)}`,
-  ]),
-);
-
-/**
- * Hero skills by name, as cards: so the log can show their tooltip and open
- * their big view like any card's.
- */
-const skillCardByName = new Map(
-  heroes().flatMap((h) =>
-    h.skills.map((s) => [s.name, skillCard(h.id, s)] as const),
-  ),
-);
-
-/**
- * Hero skill tooltips: "Fireball (2) hero skill: Deal 3 damage to a minion or player."
- */
-skillCardByName.forEach((c, name) =>
-  tipByName.set(name, `${name} (${c.cost}) hero skill: ${plain(c.text)}`),
-);
-
-/** A card (or hero skill) by the name the log prints. */
-const logCardByName = (name: string): Card | undefined => {
-  return cards.find((c) => c.name === name) ?? skillCardByName.get(name);
-};
-
-/**
- * Instant tooltip (fixed-position, so scrolling panels can't clip it). `side`
- * is which way it opens from the element.
- */
-
-/**
- * How long the pointer must rest on a board minion before its tooltip shows
- * (ms).
- */
-const MINION_TIP_DELAY_MS = 800;
-
-const useTip = (
-  tip: string | undefined,
-  side: 'left' | 'right' = 'right',
-  quiet = false,
-  delayMs = 0,
-) => {
-  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>();
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const tipRef = useRef<HTMLSpanElement>(null);
-
-  // Once drawn, slide it back inside the window if it opened past an edge.
-  useLayoutEffect(() => {
-    if (tipRef.current) nudgeIntoViewport(tipRef.current);
-  }, [pos, tip]);
-
-  const handlers = {
-    onMouseEnter: (e: React.MouseEvent<HTMLElement>) => {
-      const el = e.currentTarget;
-      const show = () => {
-        // measured when it shows, not when the pointer arrived
-        // (a minion may have lifted since)
-        const r = el.getBoundingClientRect();
-        setPos({ x: side === 'right' ? r.right + 8 : r.left - 8, y: r.top });
-      };
-
-      clearTimeout(timer.current);
-      if (delayMs > 0) timer.current = setTimeout(show, delayMs);
-      else show();
-    },
-
-    onMouseLeave: () => {
-      clearTimeout(timer.current);
-      setPos(null);
-    },
-  };
-
-  /**
-   * Rendered into <body>: inside a minion (which is scaled while selected and
-   * thrown while attacking) a fixed element
-   * is positioned against that transform, not the window, and the tip landed
-   * far away (playtest 2026-11-13).
-   */
-  const node =
-    pos && tip && !quiet && typeof document !== 'undefined'
-      ? createPortal(
-          <span
-            ref={tipRef}
-            className={styles.logTip}
-            style={{
-              left: pos.x,
-              top: pos.y,
-              transform: side === 'left' ? 'translateX(-100%)' : undefined,
-            }}
-          >
-            {tip}
-          </span>,
-          document.body,
-        )
-      : null;
-
-  return { handlers, node };
-};
-
-/**
- * Width of a card in hand at full size (the hand shrinks them together when it
- * gets crowded).
- */
-const HAND_CARD_WIDTH = 144;
-
-/**
- * How many px of the tops of the cards in hand stay visible above the bottom
- * edge of the window.
- */
-const HAND_PEEK = 110;
-
-/**
- * A card name in the log: hover for its text; right-click (or a click, if the
- * player chose that) for the collection's big view.
- */
-const LogCard = ({
-  color,
-  name,
-  onInspect,
-  trigger,
-}: {
-  color?: string;
-  name: string;
-  onInspect: (card: Card) => void;
-  trigger: LogCardTrigger;
-}) => {
-  const { handlers, node } = useTip(tipByName.get(name));
-  const open = (e: React.MouseEvent) => {
-    const card = logCardByName(name);
-    if (!card) return;
-    e.preventDefault();
-    handlers.onMouseLeave();
-    onInspect(card);
-  };
-
-  return (
-    <strong
-      className={styles.logCard}
-      style={color ? ({ '--who': color } as React.CSSProperties) : undefined}
-      {...handlers}
-      onClick={trigger === 'click' ? open : undefined}
-      onContextMenu={trigger === 'rightClick' ? open : undefined}
-    >
-      {name}
-      {node}
-    </strong>
-  );
-};
-
-interface Ghost {
-  key: number;
-  owner: PlayerId;
-  index: number;
-  m: MinionInstance;
-  /** ms to wait before dying: an attack's killing blow has to land first */
-  delay: number;
-}
-
-/**
- * How long a death plays before the slot is gone (see `minionDie` in
- * minion.module.scss).
- */
-const DEATH_MS = 750;
-
-/**
- * The row of minions with this owner's ghosts put back at the places their
- * minions died.
- */
-const withGhosts = (
-  nodes: React.ReactNode[],
-  ghosts: Ghost[],
-  owner: PlayerId,
-  renderGhost: (g: Ghost) => React.ReactNode,
-) => {
-  const out = [...nodes];
-  [...ghosts]
-    .filter((g) => g.owner === owner)
-    .sort((a, b) => a.index - b.index)
-    .forEach((g) =>
-      out.splice(Math.min(g.index, out.length), 0, renderGhost(g)),
-    );
-
-  return out;
-};
-
-/**
- * A board minion: hovering shows its printed card next to its current stats.
- */
-const MinionTip = ({
-  card,
-  m,
-  className,
-  onClick,
-  children,
-  nodeRef,
-  quiet,
-  ...rest
-}: any) => {
-  const printed = card
-    ? (tipByName.get(card.name) ??
-      [card.name, card.text].filter(Boolean).join('\n'))
-    : undefined;
-
-  const { handlers, node } = useTip(
-    printed && `${printed}\nNow: ${m.attack}/${m.health} (max ${m.maxHealth})`,
-    'right',
-    quiet,
-    MINION_TIP_DELAY_MS,
-  );
-
-  return (
-    <button
-      {...rest}
-      ref={nodeRef}
-      type="button"
-      className={className}
-      onClick={onClick}
-      onMouseEnter={(e) => {
-        handlers.onMouseEnter(e);
-        rest.onMouseEnter?.(e);
-      }}
-      onMouseLeave={(e) => {
-        handlers.onMouseLeave();
-        rest.onMouseLeave?.(e);
-      }}
-    >
-      {children}
-      {node}
-    </button>
-  );
-};
-
-/**
- * Groups log lines into blocks: a turn header and an info line stand alone,
- * and an action takes the result lines under it (a result with no action
- * above it gets a block of its own).
- */
-const groupLog = (lines: LogLine[]): LogLine[][] => {
-  const blocks: LogLine[][] = [];
-
-  for (const line of lines) {
-    const last = blocks[blocks.length - 1];
-    const isOpen = last && last[0].kind === 'action' && line.kind === 'effect';
-    if (isOpen) last.push(line);
-    else blocks.push([line]);
-  }
-
-  return blocks;
-};
-
-interface LogRenderProps {
-  colors: Record<'0' | '1', string>;
-  myName: string;
-  onInspect: (card: Card) => void;
-  trigger: LogCardTrigger;
-}
-
-/** Log markup (`**Player 1**`, `__0|Card__`) as styled text. */
-const renderLogMarkup = (text: string, props: LogRenderProps) => {
-  const { colors, myName, onInspect, trigger } = props;
-  return text.split(/(\*\*.+?\*\*|__.+?__)/g).map((part, i) => {
-    if (part.startsWith('**')) {
-      const player = part.slice(2, -2);
-      const side = player === 'Player 1' ? '0' : '1';
-      return (
-        <strong
-          key={i}
-          className={side === '0' ? styles.logMe : styles.logFoe}
-          style={{ color: colors[side] }}
-        >
-          {logName(player, myName)}
-        </strong>
-      );
-    }
-
-    if (part.startsWith('__')) {
-      const [first, rest] = part.slice(2, -2).split('|');
-      const owner = rest === undefined ? undefined : first;
-      const name = rest ?? first;
-      return (
-        <LogCard
-          key={i}
-          color={owner === '0' || owner === '1' ? colors[owner] : undefined}
-          name={name}
-          onInspect={onInspect}
-          trigger={trigger}
-        />
-      );
-    }
-
-    return part;
-  });
-};
-
-/**
- * One block of the log. A side's stripe and card colours say whose it is, so
- * the lines do not repeat the player's name.
- */
-const renderLogBlock = (
-  block: LogLine[],
-  props: LogRenderProps,
-  isFirstTurn: boolean,
-) => {
-  const [head, ...results] = block;
-  const side = head.actor;
-  const style = {
-    '--who': side ? props.colors[side] : undefined,
-  } as React.CSSProperties;
-
-  if (head.kind === 'turn' && side) {
-    return (
-      <div
-        className={cx(styles.logTurn, isFirstTurn && styles.logTurnFirst)}
-        style={style}
-      >
-        <span>{head.text}</span>
-        {renderLogMarkup(`**Player ${Number(side) + 1}**`, props)}
-      </div>
-    );
-  }
-
-  if (head.kind === 'info') {
-    return (
-      <div className={styles.logInfo}>
-        {head.icon && <span className={styles.logIcon}>{head.icon}</span>}
-        <span>{renderLogMarkup(head.text, props)}</span>
-      </div>
-    );
-  }
-
-  return (
-    <div className={styles.logBlock} style={style}>
-      {[head, ...results].map((line, i) =>
-        line.kind === 'action' ? (
-          <div key={i} className={styles.logAction}>
-            <span className={styles.logIcon}>{line.icon}</span>
-            <span>{renderLogMarkup(line.text, props)}</span>
-            {line.note && <em className={styles.logNote}>{line.note}</em>}
-          </div>
-        ) : (
-          <div
-            key={i}
-            className={cx(styles.logEffect, styles[`tone_${line.tone}`])}
-          >
-            <span className={styles.logChip}>{line.amount ?? line.icon}</span>
-            <span>{renderLogMarkup(line.text, props)}</span>
-            {line.note && <em className={styles.logNote}>{line.note}</em>}
-          </div>
-        ),
-      )}
-    </div>
-  );
-};
-
-/**
- * Store the side split in localStorage, so it persists across page reloads. The
- * split is a fraction of the board width (0 = all Player 1, 1 = all Player 2).
- */
-const SIDE_SPLIT_KEY = 'ccg.sideSplit.v1';
-
-/**
- * How long the hover look stays after the pointer leaves a hover slot (ms), so
- * crossing the gap to the next slot does not flicker.
- */
-const HOVER_RELEASE_MS = 70;
-
-/**
- * The target of an action, if it has one.
- * e.g. PlayCard, Attack, WeaponAttack, HeroSkill
- */
-const targetOf = (a: Action): TargetRef | undefined =>
-  a.type === 'PlayCard' ||
-  a.type === 'Attack' ||
-  a.type === 'WeaponAttack' ||
-  a.type === 'HeroSkill'
-    ? a.target
-    : undefined;
-
-/** The element key an action starts from (a minion, a skill socket, a hero). */
-const aimSource = (action: Action, owner: PlayerId): string => {
-  if (action.type === 'Attack') return `m${action.attackerId}`;
-  if (action.type === 'HeroSkill') return `s${owner}-${action.skill}`;
-
-  return `h${owner}`;
-};
-
-/** How long an untargeted card the opponent plays is shown picked first. */
-const FOE_PICK_MS = 700;
-
-/**
- * The preview of a move the online opponent is about to make: an arrow to its
- * target, or just the picked card in its hand for a card with no target.
- */
-const previewFor = (action: Action) => {
-  const to = targetOf(action);
-  if (to) return { action, from: aimSource(action, '1'), to };
-
-  if (action.type === 'PlayCard') {
-    return { action, from: aimSource(action, '1'), holdMs: FOE_PICK_MS };
-  }
-
-  return null;
-};
-
-/** A `?h0=` value in its current form (an old hero key is its class key). */
-const heroParam = (value: string | null): string | null => {
-  return value ? currentHeroKey(value) : value;
-};
-
-/**
- * Debug URL params for /play (read on every new game): `?first=0|1` picks who
- * goes first (Player 1 = 0),
- * `?p0=CORE_045,CORE_051` and `?p1=...` put those cards in that player's
- * opening hand (in hand order),
- * `?b0=CORE_027,...` and `?b1=...` put ready minions on that player's board,
- * `?w0=CORE_076` and `?w1=...` equip a weapon,
- * `?hn0=9` and `?hn1=...` deal that player exactly that many cards (0-10, the
- * rest come from or go back to the deck),
- * `?e0=10` and `?e1=...` set that player's energy (current and total, 0-10),
- * `?h0=WIZARD` and `?h1=...` pick a hero by class (or `none`).
- */
-const debugParams = (): {
-  first?: PlayerId;
-  hands: Record<PlayerId, string[]>;
-  handSize: Record<PlayerId, number | undefined>;
-  setup: DebugSetup;
-  heroes: Record<PlayerId, string | null>;
-} => {
-  const q = new URLSearchParams(
-    typeof window === 'undefined' ? '' : window.location.search,
-  );
-
-  const list = (k: string) => {
-    return (q.get(k) ?? '')
-      .split(',')
-      .map((x) => x.trim())
-      .filter((id) => byId.has(id));
-  };
-
-  const f = q.get('first');
-  const count = (k: string) => {
-    const n = parseInt(q.get(k) ?? '', 10);
-    return Number.isNaN(n) ? undefined : Math.min(MAX_HAND, Math.max(0, n));
-  };
-
-  const weapon = (k: string) => list(k)[0];
-  const energy = (k: string) => {
-    const n = parseInt(q.get(k) ?? '', 10);
-    return Number.isNaN(n) ? undefined : Math.min(10, Math.max(0, n));
-  };
-
-  return {
-    first: f === '0' || f === '1' ? f : undefined,
-    hands: { '0': list('p0'), '1': list('p1') },
-    handSize: { '0': count('hn0'), '1': count('hn1') },
-    heroes: { '0': heroParam(q.get('h0')), '1': heroParam(q.get('h1')) },
-    setup: {
-      boards: { '0': list('b0'), '1': list('b1') },
-      weapons: { '0': weapon('w0'), '1': weapon('w1') },
-      energy: { '0': energy('e0'), '1': energy('e1') },
-    },
-  };
-};
-
-const newGame = (
-  vsAi: boolean,
-  seed?: number,
-): {
-  state: GameState;
-  rng: Rng;
-  decks: Record<PlayerId, string[]>;
-  first: PlayerId;
-  deckNames: Record<PlayerId, string>;
-} => {
-  const rng = createSeededRng(seed ?? Date.now() % 2147483647);
-  const choices = loadChoices();
-  const saved = loadDecks(byId);
-
-  /** The AI never plays a saved deck: it gets a random one. */
-  const deckChoices = {
-    '0': choices['0'],
-    '1': vsAi ? aiDeckChoice() : choices['1'],
-  };
-
-  const dbg = debugParams();
-  const heroChoices = loadHeroChoices();
-
-  // The hero comes first, because its class decides which class cards its
-  // deck may draw. A saved deck with its own hero brings it along; otherwise
-  // the picker's hero is used.
-  const heroKeys = {
-    '0': resolveHero(
-      dbg.heroes['0'] ??
-        savedDeckHero(deckChoices['0'], saved) ??
-        heroChoices['0'],
-      rng,
-    ),
-    '1': resolveHero(
-      dbg.heroes['1'] ??
-        savedDeckHero(deckChoices['1'], saved) ??
-        heroChoices['1'],
-      rng,
-    ),
-  };
-
-  const classCardsOf = (hero?: string): Card[] => {
-    return hero ? classCardsFor(cards, hero) : [];
-  };
-
-  const p0 = resolveDeck(
-    deckChoices['0'],
-    pool,
-    saved,
-    rng,
-    prime,
-    classCardsOf(heroKeys['0']),
-    heroKeys['0'],
-  );
-
-  const p1 = resolveDeck(
-    deckChoices['1'],
-    pool,
-    saved,
-    rng,
-    prime,
-    classCardsOf(heroKeys['1']),
-    heroKeys['1'],
-  );
-
-  const decks = { '0': p0.cards, '1': p1.cards };
-  const randomFirst: PlayerId = rng.int(2) === 0 ? '0' : '1';
-  const first: PlayerId = dbg.first ?? randomFirst;
-
-  let state = createGame(
-    {
-      decks,
-      firstPlayer: first,
-      secondPlayerBonusCard: 'GAME_001',
-      heroes: { '0': heroKeys['0'], '1': heroKeys['1'] },
-    },
-    rng,
-  );
-
-  state = produce(state, (g) => {
-    (['0', '1'] as PlayerId[]).forEach((p) => {
-      const me = g.players[p];
-      dbg.hands[p].forEach((cardId, i) => {
-        if (i >= me.hand.length) return;
-        /**
-         * Swap with a copy still in the deck when there is one (keeps the deck
-         * tracker honest); else overwrite the slot.
-         */
-        const inDeck = me.deck.findIndex((c) => c.cardId === cardId);
-        if (inDeck >= 0) me.deck[inDeck].cardId = me.hand[i].cardId;
-        me.hand[i].cardId = cardId;
-      });
-    });
-  });
-
-  // `?hn0=` / `?hn1=`: a hand of exactly that many cards, taken from the top of
-  // the deck or put back on it.
-  state = produce(state, (g) => {
-    (['0', '1'] as PlayerId[]).forEach((p) => {
-      const want = dbg.handSize[p];
-      if (want === undefined) return;
-      const me = g.players[p];
-      while (me.hand.length < want && me.deck.length > 0)
-        me.hand.push(me.deck.shift()!);
-      while (me.hand.length > want) me.deck.unshift(me.hand.pop()!);
-    });
-  });
-
-  state = applyDebugSetup(state, dbg.setup, byId);
-
-  return {
-    state,
-    rng,
-    decks,
-    first,
-    deckNames: { '0': p0.name, '1': p1.name },
-  };
-};
-
-/**
- * Hot-seat board: the active player is always at the bottom, the other player's
- * hand is hidden.
- */
-/**
- * Layout-lab mode (the /board-lab page): no AI and no turn clock, a fixed seed
- * (so decks and hands are the same every game), and the
- * boards and energy follow these props live instead of restarting the game.
- */
-export interface LabProps {
-  boards: Record<PlayerId, string[]>;
-  energy: Record<PlayerId, number | undefined>;
-  /** Whose turn it is (the toggle in the lab); unset leaves the game's own */
-  active?: PlayerId;
-  /**
-   * Replay the cast popup (a sample spell) on a loop so its overlay knobs can
-   * be tuned: whose cast it looks like
-   */
-  castPreview?: PlayerId;
-  /**
-   * Hold the end-of-game overlay and banner on the board, as a win or a loss
-   * (the confetti fires when it turns on)
-   */
-  endPreview?: 'win' | 'loss';
-  /** How full the timer bar looks (%), since the lab has no turn clock */
-  timerPct?: number;
-  /**
-   * Make the energy bar blink as if a card were picked: the orbs it would
-   * spend, or all of them red (cannot afford)
-   */
-  /**
-   * Show the green play overlays without picking a card: the board zone and
-   * landing gap (a minion), or the cast area (a spell)
-   */
-  overlayPreview?: 'minion' | 'minion-hot' | 'spell' | 'spell-hot';
-  blinkPreview?: 'spend' | 'red';
-  /**
-   * Hold this card of your hand (1 = leftmost) in its hover look, so the hover
-   * knobs can be tuned without the pointer
-   */
-  handHover?: number;
-  /**
-   * Hold the pick dialog open with a sample "choose one" card, so its knobs
-   * (`lcm...`) can be tuned
-   */
-  choosePreview?: boolean;
-  /**
-   * Treat Combo as on, so the Flow glow on hand cards can be tuned without
-   * playing a card first
-   */
-  flowPreview?: boolean;
-  /** Replace the log with a sample (the lab's log test lines) */
-  logSample?: LogSample;
-}
-const LAB_SEED = 20261114;
-
 export const PlayBoard = ({
   lab,
   online,
@@ -990,7 +220,13 @@ export const PlayBoard = ({
   lab?: LabProps;
   online?: OnlineGame;
 }) => {
+  /**
+   * The current game state, or null if the game has not started yet. The
+   * state is updated by the engine, and the effects, sounds and log lines
+   * are played here.
+   */
   const [state, setState] = useState<GameState | null>(null);
+
   /** One entry per action, oldest first. */
   const [log, setLog] = useState<LogLine[][]>([]);
 
@@ -1025,7 +261,10 @@ export const PlayBoard = ({
    */
   const [sidePanel, setSidePanel] = useState<'log' | 'deck' | null>(null);
 
-  /** Online: why the game ended, when it was not by play (a dropped opponent). */
+  /**
+   * Online: why the game ended, when it was not by play (a dropped
+   * opponent).
+   */
   const [endNote, setEndNote] = useState('');
 
   /**
@@ -1125,13 +364,11 @@ export const PlayBoard = ({
    */
   const [figUi, setFigUi] = useState(true);
 
-  useEffect(
-    () =>
-      setFigUi(
-        new URLSearchParams(window.location.search).get('herofig') !== '0',
-      ),
-    [],
-  );
+  useEffect(() => {
+    return setFigUi(
+      new URLSearchParams(window.location.search).get('herofig') !== '0',
+    );
+  }, []);
 
   /**
    * The hero is drawn as the thin ring with orbiting sockets (its look:
@@ -1206,12 +443,13 @@ export const PlayBoard = ({
     const broken = { ...weapon, durability: 0 };
     setHeldWeapons((old) => ({ ...old, [owner]: broken }));
     setTimeout(
-      () =>
-        setHeldWeapons((old) => {
+      () => {
+        return setHeldWeapons((old) => {
           const next = { ...old };
           delete next[owner];
           return next;
-        }),
+        });
+      },
       delayMs + getSwing('hero').totalMs,
     );
   };
@@ -1235,36 +473,41 @@ export const PlayBoard = ({
   const [hover, setHover] = useState<TargetRef | null>(null);
   const nodes = useRef(new Map<string, HTMLElement>());
 
-  const track = (key: string) => (el: HTMLElement | null) => {
-    if (el) nodes.current.set(key, el);
-    else nodes.current.delete(key);
+  const track = (key: string) => {
+    return (el: HTMLElement | null) => {
+      if (el) nodes.current.set(key, el);
+      else nodes.current.delete(key);
+    };
   };
 
-  const label = (p: PlayerId) => {
-    return online && p === '1'
+  const label = (player: PlayerId) => {
+    return online && player === '1'
       ? `${online.opponent.name}${online.opponent.isBot ? ' (bot)' : ''}`
-      : playerLabel(p, mode, profile.name);
+      : playerLabel(player, mode, profile.name);
   };
 
   const start = useCallback(() => {
-    const g = newGame(modeRef.current === 'ai', lab ? LAB_SEED : undefined);
-    rngRef.current = g.rng;
-    setState(g.state);
-    setStartDecks(g.decks);
-    setDeckNames(g.deckNames);
+    const ghost = newGame(
+      modeRef.current === 'ai',
+      lab ? playBoardConfig.LAB_SEED : undefined,
+    );
+    rngRef.current = ghost.rng;
+    setState(ghost.state);
+    setStartDecks(ghost.decks);
+    setDeckNames(ghost.deckNames);
 
-    const [a, b] =
-      g.first === '0' ? ['Player 1', 'Player 2'] : ['Player 2', 'Player 1'];
+    const [action, second] =
+      ghost.first === '0' ? ['Player 1', 'Player 2'] : ['Player 2', 'Player 1'];
 
     setLog([
       [
         {
           kind: 'info',
-          text: `New game. **${a}** goes first; **${b}** starts with an extra card (__The Orb__).`,
+          text: `New game. **${action}** goes first; **${second}** starts with an extra card (__The Orb__).`,
         },
         {
           kind: 'info',
-          text: `**Player 1** plays ${g.deckNames['0']}${heroText(g.state, '0')}; **Player 2** plays ${g.deckNames['1']}${heroText(g.state, '1')}.`,
+          text: `**Player 1** plays ${ghost.deckNames['0']}${logHeroName(ghost.state, '0')}; **Player 2** plays ${ghost.deckNames['1']}${logHeroName(ghost.state, '1')}.`,
         },
       ],
     ]);
@@ -1272,7 +515,7 @@ export const PlayBoard = ({
     setSelection(null);
     setMessage('');
     setFoeAim(null);
-    setGameKey((k) => k + 1);
+    setGameKey((key) => key + 1);
   }, []);
 
   /**
@@ -1284,12 +527,12 @@ export const PlayBoard = ({
   useEffect(() => {
     if (!hasSelection) return;
 
-    const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelection(null);
+    const key = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSelection(null);
     };
 
-    const rightClick = (e: MouseEvent) => {
-      e.preventDefault(); // no browser context menu while cancelling
+    const rightClick = (event: MouseEvent) => {
+      event.preventDefault(); // no browser context menu while cancelling
       setSelection(null);
     };
 
@@ -1308,7 +551,9 @@ export const PlayBoard = ({
 
   useEffect(() => {
     if (!menuOpen) return;
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false);
+    const key = (event: KeyboardEvent) => {
+      return event.key === 'Escape' && setMenuOpen(false);
+    };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   }, [menuOpen]);
@@ -1330,7 +575,7 @@ export const PlayBoard = ({
   // none during a native drag), and whenever the game state changes, so the
   // tooltips can never stay hidden.
   useEffect(() => {
-    const off = () => setDragging(false);
+    const off = () => setBodyDraggingClass(false);
     window.addEventListener('mousemove', off);
     window.addEventListener('drop', off, true);
     window.addEventListener('dragend', off, true);
@@ -1342,7 +587,7 @@ export const PlayBoard = ({
   }, []);
 
   useEffect(() => {
-    setDragging(false);
+    setBodyDraggingClass(false);
     // the card under the pointer may be a different one now
     underHand.current = null;
     stopStepping();
@@ -1368,7 +613,9 @@ export const PlayBoard = ({
        * hidden from us, so the server's CardPlayed event names it instead (it
        * is blank for a face-down Mystery, which stays unseen).
        */
-      const playedEvent = result.events.find((e) => e.type === 'CardPlayed');
+      const playedEvent = result.events.find(
+        (event) => event.type === 'CardPlayed',
+      );
       const playedCardId =
         action.type === 'PlayCard'
           ? (playedEvent?.type === 'CardPlayed' && playedEvent.cardId) ||
@@ -1403,7 +650,9 @@ export const PlayBoard = ({
           });
       }
 
-      const summoned = result.events.find((e) => e.type === 'MinionPlayed');
+      const summoned = result.events.find(
+        (event) => event.type === 'MinionPlayed',
+      );
       if (summoned && summoned.type === 'MinionPlayed') {
         landedAt.current.set(summoned.instanceId, Date.now() + 520);
       }
@@ -1426,17 +675,20 @@ export const PlayBoard = ({
       if (spellFxOn()) {
         // A skill or card that starts from the summon look uses its own tweaks.
         const summonKey =
-          spellKey && fxChain(spellKey).includes(SUMMON_FX_KEY)
+          spellKey && fxChain(spellKey).includes(playBoardConfig.SUMMON_FX_KEY)
             ? spellKey
-            : SUMMON_FX_KEY;
+            : playBoardConfig.SUMMON_FX_KEY;
 
         // Each in its own callback: a delayed closure over a loop variable
         // would see the last minion (this build shares those variables).
-        result.events.forEach((e) => {
-          if (e.type !== 'MinionSummoned' && e.type !== 'MinionPlayed') return;
-          const { instanceId } = e;
+        result.events.forEach((event) => {
+          if (event.type !== 'MinionSummoned' && event.type !== 'MinionPlayed')
+            return;
+          const { instanceId } = event;
           const wait =
-            e.type === 'MinionPlayed' ? SUMMON_LANDED_MS : SUMMON_RENDER_MS;
+            event.type === 'MinionPlayed'
+              ? playBoardConfig.SUMMON_LANDED_MS
+              : playBoardConfig.SUMMON_RENDER_MS;
           setTimeout(() => {
             const node = nodes.current.get(`m${instanceId}`);
             if (node) spot(node, tuneForSpell(summonKey), true);
@@ -1486,10 +738,12 @@ export const PlayBoard = ({
          */
         const attackerDies =
           action.type === 'Attack' &&
-          result.events.some(
-            (e) =>
-              e.type === 'MinionDied' && e.instanceId === action.attackerId,
-          );
+          result.events.some((event) => {
+            return (
+              event.type === 'MinionDied' &&
+              event.instanceId === action.attackerId
+            );
+          });
 
         if (from && to) {
           // read now: the target may be dead and gone when the lunge starts
@@ -1513,8 +767,8 @@ export const PlayBoard = ({
          * follow this one time.
          */
         const volleyPlays = Math.max(1, Math.round(fxTune.volleyCount));
-        const hits = result.events.filter((e) => {
-          return e.type === 'MinionDamaged' || e.type === 'HeroDamaged';
+        const hits = result.events.filter((event) => {
+          return event.type === 'MinionDamaged' || event.type === 'HeroDamaged';
         }).length;
 
         const isAimedKind = fxKind === 'travel' || fxKind === 'strike';
@@ -1531,14 +785,14 @@ export const PlayBoard = ({
 
       // A big hit from anything (an attack or a spell) jolts the table when
       // it lands.
-      const dealt = result.events.reduce(
-        (n, e) =>
-          n +
-          (e.type === 'MinionDamaged' || e.type === 'HeroDamaged'
-            ? e.amount
-            : 0),
-        0,
-      );
+      const dealt = result.events.reduce((count, event) => {
+        return (
+          count +
+          (event.type === 'MinionDamaged' || event.type === 'HeroDamaged'
+            ? event.amount
+            : 0)
+        );
+      }, 0);
 
       if (dealt >= BIG_HIT_DAMAGE && tableRef.current) {
         nudge(tableRef.current, dealt);
@@ -1610,11 +864,11 @@ export const PlayBoard = ({
               ? ['0', '1']
               : [foe];
 
-        const covered = sides.flatMap((side) =>
-          state.players[side as PlayerId].board.map((minion) =>
-            nodes.current.get(`m${minion.instanceId}`),
-          ),
-        );
+        const covered = sides.flatMap((side) => {
+          return state.players[side as PlayerId].board.map((minion) => {
+            return nodes.current.get(`m${minion.instanceId}`);
+          });
+        });
 
         const els = covered.filter((el): el is HTMLElement => !!el);
         if (els.length > 0) {
@@ -1635,8 +889,8 @@ export const PlayBoard = ({
       let shot = false;
       if (isSpellHit && spellFxOn()) {
         const deadIds = new Set(
-          result.events.flatMap((e) => {
-            return e.type === 'MinionDied' ? [e.instanceId] : [];
+          result.events.flatMap((event) => {
+            return event.type === 'MinionDied' ? [event.instanceId] : [];
           }),
         );
 
@@ -1674,30 +928,31 @@ export const PlayBoard = ({
         let shotIndex = 0;
         let sourceKind = fxKind;
         let sourceTune = fxTune;
-        for (const e of result.events) {
-          if (e.type === 'TriggerFired') {
+        for (const dragEvent of result.events) {
+          if (dragEvent.type === 'TriggerFired') {
             const own =
-              e.instanceId === undefined
+              dragEvent.instanceId === undefined
                 ? undefined
-                : nodes.current.get(`m${e.instanceId}`);
-            sourceNode = own ?? nodes.current.get(`h${e.player}`);
-            sourceKind = spellFxForKey(e.cardId);
-            sourceTune = tuneForSpell(e.cardId);
+                : nodes.current.get(`m${dragEvent.instanceId}`);
+            sourceNode = own ?? nodes.current.get(`h${dragEvent.player}`);
+            sourceKind = spellFxForKey(dragEvent.cardId);
+            sourceTune = tuneForSpell(dragEvent.cardId);
             continue;
           }
 
           const key =
-            e.type === 'MinionDamaged'
-              ? `m${e.instanceId}`
-              : e.type === 'HeroDamaged'
-                ? `h${e.player}`
+            dragEvent.type === 'MinionDamaged'
+              ? `m${dragEvent.instanceId}`
+              : dragEvent.type === 'HeroDamaged'
+                ? `h${dragEvent.player}`
                 : null;
 
           const node = key && nodes.current.get(key);
           if (!node) continue;
           const isTravel = sourceKind === 'travel' || sourceKind === 'strike';
           const isDead =
-            e.type === 'MinionDamaged' && deadIds.has(e.instanceId);
+            dragEvent.type === 'MinionDamaged' &&
+            deadIds.has(dragEvent.instanceId);
 
           // The volley: each hit plays `volleyCount` times, and every
           // animation (across targets too) starts `volleyDelay` after the last.
@@ -1732,10 +987,10 @@ export const PlayBoard = ({
           if (node) flashHit(node, tone, fxTune);
         };
 
-        for (const e of result.events) {
-          if (e.type !== 'Healed' || e.amount <= 0) continue;
-          flashKey(targetKey(e.target), 'heal');
-          eventSpot(targetKey(e.target), 'heal');
+        for (const dragEvent of result.events) {
+          if (dragEvent.type !== 'Healed' || dragEvent.amount <= 0) continue;
+          flashKey(targetKey(dragEvent.target), 'heal');
+          eventSpot(targetKey(dragEvent.target), 'heal');
         }
 
         for (const player of ['0', '1'] as const) {
@@ -1751,31 +1006,32 @@ export const PlayBoard = ({
       }
 
       const died = result.events.filter(
-        (e): e is Extract<GameEvent, { type: 'MinionDied' }> =>
-          e.type === 'MinionDied',
+        (event): event is Extract<GameEvent, { type: 'MinionDied' }> => {
+          return event.type === 'MinionDied';
+        },
       );
 
       // A death can have an effect of its own where the minion stood (once its
       // look is baked into `EVENT_FX`), landing with the killing blow.
       if (spellFxOn() && 'death' in EVENT_FX) {
-        died.forEach((e) => {
-          const node = nodes.current.get(`m${e.instanceId}`);
+        died.forEach((event) => {
+          const node = nodes.current.get(`m${event.instanceId}`);
           if (node) spot(node, tuneForSpell('death'), false, getImpactMs());
         });
       }
 
       if (died.length > 0 && !reducedMotion()) {
         const fresh: Ghost[] = [];
-        for (const e of died) {
-          const index = state.players[e.player].board.findIndex(
-            (m) => m.instanceId === e.instanceId,
+        for (const event of died) {
+          const index = state.players[event.player].board.findIndex(
+            (minion) => minion.instanceId === event.instanceId,
           );
           if (index >= 0)
             fresh.push({
-              key: e.instanceId,
-              owner: e.player,
+              key: event.instanceId,
+              owner: event.player,
               index,
-              m: state.players[e.player].board[index],
+              m: state.players[event.player].board[index],
               delay:
                 action.type === 'Attack' ||
                 action.type === 'WeaponAttack' ||
@@ -1786,8 +1042,8 @@ export const PlayBoard = ({
         }
         setGhosts((old) => [...old, ...fresh]);
         setTimeout(
-          () => setGhosts((old) => old.filter((g) => !fresh.includes(g))),
-          DEATH_MS + getImpactMs() + 50,
+          () => setGhosts((old) => old.filter((game) => !fresh.includes(game))),
+          playBoardConfig.DEATH_MS + getImpactMs() + 50,
         );
       }
 
@@ -1801,8 +1057,8 @@ export const PlayBoard = ({
         reducedMotion() ? 0 : isAttack ? getImpactMs() / 1000 : 0,
       );
 
-      setLog((old) =>
-        [
+      setLog((old) => {
+        return [
           ...old,
           describeEvents(
             result.events,
@@ -1811,8 +1067,8 @@ export const PlayBoard = ({
             result.state,
             modeRef.current !== 'hotseat' ? '0' : null,
           ),
-        ].slice(-100),
-      );
+        ].slice(-100);
+      });
     },
     [state],
   );
@@ -1861,7 +1117,7 @@ export const PlayBoard = ({
       setState(online.initial.state);
       setStartDecks({ '0': online.myDeck, '1': [] });
       setDeckNames({ '0': '', '1': '' });
-      setGameKey((k) => k + 1);
+      setGameKey((key) => key + 1);
       return;
     }
 
@@ -1970,7 +1226,7 @@ export const PlayBoard = ({
     !!state &&
     mode === 'ai' &&
     state.status === 'playing' &&
-    state.activePlayer === AI_PLAYER;
+    state.activePlayer === playBoardConfig.AI_PLAYER;
 
   /**
    * Lab mode: keep the boards and energy in step with the props without
@@ -1989,11 +1245,11 @@ export const PlayBoard = ({
     if (!lab) return;
     setState((old) => {
       if (!old) return old;
-      const cleared = produce(old, (g) => {
-        (['0', '1'] as PlayerId[]).forEach((p) => {
-          g.players[p].board = [];
+      const cleared = produce(old, (game) => {
+        (['0', '1'] as PlayerId[]).forEach((player) => {
+          game.players[player].board = [];
         });
-        if (lab.active) g.activePlayer = lab.active;
+        if (lab.active) game.activePlayer = lab.active;
       });
       return applyDebugSetup(
         cleared,
@@ -2076,8 +1332,12 @@ export const PlayBoard = ({
       );
       const to = targetOf(action);
       if (!to) return dispatch(action);
-      setFoeAim({ action, from: aimSource(action, AI_PLAYER), to });
-    }, AI_DELAY_MS);
+      setFoeAim({
+        action,
+        from: aimSource(action, playBoardConfig.AI_PLAYER),
+        to,
+      });
+    }, playBoardConfig.AI_DELAY_MS);
     return () => clearTimeout(timer);
   }, [aiToMove, state, dispatch, foeAim, smartAi]);
 
@@ -2097,7 +1357,7 @@ export const PlayBoard = ({
       if (isOnline) announcedUpdate.current = playedUpdates.current;
       else dispatchRef.current(foeAim.action);
       setFoeAim(null);
-    }, foeAim.holdMs ?? AI_AIM_MS);
+    }, foeAim.holdMs ?? playBoardConfig.AI_AIM_MS);
     return () => clearTimeout(timer);
   }, [foeAim, isOnline]);
 
@@ -2108,8 +1368,12 @@ export const PlayBoard = ({
   const selectionRef = useRef<Selection | null>(null);
   selectionRef.current = selection;
   useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !selectionRef.current && !menuOpenRef.current)
+    const key = (event: KeyboardEvent) => {
+      if (
+        event.key === 'Escape' &&
+        !selectionRef.current &&
+        !menuOpenRef.current
+      )
         setMenuOpen(true);
     };
     window.addEventListener('keydown', key);
@@ -2141,10 +1405,13 @@ export const PlayBoard = ({
   const castPreview = lab?.castPreview;
   useEffect(() => {
     if (castPreview === undefined) return;
-    const sample = Array.from(byId.values()).find((c) => c.type === 'spell');
+    const sample = Array.from(byId.values()).find(
+      (card) => card.type === 'spell',
+    );
     if (!sample) return;
-    const play = () =>
-      setCastFx({ card: sample, owner: castPreview, n: Date.now() });
+    const play = () => {
+      return setCastFx({ card: sample, owner: castPreview, n: Date.now() });
+    };
     play();
     const loop = setInterval(play, 3000);
     return () => clearInterval(loop);
@@ -2183,9 +1450,10 @@ export const PlayBoard = ({
    * True when a pointer at this height is over the cast area, i.e. on the board
    * and above the player bar.
    */
-  const aboveBar = (clientY: number) =>
-    !!bottomRef.current &&
-    clientY < bottomRef.current.getBoundingClientRect().top;
+  const aboveBar = (clientY: number) => {
+    const bar = bottomRef.current;
+    return !!bar && clientY < bar.getBoundingClientRect().top;
+  };
 
   useEffect(() => {
     const el = handRef.current;
@@ -2195,7 +1463,7 @@ export const PlayBoard = ({
       const zoom = handZoom(
         el.clientWidth,
         el.querySelectorAll('[class*="play-board_handSlot__"]').length,
-        HAND_CARD_WIDTH,
+        playBoardConfig.HAND_CARD_WIDTH,
         handBase(tableRef.current?.clientWidth ?? 0),
       );
       setHandSink(
@@ -2203,7 +1471,7 @@ export const PlayBoard = ({
           window.innerHeight,
           el.getBoundingClientRect().bottom,
           zoom,
-          HAND_PEEK,
+          playBoardConfig.HAND_PEEK,
         ),
       );
       if (tableRef.current) setBoardWidth(tableRef.current.clientWidth);
@@ -2253,20 +1521,22 @@ export const PlayBoard = ({
   const deckPanel = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    const saved = parseFloat(window.localStorage.getItem(SIDE_SPLIT_KEY) ?? '');
+    const saved = parseFloat(
+      window.localStorage.getItem(playBoardConfig.SIDE_SPLIT_KEY) ?? '',
+    );
     if (!Number.isNaN(saved))
       setSideDrag(Math.min(0.88, Math.max(0.12, saved)));
   }, []);
 
-  const setSide = (f: number | null) => {
-    sideDragRef.current = f;
-    setSideDrag(f);
+  const setSide = (fn: number | null) => {
+    sideDragRef.current = fn;
+    setSideDrag(fn);
   };
 
-  const dragDivider = (e: React.PointerEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    const el = e.currentTarget;
-    el.setPointerCapture(e.pointerId);
+  const dragDivider = (event: React.PointerEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    const el = event.currentTarget;
+    el.setPointerCapture(event.pointerId);
     /**
      * The column runs from the top of the log to the bottom of the deck (its
      * height can be set in the board lab), whatever the window is.
@@ -2275,20 +1545,17 @@ export const PlayBoard = ({
     const bottom =
       deckPanel.current?.getBoundingClientRect().bottom ??
       window.innerHeight - 16;
-    const move = (ev: PointerEvent) =>
-      setSide(
-        Math.min(
-          0.88,
-          Math.max(0.12, (ev.clientY - top) / Math.max(1, bottom - top)),
-        ),
-      );
+    const move = (ev: PointerEvent) => {
+      const fraction = (ev.clientY - top) / Math.max(1, bottom - top);
+      return setSide(Math.min(0.88, Math.max(0.12, fraction)));
+    };
     const up = () => {
       el.removeEventListener('pointermove', move);
       el.removeEventListener('pointerup', up);
       el.removeEventListener('pointercancel', up);
       if (sideDragRef.current !== null)
         window.localStorage.setItem(
-          SIDE_SPLIT_KEY,
+          playBoardConfig.SIDE_SPLIT_KEY,
           String(sideDragRef.current),
         );
     };
@@ -2299,7 +1566,7 @@ export const PlayBoard = ({
 
   const resetDivider = () => {
     setSide(null);
-    window.localStorage.removeItem(SIDE_SPLIT_KEY);
+    window.localStorage.removeItem(playBoardConfig.SIDE_SPLIT_KEY);
   };
 
   /**
@@ -2324,12 +1591,12 @@ export const PlayBoard = ({
     stepTimer.current = null;
   };
 
-  const applyHover = (i: number | null) => {
-    if (hoverRef.current === i) return;
-    hoverRef.current = i;
+  const applyHover = (index: number | null) => {
+    if (hoverRef.current === index) return;
+    hoverRef.current = index;
     lastHoverAt.current = Date.now();
-    setHoverHand(i);
-    if (i !== null && !selectionRef.current) playCardHover();
+    setHoverHand(index);
+    if (index !== null && !selectionRef.current) playCardHover();
   };
 
   /**
@@ -2363,15 +1630,18 @@ export const PlayBoard = ({
 
     const step = () => {
       stepTimer.current = null;
-      const h = hoverRef.current;
-      const u = underHand.current;
-      if (h === null || u === null || h === u) return;
-      applyHover(h + Math.sign(u - h));
-      if (hoverRef.current !== u) stepTimer.current = setTimeout(step, ms);
+      const hovered = hoverRef.current;
+      const underHandEl = underHand.current;
+      if (hovered === null || underHandEl === null || hovered === underHandEl)
+        return;
+      applyHover(hovered + Math.sign(underHandEl - hovered));
+      if (hoverRef.current !== underHandEl)
+        stepTimer.current = setTimeout(step, ms);
     };
 
     if (target === from) return stopStepping();
-    if (stepTimer.current) return; // a step is already on its way; it will see the new target
+    // A step is already on its way; it will see the new target.
+    if (stepTimer.current) return;
     const wait = ms - (Date.now() - lastHoverAt.current);
     if (wait <= 0) step();
     else stepTimer.current = setTimeout(step, wait);
@@ -2456,25 +1726,25 @@ export const PlayBoard = ({
   const canEndTurn = !!state && state.status === 'playing' && !aiToMove;
   useEffect(() => {
     if (!canEndTurn) return;
-    const down = (e: KeyboardEvent) => {
+    const down = (event: KeyboardEvent) => {
       if (
-        e.key !== ' ' ||
-        e.repeat ||
+        event.key !== ' ' ||
+        event.repeat ||
         modalOpenRef.current ||
         menuOpenRef.current
       ) {
         return;
       }
 
-      e.preventDefault(); // no page scroll, and no click on a focused button
+      event.preventDefault(); // no page scroll, and no click on a focused button
       // Shift+Space is "Attack hero": it does nothing when that is unavailable,
       // so it can never end the turn by accident.
-      if (e.shiftKey) nukeRef.current?.();
+      if (event.shiftKey) nukeRef.current?.();
       else dispatch({ type: 'EndTurn' });
     };
 
-    const up = (e: KeyboardEvent) => {
-      if (e.key === ' ') e.preventDefault();
+    const up = (event: KeyboardEvent) => {
+      if (event.key === ' ') event.preventDefault();
     };
 
     window.addEventListener('keydown', down);
@@ -2517,11 +1787,11 @@ export const PlayBoard = ({
   useEffect(() => {
     setPreviewHand(null);
     if (hoverHand === null) return;
-    const t = setTimeout(
+    const target = setTimeout(
       () => setPreviewHand(hoverHand),
       BOOST_PREVIEW_DELAY_MS,
     );
-    return () => clearTimeout(t);
+    return () => clearTimeout(target);
   }, [hoverHand]);
 
   /**
@@ -2547,22 +1817,22 @@ export const PlayBoard = ({
   const myTurn = state.activePlayer === me;
 
   /** Links out of the game ask first while a game is still going. */
-  const leaveGame = (e: { preventDefault: () => void }) => {
+  const leaveGame = (event: { preventDefault: () => void }) => {
     if (!over && !window.confirm('Leave this game? It is not saved.'))
-      e.preventDefault();
+      event.preventDefault();
   };
 
   /** What the current selection can aim at. */
   const optionsFor = (sel: Selection | null): Action[] => {
     if (!sel) return [];
     if (sel.kind === 'hand') {
-      const plays = actions.filter((a): a is PlayAction => {
-        return a.type === 'PlayCard' && a.handIndex === sel.index;
+      const plays = actions.filter((action): action is PlayAction => {
+        return action.type === 'PlayCard' && action.handIndex === sel.index;
       });
 
       // A "choose one" card shows nothing to aim at until an option is picked.
-      if (plays.some((a) => a.choice !== undefined)) {
-        return plays.filter((a) => a.choice === sel.choice);
+      if (plays.some((action) => action.choice !== undefined)) {
+        return plays.filter((action) => action.choice === sel.choice);
       }
 
       return plays;
@@ -2570,21 +1840,23 @@ export const PlayBoard = ({
 
     if (sel.kind === 'minion') {
       return actions.filter(
-        (a) => a.type === 'Attack' && a.attackerId === sel.id,
+        (action) => action.type === 'Attack' && action.attackerId === sel.id,
       );
     }
 
     if (sel.kind === 'skill') {
       return actions.filter(
-        (a) => a.type === 'HeroSkill' && a.skill === sel.index,
+        (action) => action.type === 'HeroSkill' && action.skill === sel.index,
       );
     }
 
-    return actions.filter((a) => a.type === 'WeaponAttack');
+    return actions.filter((action) => action.type === 'WeaponAttack');
   };
 
   const options = optionsFor(selection);
-  const aimable = options.map(targetOf).filter((t): t is TargetRef => !!t);
+  const aimable = options
+    .map(targetOf)
+    .filter((target): target is TargetRef => !!target);
 
   /**
    * A dragged choose-one card has no selection yet, so its legal targets and
@@ -2593,39 +1865,38 @@ export const PlayBoard = ({
   const dragPlays =
     dragIndex === null
       ? []
-      : actions.filter(
-          (a): a is PlayAction =>
-            a.type === 'PlayCard' && a.handIndex === dragIndex,
-        );
+      : actions.filter((action): action is PlayAction => {
+          return action.type === 'PlayCard' && action.handIndex === dragIndex;
+        });
 
-  const isAimable = (t: TargetRef) => {
+  const isAimable = (target: TargetRef) => {
     return (
-      aimable.some((x) => sameTarget(x, t)) ||
-      dragPlays.some((a) => {
-        const at = targetOf(a);
-        return !!at && sameTarget(at, t);
+      aimable.some((other) => isSameTarget(other, target)) ||
+      dragPlays.some((action) => {
+        const at = targetOf(action);
+        return !!at && isSameTarget(at, target);
       })
     );
   };
 
-  const clickTarget = (t: TargetRef) => {
-    if (!isAimable(t)) return false;
+  const clickTarget = (target: TargetRef) => {
+    if (!isAimable(target)) return false;
 
     /**
      * For a minion with an On Play effect, prefer the rightmost board position.
      */
-    const matching = options.filter((a) => {
-      const at = targetOf(a);
-      return at && sameTarget(at, t);
+    const matching = options.filter((action) => {
+      const at = targetOf(action);
+      return at && isSameTarget(at, target);
     });
 
-    const best = matching.reduce((a, b) =>
-      a.type === 'PlayCard' &&
-      b.type === 'PlayCard' &&
-      (b.boardIndex ?? 0) > (a.boardIndex ?? 0)
-        ? b
-        : a,
-    );
+    const best = matching.reduce((action, second) => {
+      return action.type === 'PlayCard' &&
+        second.type === 'PlayCard' &&
+        (second.boardIndex ?? 0) > (action.boardIndex ?? 0)
+        ? second
+        : action;
+    });
 
     dispatch(best);
     return true;
@@ -2641,9 +1912,9 @@ export const PlayBoard = ({
    */
   const doomed = new Set<number>();
   if (hover && !over) {
-    const act = options.find((a) => {
-      const at = targetOf(a);
-      return !!at && sameTarget(at, hover);
+    const act = options.find((action) => {
+      const at = targetOf(action);
+      return !!at && isSameTarget(at, hover);
     });
 
     if (act) {
@@ -2657,23 +1928,23 @@ export const PlayBoard = ({
           }
         : state;
 
-      const r = applyAction(seen, act, {
+      const result = applyAction(seen, act, {
         rng: createSeededRng(1),
         catalog: byId,
       });
 
-      if (!('error' in r)) {
+      if (!('error' in result)) {
         const here = new Set(
           [...seen.players['0'].board, ...seen.players['1'].board].map(
-            (m) => m.instanceId,
+            (minion) => minion.instanceId,
           ),
         );
 
-        r.events.forEach((e) => {
+        result.events.forEach((event) => {
           return (
-            e.type === 'MinionDied' &&
-            here.has(e.instanceId) &&
-            doomed.add(e.instanceId)
+            event.type === 'MinionDied' &&
+            here.has(event.instanceId) &&
+            doomed.add(event.instanceId)
           );
         });
       }
@@ -2683,10 +1954,12 @@ export const PlayBoard = ({
   /**
    * Spell damage from the viewer's board, shown on the spells in their hand.
    */
-  const mySpellDamage = state.players[viewer].board.reduce((sum, m) => {
+  const mySpellDamage = state.players[viewer].board.reduce((sum, minion) => {
     return (
       sum +
-      (m.silenced ? 0 : (getCardDef(byId.get(m.cardId)!)?.spellDamage ?? 0))
+      (minion.silenced
+        ? 0
+        : (getCardDef(byId.get(minion.cardId)!)?.spellDamage ?? 0))
     );
   }, 0);
 
@@ -2694,12 +1967,13 @@ export const PlayBoard = ({
    * "Attack hero" button: with no enemy minions in the way, every ready minion
    * and the hero's weapon hit the enemy hero.
    */
-  const heroHits = actions.filter(
-    (a) =>
-      (a.type === 'Attack' || a.type === 'WeaponAttack') &&
-      a.target.kind === 'hero' &&
-      a.target.player === foe,
-  );
+  const heroHits = actions.filter((action) => {
+    return (
+      (action.type === 'Attack' || action.type === 'WeaponAttack') &&
+      action.target.kind === 'hero' &&
+      action.target.player === foe
+    );
+  });
 
   /**
    * "Attack hero" is only available when it can be done: the foe has no
@@ -2743,37 +2017,33 @@ export const PlayBoard = ({
     }
 
     let cur = result.state;
-    const lines = result.steps.map((s) =>
-      describeEvents(
-        s.events,
-        byId,
-        s.before,
-        cur,
-        modeRef.current !== 'hotseat' ? '0' : null,
-      ),
-    );
+    const lines = result.steps.map((step) => {
+      const seat = modeRef.current !== 'hotseat' ? '0' : null;
 
-    const heard = result.steps.flatMap((s) => s.events);
+      return describeEvents(step.events, byId, step.before, cur, seat);
+    });
+
+    const heard = result.steps.flatMap((step) => step.events);
     if (cur.status === 'playing') {
-      const r = applyAction(
+      const result = applyAction(
         cur,
         { type: 'EndTurn' },
         { rng: rngRef.current, catalog: byId },
       );
 
-      if (!('error' in r)) {
+      if (!('error' in result)) {
         lines.push(
           describeEvents(
-            r.events,
+            result.events,
             byId,
             cur,
-            r.state,
+            result.state,
             modeRef.current !== 'hotseat' ? '0' : null,
           ),
         );
 
-        heard.push(...r.events);
-        cur = r.state;
+        heard.push(...result.events);
+        cur = result.state;
       }
     }
 
@@ -2783,28 +2053,40 @@ export const PlayBoard = ({
     // "Attack hero" swings every attacker in turn: each is thrown at the hero,
     // one after another, then the turn passes.
     if (!reducedMotion()) {
-      const swings = heard.filter(
-        (e) => e.type === 'MinionAttacked' || e.type === 'WeaponAttacked',
-      );
+      const swings = heard.filter((event) => {
+        return (
+          event.type === 'MinionAttacked' || event.type === 'WeaponAttacked'
+        );
+      });
 
       const weaponBefore = state.players[me].weapon;
-      const weaponSwing = swings.findIndex((e) => e.type === 'WeaponAttacked');
+      const weaponSwing = swings.findIndex(
+        (event) => event.type === 'WeaponAttacked',
+      );
 
       if (weaponBefore && weaponSwing >= 0 && !cur.players[me].weapon) {
-        holdBrokenWeapon(me, weaponBefore, weaponSwing * NUKE_STAGGER_MS);
+        holdBrokenWeapon(
+          me,
+          weaponBefore,
+          weaponSwing * playBoardConfig.NUKE_STAGGER_MS,
+        );
       }
 
-      swings.forEach((e, i) => {
+      swings.forEach((event, index) => {
         setTimeout(() => {
           const from = nodes.current.get(
-            e.type === 'MinionAttacked' ? `m${e.attackerId}` : `h${me}`,
+            event.type === 'MinionAttacked' ? `m${event.attackerId}` : `h${me}`,
           );
           const to = nodes.current.get(
-            targetKey((e as { target: TargetRef }).target),
+            targetKey((event as { target: TargetRef }).target),
           );
           if (from && to)
-            lunge(from, to, e.type === 'WeaponAttacked' ? 'hero' : 'minion');
-        }, i * NUKE_STAGGER_MS);
+            lunge(
+              from,
+              to,
+              event.type === 'WeaponAttacked' ? 'hero' : 'minion',
+            );
+        }, index * playBoardConfig.NUKE_STAGGER_MS);
       });
     }
 
@@ -2813,22 +2095,25 @@ export const PlayBoard = ({
     setLog((old) => [...old, ...lines].slice(-100));
   };
 
-  const canAttack = (m: MinionInstance) => {
-    return actions.some(
-      (a) => a.type === 'Attack' && a.attackerId === m.instanceId,
-    );
+  const canAttack = (minion: MinionInstance) => {
+    return actions.some((action) => {
+      return (
+        action.type === 'Attack' && action.attackerId === minion.instanceId
+      );
+    });
   };
 
-  const heroCanSwing = actions.some((a) => a.type === 'WeaponAttack');
+  const heroCanSwing = actions.some((action) => action.type === 'WeaponAttack');
 
-  const clickMinion = (owner: PlayerId, m: MinionInstance) => {
+  const clickMinion = (owner: PlayerId, targetMinion: MinionInstance) => {
     if (over) return;
-    if (clickTarget({ kind: 'minion', instanceId: m.instanceId })) return;
-    if (owner === me && canAttack(m)) {
+    if (clickTarget({ kind: 'minion', instanceId: targetMinion.instanceId }))
+      return;
+    if (owner === me && canAttack(targetMinion)) {
       setSelection(
-        selection?.kind === 'minion' && selection.id === m.instanceId
+        selection?.kind === 'minion' && selection.id === targetMinion.instanceId
           ? null
-          : { kind: 'minion', id: m.instanceId },
+          : { kind: 'minion', id: targetMinion.instanceId },
       );
     }
   };
@@ -2841,13 +2126,16 @@ export const PlayBoard = ({
     if (over) return;
 
     const uses = actions.filter(
-      (a): a is Extract<Action, { type: 'HeroSkill' }> => {
-        return a.type === 'HeroSkill' && a.skill === index;
+      (action): action is Extract<Action, { type: 'HeroSkill' }> => {
+        return action.type === 'HeroSkill' && action.skill === index;
       },
     );
 
     if (uses.length === 0) return;
-    if (uses.every((a) => !a.target) && uses[0].choice === undefined) {
+    if (
+      uses.every((action) => !action.target) &&
+      uses[0].choice === undefined
+    ) {
       dispatch(uses[0]);
     } else if (uses[0].choice !== undefined) {
       setSelection(
@@ -2878,7 +2166,9 @@ export const PlayBoard = ({
       : undefined;
 
   const untargetedPlays =
-    selection?.kind === 'hand' ? options.filter((a) => !targetOf(a)) : [];
+    selection?.kind === 'hand'
+      ? options.filter((action) => !targetOf(action))
+      : [];
 
   /**
    * "Choose one" cards: one button per option. An option that needs no target
@@ -2888,11 +2178,11 @@ export const PlayBoard = ({
     selection?.kind === 'hand' && selection.choice === undefined
       ? Array.from(
           new Set(
-            actions.flatMap((a) => {
-              return a.type === 'PlayCard' &&
-                a.handIndex === selection.index &&
-                a.choice !== undefined
-                ? [a.choice]
+            actions.flatMap((action) => {
+              return action.type === 'PlayCard' &&
+                action.handIndex === selection.index &&
+                action.choice !== undefined
+                ? [action.choice]
                 : [];
             }),
           ),
@@ -2925,25 +2215,25 @@ export const PlayBoard = ({
   const pickChoice = (choice: number) => {
     if (selection?.kind !== 'hand') return;
 
-    const plays = actions.filter((a): a is PlayAction => {
+    const plays = actions.filter((action): action is PlayAction => {
       return (
-        a.type === 'PlayCard' &&
-        a.handIndex === selection.index &&
-        a.choice === choice
+        action.type === 'PlayCard' &&
+        action.handIndex === selection.index &&
+        action.choice === choice
       );
     });
 
     if (pendingDrop) {
       const ctx = pendingDrop;
       setPendingDrop(null);
-      const match = plays.find((a) => {
-        const at = targetOf(a);
-        if (ctx.target) return !!at && sameTarget(at, ctx.target);
+      const match = plays.find((action) => {
+        const at = targetOf(action);
+        if (ctx.target) return !!at && isSameTarget(at, ctx.target);
         return (
           !at &&
           (ctx.boardIndex === undefined
-            ? a.boardIndex === undefined
-            : a.boardIndex !== undefined)
+            ? action.boardIndex === undefined
+            : action.boardIndex !== undefined)
         );
       });
 
@@ -2960,7 +2250,8 @@ export const PlayBoard = ({
       // flow.
     }
 
-    if (plays.length > 0 && plays.every((a) => !a.target)) dispatch(plays[0]);
+    if (plays.length > 0 && plays.every((action) => !action.target))
+      dispatch(plays[0]);
     else setSelection({ ...selection, choice });
   };
 
@@ -2969,15 +2260,15 @@ export const PlayBoard = ({
    * brightens on hover).
    */
   const placedPlays = untargetedPlays.filter(
-    (a) => a.type === 'PlayCard' && a.boardIndex !== undefined,
+    (action) => action.type === 'PlayCard' && action.boardIndex !== undefined,
   );
 
   const dragPlaced = dragPlays.some(
-    (a) => a.boardIndex !== undefined && !a.target,
+    (action) => action.boardIndex !== undefined && !action.target,
   );
 
   const dragLoose = dragPlays.some(
-    (a) => a.boardIndex === undefined && !a.target,
+    (action) => action.boardIndex === undefined && !action.target,
   );
 
   // lab only: show an overlay without picking a card
@@ -3019,8 +2310,8 @@ export const PlayBoard = ({
       Array.from(row.children)
         .filter((el) => !el.hasAttribute('data-gap'))
         .map((el) => {
-          const r = el.getBoundingClientRect();
-          return r.left + r.width / 2;
+          const result = el.getBoundingClientRect();
+          return result.left + result.width / 2;
         }),
       clickX,
     );
@@ -3040,7 +2331,7 @@ export const PlayBoard = ({
    * card that needs no aim, click anywhere in the play area.
    */
   const playFromArea = (
-    e: React.MouseEvent,
+    event: React.MouseEvent,
     zone: 'board' | 'table',
     dropped = false,
   ) => {
@@ -3049,20 +2340,20 @@ export const PlayBoard = ({
     if (
       over ||
       selection?.kind !== 'hand' ||
-      (!dropped && (e.target as HTMLElement).closest('button'))
+      (!dropped && (event.target as HTMLElement).closest('button'))
     ) {
       return;
     }
 
     // the cast area ends at the player bar
-    if (zone === 'table' && !aboveBar(e.clientY)) return;
-    if (zone === 'board') e.stopPropagation();
+    if (zone === 'table' && !aboveBar(event.clientY)) return;
+    if (zone === 'board') event.stopPropagation();
 
     const plain = untargetedPlays.filter(
-      (a): a is PlayAction => a.type === 'PlayCard',
+      (action): action is PlayAction => action.type === 'PlayCard',
     );
 
-    const placed = plain.filter((a) => a.boardIndex !== undefined);
+    const placed = plain.filter((action) => action.boardIndex !== undefined);
     if (placed.length > 0) {
       if (zone !== 'board') return;
 
@@ -3070,7 +2361,7 @@ export const PlayBoard = ({
        * Land in the gap nearest the click: between two minions, or at either
        * end.
        */
-      const boardIndex = gapAt(e.currentTarget, e.clientX);
+      const boardIndex = gapAt(event.currentTarget, event.clientX);
       const pick = placed[0];
       if (pick.type === 'PlayCard') dispatch({ ...pick, boardIndex });
     } else if (plain.length > 0) {
@@ -3096,11 +2387,11 @@ export const PlayBoard = ({
   const skillModal = skillOptions.length > 0 && selection?.kind === 'skill';
   const pickSkillOption = (choice: number) => {
     if (selection?.kind !== 'skill') return;
-    const use = actions.find((a) => {
+    const use = actions.find((action) => {
       return (
-        a.type === 'HeroSkill' &&
-        a.skill === selection.index &&
-        a.choice === choice
+        action.type === 'HeroSkill' &&
+        action.skill === selection.index &&
+        action.choice === choice
       );
     });
 
@@ -3121,8 +2412,9 @@ export const PlayBoard = ({
    * The pick dialog (ChooseModal): its title, and one real card per option (a
    * blank NONE-rarity card when an option has none).
    */
-  const topOfDeck = (c: number) =>
-    byId.get(state.players[me].deck[c]?.cardId ?? '');
+  const topOfDeck = (card: number) => {
+    return byId.get(state.players[me].deck[card]?.cardId ?? '');
+  };
 
   // the lab's sample: a "choose one" card
   const previewCard = byId.get('CORE_051');
@@ -3132,37 +2424,45 @@ export const PlayBoard = ({
 
   if (droneModal) {
     chooseTitle = `${selectedCard?.name}: pick a card to keep on top`;
-    chooseOptions = choiceOptions.map((c) => ({
-      card: topOfDeck(c),
-      label: 'Empty',
-      caption: choiceLabel(c).split(':')[0],
-    }));
-    pickChooseOption = (i) => pickChoice(choiceOptions[i]);
+    chooseOptions = choiceOptions.map((choice) => {
+      return {
+        card: topOfDeck(choice),
+        label: 'Empty',
+        caption: choiceLabel(choice).split(':')[0],
+      };
+    });
+    pickChooseOption = (index) => pickChoice(choiceOptions[index]);
   } else if (choiceModal) {
     chooseTitle = `${selectedCard?.name}: choose one`;
     // Options print as their own entourage card where one exists (CORE_051a,
     // CORE_128b...).
-    chooseOptions = choiceOptions.map((c) => ({
-      card: activeCard(byId.get(`${selectedCard?.id}${'abcdef'[c]}`)),
-      label: choiceLabel(c),
-      caption: choiceLabel(c),
-    }));
-    pickChooseOption = (i) => pickChoice(choiceOptions[i]);
+    chooseOptions = choiceOptions.map((choice) => {
+      return {
+        card: activeCard(byId.get(`${selectedCard?.id}${'abcdef'[choice]}`)),
+        label: choiceLabel(choice),
+        caption: choiceLabel(choice),
+      };
+    });
+    pickChooseOption = (index) => pickChoice(choiceOptions[index]);
   } else if (skillModal) {
     chooseTitle = `${skillPick?.name}: choose a minion to bring back`;
-    chooseOptions = skillOptions.map((o) => ({
-      card: o.cardId ? activeCard(byId.get(o.cardId)) : undefined,
-      label: o.label,
-      caption: `${o.keyword === 'BUBBLE' ? 'with Bubble' : 'with Guard'}${o.from && o.from !== me ? ' · from the enemy' : ''}`,
-    }));
+    chooseOptions = skillOptions.map((option) => {
+      return {
+        card: option.cardId ? activeCard(byId.get(option.cardId)) : undefined,
+        label: option.label,
+        caption: `${option.keyword === 'BUBBLE' ? 'with Bubble' : 'with Guard'}${option.from && option.from !== me ? ' · from the enemy' : ''}`,
+      };
+    });
     pickChooseOption = pickSkillOption;
   } else if (lab?.choosePreview) {
     chooseTitle = `${previewCard?.name ?? 'Sample'}: choose one`;
-    chooseOptions = ['a', 'b'].map((k, c) => ({
-      card: activeCard(byId.get(`${previewCard?.id}${k}`)),
-      label: `Option ${c + 1}`,
-      caption: `Option ${c + 1}`,
-    }));
+    chooseOptions = ['a', 'b'].map((key, choice) => {
+      return {
+        card: activeCard(byId.get(`${previewCard?.id}${key}`)),
+        label: `Option ${choice + 1}`,
+        caption: `Option ${choice + 1}`,
+      };
+    });
   }
 
   /**
@@ -3170,43 +2470,53 @@ export const PlayBoard = ({
    * selects the card, so the same drop zones, targets and arrow show as for a
    * click; dropping plays it exactly as a click would.
    */
-  const dropOnTarget = (t: TargetRef) => ({
-    onDragOver: (e: React.DragEvent) => {
-      if (!isAimable(t)) return;
-      e.preventDefault();
-      // same target: no re-render per dragover event
-      setHover((h) => (h && targetKey(h) === targetKey(t) ? h : t));
-    },
-    onDragLeave: () => setHover(null),
-    onDrop: (e: React.DragEvent) => {
-      if (!isAimable(t)) return;
-      e.preventDefault();
-      e.stopPropagation(); // the play area behind it must not treat this drop as its own
-      if (dragIndex !== null) dropChoiceCard({ target: t });
-      else clickTarget(t);
-      setHover(null);
-    },
-  });
+  const dropOnTarget = (dropTarget: TargetRef) => {
+    return {
+      onDragOver: (dragEvent: React.DragEvent) => {
+        if (!isAimable(dropTarget)) return;
+        dragEvent.preventDefault();
+        // same target: no re-render per dragover event
+        setHover((hovered) => {
+          return hovered && targetKey(hovered) === targetKey(dropTarget)
+            ? hovered
+            : dropTarget;
+        });
+      },
+      onDragLeave: () => setHover(null),
+      onDrop: (event: React.DragEvent) => {
+        if (!isAimable(dropTarget)) return;
+        event.preventDefault();
+        // The play area behind it must not treat this drop as its own.
+        event.stopPropagation();
+        if (dragIndex !== null) dropChoiceCard({ target: dropTarget });
+        else clickTarget(dropTarget);
+        setHover(null);
+      },
+    };
+  };
 
   /**
    * Drag an attacker (your minion or hero) onto an enemy: it is selected for
    * the drag, exactly like a click.
    */
-  const dragFrom = (sel: Selection) => ({
-    draggable: true,
-    onDragStart: (e: React.DragEvent) => {
-      e.dataTransfer.setData('text/plain', 'attack');
-      e.dataTransfer.effectAllowed = 'move';
-      setDragging(true);
-      if (blankDragImage) e.dataTransfer.setDragImage(blankDragImage, 0, 0);
-      setTimeout(() => setSelection(sel), 0);
-    },
-    onDragEnd: () => {
-      setDragging(false);
-      setSelection(null);
-      setHover(null);
-    },
-  });
+  const dragFrom = (sel: Selection) => {
+    return {
+      draggable: true,
+      onDragStart: (event: React.DragEvent) => {
+        event.dataTransfer.setData('text/plain', 'attack');
+        event.dataTransfer.effectAllowed = 'move';
+        setBodyDraggingClass(true);
+        if (blankDragImage)
+          event.dataTransfer.setDragImage(blankDragImage, 0, 0);
+        setTimeout(() => setSelection(sel), 0);
+      },
+      onDragEnd: () => {
+        setBodyDraggingClass(false);
+        setSelection(null);
+        setHover(null);
+      },
+    };
+  };
 
   /**
    * The oval height of every board minion, set on both rows (the CSS reads
@@ -3216,114 +2526,133 @@ export const PlayBoard = ({
     ['--m-h' as string]: `${minionOvalHeight(boardWidth)}px`,
   } as React.CSSProperties;
 
-  const renderMinion = (owner: PlayerId, m: MinionInstance) => {
-    const card = byId.get(m.cardId);
+  const renderMinion = (owner: PlayerId, targetMinion: MinionInstance) => {
+    const card = byId.get(targetMinion.cardId);
     const selected =
-      selection?.kind === 'minion' && selection.id === m.instanceId;
-    const aim = isAimable({ kind: 'minion', instanceId: m.instanceId });
+      selection?.kind === 'minion' && selection.id === targetMinion.instanceId;
+    const aim = isAimable({
+      kind: 'minion',
+      instanceId: targetMinion.instanceId,
+    });
     const sick =
-      m.playedOnTurn === state.turn && !m.keywords.rush && owner === me;
+      targetMinion.playedOnTurn === state.turn &&
+      !targetMinion.keywords.rush &&
+      owner === me;
 
     return (
       <MinionTip
-        key={m.instanceId}
+        key={targetMinion.instanceId}
         card={card}
-        m={m}
-        nodeRef={track(`m${m.instanceId}`)}
-        quiet={!!selection && selection.kind !== 'hand'} // no tooltips while an attack or skill is being aimed
-        onMouseEnter={() =>
-          setHover({ kind: 'minion', instanceId: m.instanceId })
-        }
+        m={targetMinion}
+        nodeRef={track(`m${targetMinion.instanceId}`)}
+        // No tooltips while an attack or skill is being aimed.
+        quiet={!!selection && selection.kind !== 'hand'}
+        onMouseEnter={() => {
+          setHover({ kind: 'minion', instanceId: targetMinion.instanceId });
+        }}
         onMouseLeave={() => setHover(null)}
         // Right-click shows the card in the collection's big view (while
         // something is selected, right-click cancels it instead).
-        onContextMenu={(e: React.MouseEvent) => {
+        onContextMenu={(event: React.MouseEvent) => {
           if (hasSelection || !card) return;
-          e.preventDefault();
+          event.preventDefault();
           setInspect(card);
         }}
-        {...dropOnTarget({ kind: 'minion', instanceId: m.instanceId })}
-        {...(!over && owner === me && canAttack(m)
-          ? dragFrom({ kind: 'minion', id: m.instanceId })
+        {...dropOnTarget({
+          kind: 'minion',
+          instanceId: targetMinion.instanceId,
+        })}
+        {...(!over && owner === me && canAttack(targetMinion)
+          ? dragFrom({ kind: 'minion', id: targetMinion.instanceId })
           : {})}
         className={cx(
           minionStyles.slot,
-          owner === me && canAttack(m) ? minionStyles.ready : '',
+          owner === me && canAttack(targetMinion) ? minionStyles.ready : '',
           selected ? minionStyles.selected : '',
-          owner === me && boostIds.includes(m.instanceId)
+          owner === me && boostIds.includes(targetMinion.instanceId)
             ? minionStyles.boostPreview
             : '',
           aim ? minionStyles.aim : '',
-          aim && hover?.kind === 'minion' && hover.instanceId === m.instanceId
+          aim &&
+            hover?.kind === 'minion' &&
+            hover.instanceId === targetMinion.instanceId
             ? minionStyles.aimHover
             : '',
         )}
-        onClick={() => clickMinion(owner, m)}
+        onClick={() => clickMinion(owner, targetMinion)}
       >
         <MinionFace
           card={card}
-          m={m}
+          m={targetMinion}
           turn={state.turn}
           sick={sick}
-          doomed={doomed.has(m.instanceId)}
+          doomed={doomed.has(targetMinion.instanceId)}
         />
       </MinionTip>
     );
   };
 
-  const renderGhost = (g: Ghost) => (
-    <div
-      key={`dead${g.key}`}
-      data-gap
-      aria-hidden="true"
-      className={cx(minionStyles.slot, minionStyles.dying)}
-      ref={track(`g${g.key}`)}
-      style={{ animationDelay: `${g.delay}ms` }}
-    >
-      <MinionFace
-        card={byId.get(g.m.cardId)}
-        m={g.m}
-        turn={state.turn}
-        sick={false}
-      />
-    </div>
-  );
+  const renderGhost = (game: Ghost) => {
+    return (
+      <div
+        key={`dead${game.key}`}
+        data-gap
+        aria-hidden="true"
+        className={cx(minionStyles.slot, minionStyles.dying)}
+        ref={track(`g${game.key}`)}
+        style={{ animationDelay: `${game.delay}ms` }}
+      >
+        <MinionFace
+          card={byId.get(game.m.cardId)}
+          m={game.m}
+          turn={state.turn}
+          sick={false}
+        />
+      </div>
+    );
+  };
 
   const renderHero = (owner: PlayerId, isMe: boolean) => {
-    const p = state.players[owner];
-    const shownWeapon = p.weapon ?? heldWeapons[owner];
+    const ownerState = state.players[owner];
+    const shownWeapon = ownerState.weapon ?? heldWeapons[owner];
     const weapon = shownWeapon && byId.get(shownWeapon.cardId);
     const aim = isAimable({ kind: 'hero', player: owner });
-    const isAi = mode === 'ai' && owner === AI_PLAYER;
-    const hero = p.hero && getHero(p.hero.id);
+    const isAi = mode === 'ai' && owner === playBoardConfig.AI_PLAYER;
+    const hero = ownerState.hero && getHero(ownerState.hero.id);
     const liveSkills = hero
-      ? hero.skills.map((s) => skillFor(p.hero, s.index) ?? s)
+      ? hero.skills.map((side) => skillFor(ownerState.hero, side.index) ?? side)
       : [];
 
-    const skillRow = hero && p.hero && (
+    const skillRow = hero && ownerState.hero && (
       <HeroSkills
         heroName={hero.name}
         selected={selection?.kind === 'skill' && isMe ? selection.index : null}
         interactive={isMe && !over && myTurn}
-        nodeRef={(i) => track(`s${owner}-${i}`)}
+        nodeRef={(index) => track(`s${owner}-${index}`)}
         onPick={pickSkill}
-        skills={liveSkills.map((s) => ({
-          index: s.index,
-          icon: skillIconSrc(hero.id, s),
-          name: s.name,
-          cost: s.cost,
-          text: s.text,
-          usable:
-            isMe &&
-            actions.some((a) => a.type === 'HeroSkill' && a.skill === s.index),
-          cooldownLeft: p.hero!.cooldowns[s.index] ?? 0,
-          spent: !!p.hero!.spent[s.index],
-          targeted: !!s.target,
-        }))}
+        skills={liveSkills.map((side) => {
+          return {
+            index: side.index,
+            icon: skillIconSrc(hero.id, side),
+            name: side.name,
+            cost: side.cost,
+            text: side.text,
+            usable:
+              isMe &&
+              actions.some((action) => {
+                return (
+                  action.type === 'HeroSkill' && action.skill === side.index
+                );
+              }),
+            cooldownLeft: ownerState.hero!.cooldowns[side.index] ?? 0,
+            spent: !!ownerState.hero!.spent[side.index],
+            targeted: !!side.target,
+          };
+        })}
       />
     );
 
-    if (figUi && hero && p.hero) {
+    if (figUi && hero && ownerState.hero) {
       const HeroView = heroType === 'ring' ? HeroRing : HeroFigure;
       return (
         <div
@@ -3336,26 +2665,26 @@ export const PlayBoard = ({
           <HeroView
             tune={ringTune}
             mystery={
-              p.mystery
+              ownerState.mystery
                 ? owner === viewer
                   ? {
-                      cardId: p.mystery.cardId,
-                      name: `${byId.get(p.mystery.cardId)?.name} (${mysteryCategory(p.mystery.cardId, byId)})`,
-                      tip: plain(byId.get(p.mystery.cardId)?.text),
+                      cardId: ownerState.mystery.cardId,
+                      name: `${byId.get(ownerState.mystery.cardId)?.name} (${mysteryCategory(ownerState.mystery.cardId, byId)})`,
+                      tip: plain(byId.get(ownerState.mystery.cardId)?.text),
                     }
                   : {
-                      name: `Mystery (${mysteryCategory(p.mystery.cardId, byId)})`,
+                      name: `Mystery (${mysteryCategory(ownerState.mystery.cardId, byId)})`,
                       tip: MYSTERY_HINT[
-                        getCardDef(byId.get(p.mystery.cardId)!)?.mystery
-                          ?.category ?? 'attack'
+                        getCardDef(byId.get(ownerState.mystery.cardId)!)
+                          ?.mystery?.category ?? 'attack'
                       ],
                     }
                 : undefined
             }
             heroId={hero.id}
             name={hero.name}
-            health={p.health}
-            armor={p.armor}
+            health={ownerState.health}
+            armor={ownerState.armor}
             weapon={
               weapon && shownWeapon
                 ? {
@@ -3374,34 +2703,36 @@ export const PlayBoard = ({
             team={owner === '0' ? 'green' : 'red'}
             active={owner === state.activePlayer && !over}
             rootRef={track(`h${owner}`)}
-            skillRef={(i) => track(`s${owner}-${i}`)}
+            skillRef={(index) => track(`s${owner}-${index}`)}
             onSkill={pickSkill}
             aim={aim}
             aimHover={hover?.kind === 'hero' && hover.player === owner}
             selected={selection?.kind === 'hero' && isMe}
             canAct={isMe && heroCanSwing}
-            skills={liveSkills.map((s) => {
-              const cooldownLeft = p.hero!.cooldowns[s.index] ?? 0;
-              const spent = !!p.hero!.spent[s.index];
+            skills={liveSkills.map((side) => {
+              const cooldownLeft = ownerState.hero!.cooldowns[side.index] ?? 0;
+              const spent = !!ownerState.hero!.spent[side.index];
               return {
-                name: s.name,
-                cost: s.cost,
-                text: s.text,
+                name: side.name,
+                cost: side.cost,
+                text: side.text,
                 usable:
                   isMe &&
                   !over &&
                   myTurn &&
-                  actions.some(
-                    (a) => a.type === 'HeroSkill' && a.skill === s.index,
-                  ),
+                  actions.some((action) => {
+                    return (
+                      action.type === 'HeroSkill' && action.skill === side.index
+                    );
+                  }),
                 cooldownLeft,
                 spent,
                 selected:
                   selection?.kind === 'skill' &&
                   isMe &&
-                  selection.index === s.index,
-                targeted: !!s.target,
-                artCardId: s.artCardId,
+                  selection.index === side.index,
+                targeted: !!side.target,
+                artCardId: side.artCardId,
               };
             })}
             dom={{
@@ -3433,30 +2764,30 @@ export const PlayBoard = ({
             : ''
         }
         active={owner === state.activePlayer && !over}
-        health={p.health}
-        armor={p.armor}
-        energy={p.energy}
-        overcharge={p.overcharge}
+        health={ownerState.health}
+        armor={ownerState.armor}
+        energy={ownerState.energy}
+        overcharge={ownerState.overcharge}
         mystery={
-          p.mystery
+          ownerState.mystery
             ? owner === viewer
-              ? `${byId.get(p.mystery.cardId)?.name} (${mysteryCategory(p.mystery.cardId, byId)})`
-              : `Mystery (${mysteryCategory(p.mystery.cardId, byId)})`
+              ? `${byId.get(ownerState.mystery.cardId)?.name} (${mysteryCategory(ownerState.mystery.cardId, byId)})`
+              : `Mystery (${mysteryCategory(ownerState.mystery.cardId, byId)})`
             : undefined
         }
         mysteryTip={
-          p.mystery
+          ownerState.mystery
             ? owner === viewer
-              ? plain(byId.get(p.mystery.cardId)?.text)
+              ? plain(byId.get(ownerState.mystery.cardId)?.text)
               : MYSTERY_HINT[
-                  getCardDef(byId.get(p.mystery.cardId)!)?.mystery?.category ??
-                    'attack'
+                  getCardDef(byId.get(ownerState.mystery.cardId)!)?.mystery
+                    ?.category ?? 'attack'
                 ]
             : undefined
         }
         mysteryTipBelow={owner !== viewer}
-        deck={p.deck.length}
-        hand={p.hand.length}
+        deck={ownerState.deck.length}
+        hand={ownerState.hand.length}
         weapon={
           weapon && shownWeapon
             ? {
@@ -3468,8 +2799,8 @@ export const PlayBoard = ({
         }
         showTitles={a11y}
         weaponDisabled={
-          p.heroDisabledOnTurn !== undefined &&
-          p.heroDisabledOnTurn >= state.turn
+          ownerState.heroDisabledOnTurn !== undefined &&
+          ownerState.heroDisabledOnTurn >= state.turn
         }
         avatarRef={track(`h${owner}`)}
         aim={aim}
@@ -3518,7 +2849,12 @@ export const PlayBoard = ({
         );
 
   const baseNow = handBase(boardWidth);
-  const zoomNow = handZoom(handWidth, handCount, HAND_CARD_WIDTH, baseNow);
+  const zoomNow = handZoom(
+    handWidth,
+    handCount,
+    playBoardConfig.HAND_CARD_WIDTH,
+    baseNow,
+  );
 
   const renderHandCard = (
     card: Card | undefined,
@@ -3526,7 +2862,7 @@ export const PlayBoard = ({
     instanceId: number,
   ) => {
     const playable = actions.some(
-      (a) => a.type === 'PlayCard' && a.handIndex === index,
+      (action) => action.type === 'PlayCard' && action.handIndex === index,
     );
 
     const selected = selection?.kind === 'hand' && selection.index === index;
@@ -3535,9 +2871,11 @@ export const PlayBoard = ({
      * "Choose one" cards are dragged without selecting (selecting opens the
      * dialog); the drop opens it, then the pick plays it there.
      */
-    const isChoice = actions.some((a) => {
+    const isChoice = actions.some((action) => {
       return (
-        a.type === 'PlayCard' && a.handIndex === index && a.choice !== undefined
+        action.type === 'PlayCard' &&
+        action.handIndex === index &&
+        action.choice !== undefined
       );
     });
 
@@ -3545,7 +2883,7 @@ export const PlayBoard = ({
     const fanVars = {
       ['--fan-rot' as string]: `${fanRotation(index, handCount)}deg`,
       ['--fan-drop' as string]: `${fanDrop(index, handCount)}px`,
-      ['--fan-x' as string]: `${fanX(index, handCount, HAND_CARD_WIDTH)}px`,
+      ['--fan-x' as string]: `${fanX(index, handCount, playBoardConfig.HAND_CARD_WIDTH)}px`,
       ['--fan-i' as string]: index - (handCount - 1) / 2,
       ['--fan-t' as string]:
         Math.abs(index - (handCount - 1) / 2) /
@@ -3573,23 +2911,25 @@ export const PlayBoard = ({
      */
     const doubleClick = () => {
       if (over || !playable) return;
-      const plays = actions.filter(
-        (x): x is PlayAction => x.type === 'PlayCard' && x.handIndex === index,
-      );
+      const plays = actions.filter((other): other is PlayAction => {
+        return other.type === 'PlayCard' && other.handIndex === index;
+      });
 
-      const placed = plays.filter((x) => {
+      const placed = plays.filter((other) => {
         return (
           card?.type === 'minion' &&
-          x.boardIndex !== undefined &&
-          !x.target &&
-          x.choice === undefined
+          other.boardIndex !== undefined &&
+          !other.target &&
+          other.choice === undefined
         );
       });
 
       if (placed.length > 0) {
         dispatch(
-          placed.reduce((x, y) => {
-            return (y.boardIndex ?? 0) > (x.boardIndex ?? 0) ? y : x;
+          placed.reduce((other, offsetY) => {
+            return (offsetY.boardIndex ?? 0) > (other.boardIndex ?? 0)
+              ? offsetY
+              : other;
           }),
         );
 
@@ -3601,12 +2941,12 @@ export const PlayBoard = ({
         card?.type === 'spell' ||
         card?.type === 'item' ||
         card?.type === 'weapon';
-      const global = plays.filter((x) => {
+      const global = plays.filter((other) => {
         return (
           isCastable &&
-          x.boardIndex === undefined &&
-          !x.target &&
-          x.choice === undefined
+          other.boardIndex === undefined &&
+          !other.target &&
+          other.choice === undefined
         );
       });
 
@@ -3618,10 +2958,11 @@ export const PlayBoard = ({
       setSelection({ kind: 'hand', index });
     };
 
-    const dragStart = (e: React.DragEvent) => {
-      e.dataTransfer.setData('text/plain', String(index)); // Firefox needs data to start a drag
-      e.dataTransfer.effectAllowed = 'move';
-      setDragging(true);
+    const dragStart = (event: React.DragEvent) => {
+      // Firefox needs data to start a drag.
+      event.dataTransfer.setData('text/plain', String(index));
+      event.dataTransfer.effectAllowed = 'move';
+      setBodyDraggingClass(true);
       underHand.current = null;
       stopStepping();
       hoverRef.current = null;
@@ -3638,25 +2979,30 @@ export const PlayBoard = ({
       const aimsAtTarget =
         !!blankDragImage &&
         !isChoice &&
-        actions.some((a) => {
-          return a.type === 'PlayCard' && a.handIndex === index && a.target;
+        actions.some((action) => {
+          return (
+            action.type === 'PlayCard' &&
+            action.handIndex === index &&
+            action.target
+          );
         });
 
       if (aimsAtTarget) {
-        e.dataTransfer.setDragImage(blankDragImage!, 0, 0);
+        event.dataTransfer.setDragImage(blankDragImage!, 0, 0);
       } else {
         // The browser's own drag image is always semi-transparent, so hide it
         // and draw an opaque ghost that follows the pointer.
-        if (blankDragImage) e.dataTransfer.setDragImage(blankDragImage, 0, 0);
+        if (blankDragImage)
+          event.dataTransfer.setDragImage(blankDragImage, 0, 0);
         activeGhost?.stop();
         // The ghost copies the card, not the hover slot that was grabbed.
         activeGhost = startDragGhost(
           (nodes.current.get(`c${index}`) as HTMLElement | undefined) ??
-            (e.currentTarget as HTMLElement),
-          HAND_CARD_WIDTH,
-          HAND_CARD_WIDTH * 1.4,
-          e.clientX,
-          e.clientY,
+            (event.currentTarget as HTMLElement),
+          playBoardConfig.HAND_CARD_WIDTH,
+          playBoardConfig.HAND_CARD_WIDTH * 1.4,
+          event.clientX,
+          event.clientY,
         );
       }
 
@@ -3674,7 +3020,7 @@ export const PlayBoard = ({
     };
 
     const dragEnd = () => {
-      setDragging(false);
+      setBodyDraggingClass(false);
       activeGhost?.stop();
       clearDraggedHandWhenLanded(setDraggedHand);
       activeGhost = null;
@@ -3703,7 +3049,7 @@ export const PlayBoard = ({
         stopStepping();
         applyHover(null);
         cancelCardHover();
-      }, HOVER_RELEASE_MS);
+      }, playBoardConfig.HOVER_RELEASE_MS);
     };
 
     const cardEl = (
@@ -3730,7 +3076,7 @@ export const PlayBoard = ({
         {card && (
           <CardFace
             card={card}
-            width={HAND_CARD_WIDTH}
+            width={playBoardConfig.HAND_CARD_WIDTH}
             isFlowOn={
               playable &&
               (isComboOn(state.players[viewer]) || !!lab?.flowPreview) &&
@@ -3767,9 +3113,9 @@ export const PlayBoard = ({
         // Right-click shows the card in the collection's big view, playable
         // or not (while something is selected, right-click cancels it
         // instead).
-        onContextMenu={(e: React.MouseEvent) => {
+        onContextMenu={(event: React.MouseEvent) => {
           if (hasSelection || !card) return;
-          e.preventDefault();
+          event.preventDefault();
           setInspect(card);
         }}
         onDoubleClick={doubleClick}
@@ -3843,7 +3189,11 @@ export const PlayBoard = ({
             </marker>
           </defs>
           <path
-            d={targetLinePath(foeFrom, foeTo, TARGET_LINE_STYLE)}
+            d={targetLinePath(
+              foeFrom,
+              foeTo,
+              playBoardConfig.TARGET_LINE_STYLE,
+            )}
             fill="none"
             stroke="#ff6b6b"
             strokeWidth={4}
@@ -3980,58 +3330,78 @@ export const PlayBoard = ({
           data-ui-sfx
           onClick={() => setPicker(null)}
         >
-          <Panel className={styles.modal} onClick={(e) => e.stopPropagation()}>
+          <Panel
+            className={styles.modal}
+            onClick={(event) => event.stopPropagation()}
+          >
             <h3>New game: choose decks</h3>
-            {(['0', '1'] as PlayerId[]).map((p) => {
+            {(['0', '1'] as PlayerId[]).map((player) => {
               const savedDecks =
-                mode === 'ai' && p === AI_PLAYER ? [] : loadDecks(byId);
+                mode === 'ai' && player === playBoardConfig.AI_PLAYER
+                  ? []
+                  : loadDecks(byId);
               const options = deckOptions(savedDecks);
               /** The hero a picked saved deck brings with it, if it has one. */
-              const deckHero = (value: string) =>
-                savedDecks.find((d) => `saved:${d.id}` === value)?.hero;
+              const deckHero = (value: string) => {
+                const saved = savedDecks.find((deck) => {
+                  return `saved:${deck.id}` === value;
+                });
+
+                return saved?.hero;
+              };
               const picked =
-                options.find((o) => o.value === picker[p]) ?? options[0];
+                options.find((option) => option.value === picker[player]) ??
+                options[0];
               return (
-                <label key={p} className={styles.deckPick}>
-                  <span>{label(p)}</span>
+                <label key={player} className={styles.deckPick}>
+                  <span>{label(player)}</span>
                   <Select
                     value={picked.value}
-                    aria-label={`${label(p)} deck`}
-                    onChange={(e) =>
-                      setPicker({ ...picker, [p]: e.target.value })
-                    }
+                    aria-label={`${label(player)} deck`}
+                    onChange={(event) => {
+                      setPicker({ ...picker, [player]: event.target.value });
+                    }}
                   >
-                    {options.map((o) => (
-                      <option key={o.value} value={o.value}>
-                        {o.label}
-                      </option>
-                    ))}
+                    {options.map((entry) => {
+                      return (
+                        <option key={entry.value} value={entry.value}>
+                          {entry.label}
+                        </option>
+                      );
+                    })}
                   </Select>
                   <small>{picked.plan ?? ' '}</small>
                   <Select
-                    aria-label={`${label(p)} hero`}
+                    aria-label={`${label(player)} hero`}
                     disabled={!!deckHero(picked.value)}
                     title={
                       deckHero(picked.value)
                         ? 'This deck chooses its own hero (set in the deck builder)'
                         : undefined
                     }
-                    value={deckHero(picked.value) ?? heroPicker[p]}
-                    onChange={(e) =>
-                      setHeroPicker({ ...heroPicker, [p]: e.target.value })
-                    }
+                    value={deckHero(picked.value) ?? heroPicker[player]}
+                    onChange={(event) => {
+                      return setHeroPicker({
+                        ...heroPicker,
+                        [player]: event.target.value,
+                      });
+                    }}
                   >
-                    {heroOptions().map((o) => (
-                      <option key={o.value} value={o.value}>
-                        Hero: {o.label}
-                      </option>
-                    ))}
+                    {heroOptions().map((entry) => {
+                      return (
+                        <option key={entry.value} value={entry.value}>
+                          Hero: {entry.label}
+                        </option>
+                      );
+                    })}
                   </Select>
                   <small>
-                    {heroOptions().find(
-                      (o) =>
-                        o.value === (deckHero(picked.value) ?? heroPicker[p]),
-                    )?.plan ?? ' '}
+                    {heroOptions().find((option) => {
+                      return (
+                        option.value ===
+                        (deckHero(picked.value) ?? heroPicker[player])
+                      );
+                    })?.plan ?? ' '}
                   </small>
                 </label>
               );
@@ -4067,18 +3437,22 @@ export const PlayBoard = ({
       <div
         ref={tableRef}
         className={styles.table}
-        onClick={(e) => playFromArea(e, 'table')}
-        onMouseMove={(e) => areaZone && setAreaHot(aboveBar(e.clientY))}
+        onClick={(event) => playFromArea(event, 'table')}
+        onMouseMove={(event) => areaZone && setAreaHot(aboveBar(event.clientY))}
         onMouseLeave={() => setAreaHot(false)}
-        onDragOverCapture={(e) => areaZone && setAreaHot(aboveBar(e.clientY))} // capture: a target under the pointer may stop the event
-        onDragOver={(e) =>
-          areaZone && aboveBar(e.clientY) && e.preventDefault()
-        }
-        onDrop={(e) => {
-          if (!areaZone || e.defaultPrevented || !aboveBar(e.clientY)) return;
-          e.preventDefault();
+        // Capture: a target under the pointer may stop the event.
+        onDragOverCapture={(event) => {
+          return areaZone && setAreaHot(aboveBar(event.clientY));
+        }}
+        onDragOver={(event) => {
+          return areaZone && aboveBar(event.clientY) && event.preventDefault();
+        }}
+        onDrop={(event) => {
+          if (!areaZone || event.defaultPrevented || !aboveBar(event.clientY))
+            return;
+          event.preventDefault();
           if (dragIndex !== null) dropChoiceCard({});
-          else playFromArea(e, 'table', true);
+          else playFromArea(event, 'table', true);
         }}
       >
         <EnergyBar
@@ -4105,32 +3479,39 @@ export const PlayBoard = ({
         )}
         <section className={cx(styles.side, styles.top)}>
           <div className={styles.backs}>
-            {state.players[foe].hand.map((_, i, all) => (
-              <div
-                key={i}
-                style={{
-                  ['--back-rot' as string]: `${-fanRotation(i, all.length)}deg`,
-                  ['--back-rise' as string]: fanDrop(i, all.length) * 0.4,
-                }}
-                className={cx(
-                  styles.cardBack,
-                  foeAim?.action.type === 'PlayCard' &&
-                    foeAim.action.handIndex === i
-                    ? styles.backPicked
-                    : '',
-                )}
-              />
-            ))}
+            {state.players[foe].hand.map((_, index, all) => {
+              return (
+                <div
+                  key={index}
+                  style={{
+                    ['--back-rot' as string]: `${-fanRotation(index, all.length)}deg`,
+                    ['--back-rise' as string]: fanDrop(index, all.length) * 0.4,
+                  }}
+                  className={cx(
+                    styles.cardBack,
+                    foeAim?.action.type === 'PlayCard' &&
+                      foeAim.action.handIndex === index
+                      ? styles.backPicked
+                      : '',
+                  )}
+                />
+              );
+            })}
           </div>
           {renderHero(foe, false)}
         </section>
 
         <div
-          className={cx(styles.center, isPortraitForced() && styles.centerPortrait)}
+          className={cx(
+            styles.center,
+            isPortraitForced() && styles.centerPortrait,
+          )}
         >
           <div className={styles.row} style={minionRowStyle}>
             {withGhosts(
-              state.players[foe].board.map((m) => renderMinion(foe, m)),
+              state.players[foe].board.map((minion) => {
+                return renderMinion(foe, minion);
+              }),
               ghosts,
               foe,
               renderGhost,
@@ -4211,41 +3592,50 @@ export const PlayBoard = ({
                 overlayPreview === 'minion-hot' ? styles.zoneHot : '',
               )}
               style={minionRowStyle}
-              onClick={(e) => playFromArea(e, 'board')}
-              onMouseMove={(e) =>
-                boardZone && setHoverGap(gapAt(e.currentTarget, e.clientX))
-              }
-              onMouseLeave={() => setHoverGap(null)}
-              onDragOver={(e) => {
-                if (!boardZone) return;
-                e.preventDefault();
-                setHoverGap(gapAt(e.currentTarget, e.clientX));
+              onClick={(event) => playFromArea(event, 'board')}
+              onMouseMove={(event) => {
+                return (
+                  boardZone &&
+                  setHoverGap(gapAt(event.currentTarget, event.clientX))
+                );
               }}
-              onDragLeave={(e) => {
-                if (!e.currentTarget.contains(e.relatedTarget as Node | null))
+              onMouseLeave={() => setHoverGap(null)}
+              onDragOver={(event) => {
+                if (!boardZone) return;
+                event.preventDefault();
+                setHoverGap(gapAt(event.currentTarget, event.clientX));
+              }}
+              onDragLeave={(event) => {
+                if (
+                  !event.currentTarget.contains(
+                    event.relatedTarget as Node | null,
+                  )
+                )
                   setHoverGap(null);
               }}
-              onDrop={(e) => {
+              onDrop={(event) => {
                 if (!boardZone) return;
-                e.preventDefault();
+                event.preventDefault();
                 if (dragIndex !== null) {
-                  e.stopPropagation();
+                  event.stopPropagation();
                   dropChoiceCard({
-                    boardIndex: gapAt(e.currentTarget, e.clientX),
+                    boardIndex: gapAt(event.currentTarget, event.clientX),
                   });
-                } else playFromArea(e, 'board', true);
+                } else playFromArea(event, 'board', true);
                 setHoverGap(null);
               }}
             >
               {withGhosts(
-                myBoard.map((m, i) => (
-                  <Fragment key={m.instanceId}>
-                    {gapMarker === i && (
-                      <div data-gap className={styles.gapSpacer} />
-                    )}
-                    {renderMinion(me, m)}
-                  </Fragment>
-                )),
+                myBoard.map((minion, index) => {
+                  return (
+                    <Fragment key={minion.instanceId}>
+                      {gapMarker === index && (
+                        <div data-gap className={styles.gapSpacer} />
+                      )}
+                      {renderMinion(me, minion)}
+                    </Fragment>
+                  );
+                }),
                 ghosts,
                 me,
                 renderGhost,
@@ -4332,23 +3722,25 @@ export const PlayBoard = ({
 
           {a11y && (
             <div className={styles.controls}>
-              {untargetedPlays.map((a, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  className={styles.primary}
-                  onClick={() => dispatch(a)}
-                >
-                  Play {selectedCard?.name}
-                  {a.type === 'PlayCard' &&
-                  a.boardIndex !== undefined &&
-                  state.players[me].board.length > 0
-                    ? a.boardIndex === 0
-                      ? ' (far left)'
-                      : ' (far right)'
-                    : ''}
-                </button>
-              ))}
+              {untargetedPlays.map((action, index) => {
+                return (
+                  <button
+                    key={index}
+                    type="button"
+                    className={styles.primary}
+                    onClick={() => dispatch(action)}
+                  >
+                    Play {selectedCard?.name}
+                    {action.type === 'PlayCard' &&
+                    action.boardIndex !== undefined &&
+                    state.players[me].board.length > 0
+                      ? action.boardIndex === 0
+                        ? ' (far left)'
+                        : ' (far right)'
+                      : ''}
+                  </button>
+                );
+              })}
             </div>
           )}
         </section>
@@ -4371,16 +3763,18 @@ export const PlayBoard = ({
         >
           {deckRows(
             startDecks[me],
-            state.players[me].deck.map((c) => c.cardId),
+            state.players[me].deck.map((card) => card.cardId),
             byId,
-          ).map((r) => (
-            <DeckRowView
-              key={r.id}
-              row={r}
-              card={byId.get(r.id)}
-              hoverDelayMs={deckTune.hoverDelay}
-            />
-          ))}
+          ).map((result) => {
+            return (
+              <DeckRowView
+                key={result.id}
+                row={result}
+                card={byId.get(result.id)}
+                hoverDelayMs={deckTune.hoverDelay}
+              />
+            );
+          })}
         </div>
       </aside>
 
@@ -4419,26 +3813,28 @@ export const PlayBoard = ({
         <div
           className={styles.logLines}
           ref={logRef}
-          onScroll={(e) => {
-            const el = e.currentTarget;
+          onScroll={(event) => {
+            const el = event.currentTarget;
             logPinned.current =
               el.scrollHeight - el.scrollTop - el.clientHeight < 24;
           }}
         >
-          {logBlocks.map((block, i) => (
-            <Fragment key={i}>
-              {renderLogBlock(
-                block,
-                {
-                  colors: sideColors,
-                  myName: profile.name,
-                  onInspect: setInspect,
-                  trigger: logCardTrigger,
-                },
-                i === firstTurnBlock,
-              )}
-            </Fragment>
-          ))}
+          {logBlocks.map((block, index) => {
+            return (
+              <Fragment key={index}>
+                {renderLogBlock(
+                  block,
+                  {
+                    colors: sideColors,
+                    myName: profile.name,
+                    onInspect: setInspect,
+                    trigger: logCardTrigger,
+                  },
+                  index === firstTurnBlock,
+                )}
+              </Fragment>
+            );
+          })}
         </div>
       </aside>
     </main>

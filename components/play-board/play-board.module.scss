@@ -157,6 +157,17 @@ $z-layers: (
   gap: 1.2cqw;
   position: relative;
   z-index: 2;
+
+  // The strip is above the hero bars, and the heroes' rings overlap it, so
+  // only the minions, the middle bar and your own side (a drop zone) take
+  // clicks; the rest lets them through to the heroes underneath.
+  pointer-events: none;
+}
+
+.center > .row > *,
+.center > .middle,
+.center > .side {
+  pointer-events: auto;
 }
 
 // Phone held upright only: room above the enemy board for the hero.

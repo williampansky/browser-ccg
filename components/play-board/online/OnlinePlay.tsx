@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
 import {
   createSeededRng,
-  loadHsCards,
   playablePool,
   primePool,
   withHeroTokens,
@@ -30,21 +29,21 @@ import {
   resolveHero,
   saveHeroChoices,
 } from '../hero-choice';
-import { PlayBoard } from '../PlayBoard';
-import { OnlineClient, rehydrate } from './online-client';
-import { loadVsBot, saveVsBot } from './online-prefs';
+import { baseById, cards } from '../setup';
+import { cx } from '../../../utils';
 import { forSeat } from './seat-flip';
+import { loadVsBot, saveVsBot } from './online-prefs';
+import { OnlineClient, rehydrate } from './online-client';
+import { PlayBoard } from '../PlayBoard';
 import {
   loadPortraitPref,
   savePortraitPref,
   useIsPhone,
 } from '../use-is-phone';
+import styles from './online.module.scss';
 import type { ClientStatus } from './online-client';
 import type { OnlineGame, OnlineUpdate } from './types';
-import styles from './online.module.scss';
-import { cx } from '../../../utils';
 
-const { cards, byId: baseById } = loadHsCards();
 const byId = withHeroTokens(baseById);
 const pool = playablePool(cards);
 const prime = primePool(cards);

@@ -7,6 +7,11 @@ What changed, newest first. Written from the git history; `git log` has the deta
 - **Upright phone layout checkbox:** on a phone-sized screen the `/play` lobby shows "Upright phone layout (experimental)", off by default and saved in localStorage. Ticking it turns on the portrait layout and hand tray without the URL param (`isPortraitForced`). The installed app's manifest is unchanged.
 - **Portrait phone hand (`HandTray`):** with `?device=phone-portrait` the fanned hand is a face-up stack with a count. One tap opens a tray (a row of the whole hand, scrolling sideways), tapping a card shows it large in the centre with Back and Play (Play uses the double-click flow: a minion goes far right, an unaimed spell casts, anything else is selected to aim). The rotate prompt stays off on that URL so it can be seen. Desktop and landscape are unchanged. Looked at in a headless browser at 390 x 780; not yet tried on a real phone or with an aimed spell.
 
+## 2026-12-01
+
+- **PRIME_039 Lumencap (5/4, On Play: heal your hero for 5):** now named, with art and artist credit; the definition already existed. Version 0.4.0.
+- **PRIME_053 Glimmermoth (2/2, "Your first minion each turn costs 1 less"):** new playable card with a definition and art. A cost mod can now carry a `when` condition (`CostMod.when`, read in `rules/cost.ts`), and each player remembers the turn they last played a minion from hand (`lastMinionPlayedOnTurn`, set in `play-card.ts`); the discount applies while that is not the current turn, so Glimmermoth does not discount itself. Test in `batch-f.test.ts`. Version 0.3.0.
+
 ## 2026-11-29
 
 - **Relative layout, step 6 (tiers and the phone viewport hack retired):** the board no longer sets a wide viewport tag on a phone and scaling the page down (`phone-viewport.ts`, `PhoneFit`), and the medium/small layout tiers (`PLAY_LAYOUT_TIERS`, `@media` block, the lab's size switch and phone preview, `npm run board -- --tier=`) are gone: one saved layout (`PLAY_LAYOUT`) that scales with the table. A phone held upright still gets the "turn sideways" prompt (`RotatePrompt`), and `data-phone` still switches the log and deck to popups. The small tier's old knob values (tuned for the 1650 px scaled page) were dropped, so the phone look needs a pass on a real phone; tests and tsc pass, not yet looked at in a browser.
