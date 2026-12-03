@@ -41,8 +41,8 @@ you read or edit something in it; if you start from somewhere else (a page, a sc
 - **There is a playable hot-seat board at `/play/local`** (`components/play-board/`): one browser tab, both
   players, the active player at the bottom. It runs on the new engine with the real CORE cards the
   engine fully supports (`playablePool` in `engine/decks.ts`: every CORE card). It defaults to playing against a greedy AI (`engine/bots/greedy-bot.ts`: tries each legal move, scores the result, one move ahead; Player 2); the menu switches it to the random bot (`random-bot.ts`) or to hot-seat. Online play is `/play`. "Choose one" cards show option buttons before aiming (not yet
-  clicked through in a browser, only covered by engine tests). there is no boardgame.io adapter (the
-  old `game/` stub was removed; online play uses the custom server instead). The new engine is being built in `engine/` (see `ENGINE-DESIGN.md`). Slices 1-6 of
+  clicked through in a browser, only covered by engine tests). there is no boardgame.io (removed 2026-12-03,
+  see CHANGELOG; online play uses the custom server). The new engine is being built in `engine/` (see `ENGINE-DESIGN.md`). Slices 1-6 of
   its build order are done and tested: card model and loader (`engine/cards/`), state and turn flow,
   minions and combat, spells and `legalTargets`, keywords, triggers/On Play effects/`legalActions`, and
   weapons/armor/items. After the slices, every CORE card got a definition (Batches A-C: simple effects,
@@ -152,8 +152,7 @@ The author is **playtesting `/play`** and gives feedback in `PLAYTEST_NOTES.md`;
 ## Layout
 
 - `pages/` - Next routes. `pages/api/` serves cards/users.
-- `engine/` - the new Hearthstone-style rules engine (plain TypeScript, no React or boardgame.io
-  in the core). `engine/cards/` loads `data/` into normalised cards. Tests in `__tests__/`.
+- `engine/` - the new Hearthstone-style rules engine (plain TypeScript, no React in the core). `engine/cards/` loads `data/` into normalised cards. Tests in `__tests__/`.
 - `components/game-components/` - `Card`, `Minion`, `Avatar` (the rest of the old board UI was
   removed). `components/site-components/` - non-game UI.
 - `features/` - Redux Toolkit slices (store in `store.ts`). `hooks/`, `utils/`, `enums/`, `types/`.

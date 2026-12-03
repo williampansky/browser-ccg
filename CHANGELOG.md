@@ -2,6 +2,10 @@
 
 What changed, newest first. Written from the git history; `git log` has the detail.
 
+## 2026-12-03
+
+- **Removed `boardgame.io` and `bgio-effects` (legacy note):** boardgame.io was the framework of the earlier repos and of this one before the engine rewrite. It has been unused since online play moved to the custom `ws` server, so the dependency, its three leftover imports (`Ctx` in the card modal, `PlayerID` in `types/player.interface.ts`) and the dev-overlay workaround for its socket error in `_app.tsx` are gone. `immer` was only installed through it, so it is now a direct dependency. The `game/` adapter that `ENGINE-DESIGN.md` mentions was never built and will not be.
+
 ## 2026-12-02
 
 - **Upright phone layout checkbox:** on a phone-sized screen the `/play` lobby shows "Upright phone layout (experimental)", off by default and saved in localStorage. Ticking it turns on the portrait layout and hand tray without the URL param (`isPortraitForced`). The installed app's manifest is unchanged.

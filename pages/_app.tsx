@@ -20,31 +20,8 @@ import useConfigCssVariables from '../hooks/useConfigCssVariables';
  *   https://github.com/vercel/next.js/discussions/13387#discussioncomment-101564
  */
 export const noOverlayWorkaroundScript = `
-  function isGame() {
-    var hrefIsGame = window.location.href.includes("/play");
-    if (hrefIsGame) return true;
-    return false;
-  }
-
-  function isFromBgioSocket(message, source) {
-    var msgString = "Cannot read properties of null (reading 'payload')";
-    var stackString = "boardgame.io/dist/esm/socketio";
-
-    if (message === msgString && source.includes(stackString)) return true;
-    return false;
-  }
-
   window.addEventListener('error', function(event) {
     event.stopImmediatePropagation();
-  });
-  
-  window.addEventListener('unhandledrejection', function(event) {
-    var message = event && event.reason && event.reason.message;
-    var stack = event && event.reason && event.reason.stack;
-
-    if (isGame() && isFromBgioSocket(message, stack)) {
-      event.stopImmediatePropagation();
-    }
   });
 `;
 

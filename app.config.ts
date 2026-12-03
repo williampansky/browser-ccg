@@ -156,7 +156,7 @@ export const siteConfig: SiteConfig = {
   longName: 'Browser-CCG',
   pages: sitePages,
   footerButtons: footerButtons,
-  version: '0.5.0',
+  version: '0.5.1',
   disableRightClick: true,
 };
 

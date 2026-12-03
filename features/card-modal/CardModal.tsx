@@ -1,4 +1,3 @@
-import { Ctx } from 'boardgame.io';
 import React, { ReactElement, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Card, CardPowerStream, GameState } from '../../types';
