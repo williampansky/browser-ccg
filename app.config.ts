@@ -3,7 +3,7 @@ import type { AppConfig, GameConfig, Pages, SiteConfig } from './types';
 export const gameConfig: GameConfig = {
   cardCounts: {
     core: 136,
-    prime: 277,
+    prime: 278,
     entourage: 67,
     game: 1,
   },
