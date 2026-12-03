@@ -329,3 +329,18 @@ describe('minion deaths and auras', () => {
     expect(stats(play(s).state, '0').map((x) => x[0])).toEqual([3, 1, 3, 2]);
   });
 });
+
+describe('PRIME_280', () => {
+  it('PRIME_280 deals 2 to every enemy minion and spares your own', () => {
+    const s = setup('PRIME_280', {
+      mine: [[1, 5]],
+      theirs: [
+        [1, 9],
+        [1, 2],
+      ],
+    });
+    const r = play(s).state;
+    expect(stats(r, '1').map((x) => x[1])).toEqual([7]);
+    expect(stats(r, '0').map((x) => x[1])).toEqual([5]);
+  });
+});

@@ -4360,6 +4360,24 @@
     "active": false
   },
   {
+    "id": "PRIME_280",
+    "name": "Radiant Upheaval",
+    "set": "%SET_003%",
+    "type": "%TYPE_SPELL%",
+    "rarity": "%RARITY_COMMON%",
+    "cardClass": "0 %CLASS_CRUSADER%",
+    "cost": 4,
+    "text": "Deal %NUM1% damage to your enemy's minions",
+    "mechanics": [
+      "%DAMAGE%",
+      "%AOE%"
+    ],
+    "numberPrimary": 2,
+    "playContext": "%DAMAGE%",
+    "availability": "STARTER",
+    "active": true
+  },
+  {
     "id": "PRIME_035",
     "name": "Mad Slayer",
     "set": "%SET_003%",

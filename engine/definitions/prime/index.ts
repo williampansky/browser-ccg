@@ -9,6 +9,7 @@ import prime029 from './prime-029';
 import prime034 from './prime-034';
 import prime038 from './prime-038';
 import prime039 from './prime-039';
+import prime280 from './prime-280';
 import prime055 from './prime-055';
 import prime061 from './prime-061';
 import prime062 from './prime-062';
@@ -261,6 +262,7 @@ export const primeDefinitions: Definition[] = [
   prime034,
   prime038,
   prime039,
+  prime280,
   prime055,
   prime061,
   prime062,
