@@ -81,7 +81,7 @@ $end-turn-disabled-look: (
 // One look per colour: its three pictures, then its text and outline. Declared
 // before the base rule, so the colour wins on equal specificity.
 @each $colour, $look in $end-turn-looks {
-  .pngButton[data-color='#{$colour}'] {
+  .pngButton[data-color='#{"" + $colour}'] {
     --end-turn-text: #{map.get($look, text)};
     --end-turn-stroke: #{map.get($look, stroke)};
     background: transparent

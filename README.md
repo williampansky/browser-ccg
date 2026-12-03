@@ -68,8 +68,8 @@ this repository may have. Please don't copy, redistribute or reuse the images.
 - A deploy restarts the server, which ends every game in progress and empties the matchmaking queue (state is in memory).
 - Bump the version for each deploy with `npm run semver:patch` (or `:minor`, `:major`); it shows as "v0.1.x alpha" in the
   lobby and the board menu.
-- `swcMinify` is off in `next.config.js` because Next 12's SWC minifier broke the spell effects in production builds
-  (CHANGELOG 2026-11-26). Revisit when Next is upgraded.
+- Next 12's SWC minifier broke the spell effects in production builds (CHANGELOG 2026-11-26), so `swcMinify` was off.
+  Next 15 minifies with SWC always: check the effects in a production build.
 - The Render settings are in `render.yaml` (`ALLOWED_ORIGINS` is the two bccg.io hosts, so a socket from any other site,
   including `localhost`, is refused by the live server).
 

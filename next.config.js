@@ -8,12 +8,10 @@ const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
   productionBrowserSourceMaps: true,
   reactStrictMode: true,
+  // A stray yarn.lock in the parent folder made Next guess the wrong root.
+  outputFileTracingRoot: __dirname,
   // The version shown in the UI (`VersionLabel`), read from package.json.
   env: { NEXT_PUBLIC_APP_VERSION: version },
-  // Next's SWC minifier (12.3) broke the Pixi spell effects in the production
-  // build: the spot effect's fills came out solid instead of faint (dev and a
-  // Terser build were right). Terser is the safe choice until Next is upgraded.
-  swcMinify: false,
 };
 
 module.exports = withSvgr(nextConfig);

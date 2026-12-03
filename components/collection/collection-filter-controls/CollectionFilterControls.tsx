@@ -272,11 +272,11 @@ export const CollectionFilterControls = ({
         </div>
 
         <div className={styles.links}>
-          <Link href="/deckbuilder">
-            <a className={styles.link}>Deck builder</a>
+          <Link href="/deckbuilder" className={styles.link}>
+            Deck builder
           </Link>
-          <Link href="/heroes">
-            <a className={styles.link}>Heroes</a>
+          <Link href="/heroes" className={styles.link}>
+            Heroes
           </Link>
           {canClear && (
             <div className={styles.clearButton}>
