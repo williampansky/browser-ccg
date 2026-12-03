@@ -1360,7 +1360,7 @@
     "cost": 5,
     "attack": 4,
     "health": 4,
-    "text": "%SUMMON% a 2/2<br />\nMinotaur Recruit",
+    "text": "%SUMMON% a 2/2 clone",
     "mechanics": [
       "%ON_PLAY%",
       "%SUMMON%"
