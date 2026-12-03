@@ -153,7 +153,7 @@ The author is **playtesting `/play`** and gives feedback in `PLAYTEST_NOTES.md`;
 
 - `pages/` - Next routes. `pages/api/` serves cards.
 - `engine/` - the new Hearthstone-style rules engine (plain TypeScript, no React in the core). `engine/cards/` loads `data/` into normalised cards. Tests in `__tests__/`.
-- `components/site-components/` - non-game UI. `hooks/`, `utils/` (only `cx` and a few helpers), `enums/`, `types/`.
+- `components/site-components/` - non-game UI. `hooks/`, `utils/` (only `cx` and a few helpers), `types/`.
   There is no Redux store any more.
 - `app.config.ts` - site pages/nav config plus `gameConfig.numerics` (deck/hand sizes, energy).
 
@@ -169,7 +169,7 @@ The author is **playtesting `/play`** and gives feedback in `PLAYTEST_NOTES.md`;
 
 ## Conventions
 
-- TypeScript. Types live in `types/`, enums in `enums/`; both have an `index.ts` barrel.
+- TypeScript. Site types live in `types/` (barrel `index.ts`); engine types live in `engine/`.
 - **Formatting is Prettier** (`.prettierrc`: 80 columns, single quotes, `trailingComma: all`, `arrowParens: always`). A
   PostToolUse hook in `.claude/settings.json` runs `prettier --write` on every ts/tsx/js/scss file Claude edits;
   `yarn format` / `yarn format:check` run it over the repo. `data/`, `public/`, `balance/` and all `*.json` are ignored (see

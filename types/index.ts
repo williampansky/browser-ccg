@@ -1,4 +1,3 @@
-
 export type {
   AppConfig,
   GameConfig,
@@ -7,15 +6,3 @@ export type {
   Pages,
   SiteConfig,
 } from './app-config.interface';
-
-export type {
-  Card,
-  CardBase,
-  CardId,
-  CardPowerStream,
-  Deck,
-  Decks,
-} from './card.interface';
-
-export type { Mechanic } from './mechanic.interface';
-
