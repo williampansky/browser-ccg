@@ -3002,6 +3002,7 @@
   },
   {
     "id": "PRIME_085",
+    "name": "Blood-Core Behemoth",
     "set": "%SET_003%",
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_REMARKABLE%",
@@ -3014,7 +3015,10 @@
       "%EVENT%"
     ],
     "availability": "COLLECTIBLE",
-    "active": true
+    "active": true,
+    "artistName": "a-ravlik",
+    "artistUrl": "https://graphicriver.net/user/a-ravlik",
+    "artStatus": "FINAL"
   },
   {
     "id": "PRIME_046",
@@ -3215,7 +3219,6 @@
   },
   {
     "id": "PRIME_271",
-    "name": "Pit Overlord",
     "set": "%SET_003%",
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_MYTHIC%",
@@ -3234,10 +3237,7 @@
     "availability": "REWARD",
     "active": true,
     "elite": true,
-    "entourage": "PRIME_271a",
-    "artistName": "a-ravlik",
-    "artistUrl": "https://graphicriver.net/user/a-ravlik",
-    "artStatus": "FINAL"
+    "entourage": "PRIME_271a"
   },
   {
     "id": "PRIME_213",
