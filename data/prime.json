@@ -4756,7 +4756,7 @@
   },
   {
     "id": "PRIME_048",
-    "name": "Invoked Shaman",
+    "name": "Pale Invertress",
     "set": "%SET_003%",
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_SUPERIOR%",
@@ -4767,7 +4767,9 @@
     "text": "Swap a minion's Attack and<br>\nHealth; it is %DISABLE%d",
     "mechanics": [
       "%ON_PLAY%",
-      "%SET_VALUE%"
+      "%TARGET%",
+      "%SET_VALUE%",
+      "%DISABLE%"
     ],
     "playType": "TARGETED",
     "playContext": "%SET_VALUE%",
