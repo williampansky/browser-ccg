@@ -4,6 +4,7 @@ What changed, newest first. Written from the git history; `git log` has the deta
 
 ## 2026-12-02
 
+- **Upright phone layout checkbox:** on a phone-sized screen the `/play` lobby shows "Upright phone layout (experimental)", off by default and saved in localStorage. Ticking it turns on the portrait layout and hand tray without the URL param (`isPortraitForced`). The installed app's manifest is unchanged.
 - **Portrait phone hand (`HandTray`):** with `?device=phone-portrait` the fanned hand is a face-up stack with a count. One tap opens a tray (a row of the whole hand, scrolling sideways), tapping a card shows it large in the centre with Back and Play (Play uses the double-click flow: a minion goes far right, an unaimed spell casts, anything else is selected to aim). The rotate prompt stays off on that URL so it can be seen. Desktop and landscape are unchanged. Looked at in a headless browser at 390 x 780; not yet tried on a real phone or with an aimed spell.
 
 ## 2026-11-29

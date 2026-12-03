@@ -34,7 +34,11 @@ import { PlayBoard } from '../PlayBoard';
 import { OnlineClient, rehydrate } from './online-client';
 import { loadVsBot, saveVsBot } from './online-prefs';
 import { forSeat } from './seat-flip';
-import { useIsPhone } from '../use-is-phone';
+import {
+  loadPortraitPref,
+  savePortraitPref,
+  useIsPhone,
+} from '../use-is-phone';
 import type { ClientStatus } from './online-client';
 import type { OnlineGame, OnlineUpdate } from './types';
 import styles from './online.module.scss';
@@ -92,6 +96,7 @@ export const OnlinePlay = () => {
   const [deckChoice, setDeckChoice] = useState('random-all');
   const [heroChoice, setHeroChoice] = useState('random');
   const [vsBot, setVsBot] = useState(false);
+  const [isPortraitOn, setIsPortraitOn] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const client = useRef<OnlineClient | null>(null);
   const lastDeck = useRef<string[]>([]);
@@ -112,6 +117,7 @@ export const OnlinePlay = () => {
     setDeckChoice(loadChoices()[SLOT]);
     setHeroChoice(loadHeroChoices()[SLOT]);
     setVsBot(loadVsBot());
+    setIsPortraitOn(loadPortraitPref());
   }, []);
 
   const onMessage = useCallback((message: ServerMessage) => {
@@ -323,6 +329,19 @@ export const OnlinePlay = () => {
         >
           Skip the queue: play against a bot
         </Checkbox>
+        {isPhone && (
+          <Checkbox
+            checked={isPortraitOn}
+            className={styles.skipCheckbox}
+            disabled={isQueued}
+            onChange={(isOn) => {
+              setIsPortraitOn(isOn);
+              savePortraitPref(isOn);
+            }}
+          >
+            Upright phone layout (experimental)
+          </Checkbox>
+        )}
         {error && (
           <p role="alert" className={styles.error}>
             {ERROR_TEXT[error] ?? `Could not queue (${error}).`}

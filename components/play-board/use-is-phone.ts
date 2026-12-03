@@ -12,11 +12,39 @@ export const PHONE_PARAM = 'device';
 /** `?device=phone-portrait` pretends to be a phone held upright. */
 export const PORTRAIT_DEVICE = 'phone-portrait';
 
-/** Whether the URL asks for the upright phone layout (the lab's portrait sizes). */
-export const isPortraitForced = (): boolean =>
-  typeof window !== 'undefined' &&
+const PORTRAIT_KEY = 'ccg-portrait-phone';
+
+/** Whether the player ticked the lobby's upright phone layout box. */
+export const loadPortraitPref = (): boolean => {
+  try {
+    return window.localStorage.getItem(PORTRAIT_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+
+export const savePortraitPref = (isOn: boolean): void => {
+  try {
+    window.localStorage.setItem(PORTRAIT_KEY, isOn ? '1' : '0');
+  } catch {
+    /* storage blocked: the choice is just not remembered */
+  }
+};
+
+const isPortraitUrl = (): boolean =>
   new URLSearchParams(window.location.search).get(PHONE_PARAM) ===
-    PORTRAIT_DEVICE;
+  PORTRAIT_DEVICE;
+
+/**
+ * Whether the upright phone layout is on: the URL asks for it (the lab's
+ * portrait sizes), or a phone has the lobby box ticked.
+ */
+export const isPortraitForced = (): boolean => {
+  if (typeof window === 'undefined') return false;
+  if (isPortraitUrl()) return true;
+
+  return loadPortraitPref() && isPhoneScreen();
+};
 
 export const isPhoneScreen = (): boolean => {
   const { width, height } = window.screen;
