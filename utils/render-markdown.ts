@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { marked } from 'marked';
 
-const REPO = 'https://github.com/williampansky/browser-ccg/blob/hs-rebuild/';
+const REPO = 'https://github.com/williampansky/browser-ccg/blob/main/';
 
 /**
  * Reads a markdown file from the repo root and returns HTML. Server only (use
