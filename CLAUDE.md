@@ -72,8 +72,8 @@ you read or edit something in it; if you start from somewhere else (a page, a sc
   reserved for when the author calls the game done, so stay on 0.x until then. Commit the bump with the work.
   `next.config.js` passes it to the build and `VersionLabel` shows it.
   (0.2.0 was the last bump, 2026-11-29; the 2026-11-30 attack/phone fixes shipped without one.)
-- `swcMinify: false` in `next.config.js` is deliberate (the SWC minifier broke spell effects in production; CHANGELOG
-  2026-11-26). Look at a production build, not just dev, when you change effects code.
+- Next 15 always minifies with SWC (the `swcMinify: false` workaround for Next 12 is gone). The Next 12 minifier broke spell
+  effects in production (CHANGELOG 2026-11-26): look at a production build, not just dev, when you change effects code.
 - `ALLOWED_ORIGINS` on the live server lists only the bccg.io hosts, so `localhost` pages cannot reach it; test online play
   against `yarn server:dev`.
 - **CI is still the last roadmap item**; the checks above are run by hand before merging.

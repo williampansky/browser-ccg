@@ -1,6 +1,6 @@
 {
   "name": "browser-ccg",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "private": true,
   "engines": {
     "node": ">=18"
@@ -46,12 +46,12 @@
     "magic.css": "^1.4.8",
     "marked": "^4.3.0",
     "mathjs": "^11.2.1",
-    "next": "^12.3.2",
+    "next": "15.5.29",
     "next-svgr": "^0.0.2",
     "pixelfx": "https://codeload.github.com/patch-gg/pixelfx/tar.gz/5294518ce7c72e48b6100a744596e0acf57f2826",
     "pixi.js": "^7.4.3",
-    "react": "^17.0.2",
-    "react-dom": "^17.0.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
     "react-icons": "^4.6.0",
     "react-scripts": "5.0.1",
     "react-select": "^5.6.1",

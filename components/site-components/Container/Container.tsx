@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { Fragment, ReactNode } from 'react';
 import { siteConfig } from '../../../app.config';
