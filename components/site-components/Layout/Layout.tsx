@@ -1,8 +1,7 @@
 import React, { Fragment, ReactNode } from 'react';
-import { useSelector } from 'react-redux';
 import Head from 'next/head';
 
-import type { RootState } from '../../../store';
+import { useAddressBarSize } from '../../../hooks';
 import { Footer } from '../Footer';
 import { Header } from '../Header';
 
@@ -13,7 +12,7 @@ type Props = {
 };
 
 export const Layout = ({ children, title, description }: Props) => {
-  const abSize = useSelector(({ addressBarSize }: RootState) => addressBarSize);
+  const abSize = useAddressBarSize();
 
   return (
     <Fragment>

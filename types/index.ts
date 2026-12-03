@@ -1,4 +1,3 @@
-export type { Account } from './account.interface';
 
 export type {
   AppConfig,

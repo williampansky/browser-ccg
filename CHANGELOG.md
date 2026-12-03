@@ -4,6 +4,7 @@ What changed, newest first. Written from the git history; `git log` has the deta
 
 ## 2026-12-03
 
+- **Removed the last zone-game leftovers:** the `/cards` page, `pages/api/users` and `tempUsers.ts`, the old card detail modal, `components/game-components/` (`Card`, `Minion`), the Redux store (`features/`, `store.ts`, `Dispatcher`, and the `@reduxjs/toolkit` and `react-redux` dependencies), `types/account.interface.ts`, and the `utils/` helpers for the old card shape. `Layout` now reads the address bar size from its hook directly. All are still at tag `snap-style-v0`.
 - **Removed `boardgame.io` and `bgio-effects` (legacy note):** boardgame.io was the framework of the earlier repos and of this one before the engine rewrite. It has been unused since online play moved to the custom `ws` server, so the dependency, its three leftover imports (`Ctx` in the card modal, `PlayerID` in `types/player.interface.ts`) and the dev-overlay workaround for its socket error in `_app.tsx` are gone. `immer` was only installed through it, so it is now a direct dependency. The `game/` adapter that `ENGINE-DESIGN.md` mentions was never built and will not be.
 
 ## 2026-12-02
