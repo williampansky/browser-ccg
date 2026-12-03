@@ -64,6 +64,7 @@ import {
   handSink as computeHandSink,
   handZoom,
 } from './hand-fan';
+import { isPortraitForced } from './use-is-phone';
 import { applyDebugSetup, DebugSetup } from './debug-setup';
 import { nukeHero } from './nuke-hero';
 import { CardFace } from './CardFace';
@@ -107,6 +108,7 @@ import {
   saveChoices,
   savedDeckHero,
 } from './deck-choice';
+import { HandTray } from './HandTray';
 import { HeroBar } from './HeroBar';
 import { HeroFigure, HeroRing } from './HeroVariants';
 import { parseRingTune } from './ring-tune';
@@ -2998,7 +3000,8 @@ export const PlayBoard = ({
     ((untargetedPlays.length > 0 && placedPlays.length === 0) ||
       ((dragLoose || dragChoice) && !dragPlaced) ||
       overlayPreview?.startsWith('spell')) &&
-    !over;
+    !over &&
+    !isPortraitForced();
 
   const dropChoiceCard = (ctx: { boardIndex?: number; target?: TargetRef }) => {
     if (dragIndex === null) return;
@@ -3594,7 +3597,10 @@ export const PlayBoard = ({
       }
 
       // A spell or item that needs no aim (a global one) is cast at once.
-      const isCastable = card?.type === 'spell' || card?.type === 'item';
+      const isCastable =
+        card?.type === 'spell' ||
+        card?.type === 'item' ||
+        card?.type === 'weapon';
       const global = plays.filter((x) => {
         return (
           isCastable &&
@@ -3773,7 +3779,7 @@ export const PlayBoard = ({
       />
     );
 
-    return { cardEl, hitEl };
+    return { cardEl, hitEl, play: doubleClick };
   };
 
   /**
@@ -4119,7 +4125,9 @@ export const PlayBoard = ({
           {renderHero(foe, false)}
         </section>
 
-        <div className={styles.center}>
+        <div
+          className={cx(styles.center, isPortraitForced() && styles.centerPortrait)}
+        >
           <div className={styles.row} style={minionRowStyle}>
             {withGhosts(
               state.players[foe].board.map((m) => renderMinion(foe, m)),
@@ -4251,30 +4259,76 @@ export const PlayBoard = ({
 
         <section ref={bottomRef} className={cx(styles.side, styles.bottom)}>
           {renderHero(me, true)}
-          <div
-            className={cx(styles.row, styles.hand)}
-            ref={handRef}
-            data-count={handCount}
-            style={{
-              ['--hand-base' as string]: baseNow,
-              ['--hand-zoom' as string]: zoomNow,
-              ['--hand-sink' as string]: `${handSink}px`,
-            }}
-          >
-            {(() => {
-              const rendered = state.players[me].hand.map((c, i) =>
-                renderHandCard(byId.get(c.cardId), i, c.instanceId),
-              );
-              return (
-                <>
-                  {rendered.map((r) => r.cardEl)}
-                  <div className={styles.handHits}>
-                    {rendered.map((r) => r.hitEl)}
-                  </div>
-                </>
-              );
-            })()}
-          </div>
+          {isPortraitForced() ? (
+            <HandTray
+              cards={state.players[me].hand.flatMap((c, i) => {
+                const card = byId.get(c.cardId);
+                if (!card) return [];
+
+                return [
+                  {
+                    card,
+                    cost: effectiveCost(
+                      state,
+                      viewer,
+                      card,
+                      byId,
+                      getCardDef,
+                      c.costDelta ?? 0,
+                    ),
+                    isPlayable: actions.some(
+                      (a) => a.type === 'PlayCard' && a.handIndex === i,
+                    ),
+                  },
+                ];
+              })}
+              isOver={over}
+              spellDamage={mySpellDamage}
+              onPlay={(index) => {
+                // A minion is selected so you pick its spot on the board.
+                const handCard = byId.get(state.players[me].hand[index].cardId);
+
+                if (handCard?.type === 'minion') {
+                  setSelection({ kind: 'hand', index });
+
+                  return;
+                }
+
+                const { play } = renderHandCard(
+                  byId.get(state.players[me].hand[index].cardId),
+                  index,
+                  state.players[me].hand[index].instanceId,
+                );
+
+                play();
+              }}
+            />
+          ) : (
+            <div
+              className={cx(styles.row, styles.hand)}
+              ref={handRef}
+              data-count={handCount}
+              style={{
+                ['--hand-base' as string]: baseNow,
+                ['--hand-zoom' as string]: zoomNow,
+                ['--hand-sink' as string]: `${handSink}px`,
+              }}
+            >
+              {(() => {
+                const rendered = state.players[me].hand.map((c, i) =>
+                  renderHandCard(byId.get(c.cardId), i, c.instanceId),
+                );
+                return (
+                  <>
+                    {rendered.map((r) => r.cardEl)}
+                    <div className={styles.handHits}>
+                      {rendered.map((r) => r.hitEl)}
+                    </div>
+                  </>
+                );
+              })()}
+            </div>
+          )}
 
           {a11y && (
             <div className={styles.controls}>
@@ -4342,10 +4396,26 @@ export const PlayBoard = ({
       </div>
 
       <aside
-        className={cx(styles.log, sidePanel === 'log' && styles.popupOpen)}
+        className={cx(
+          styles.log,
+          sidePanel === 'log' && styles.popupOpen,
+          isPortraitForced() && styles.logPortrait,
+        )}
         ref={logPanel}
       >
-        <h2>Log</h2>
+        <header className={styles.logHeader}>
+          <h2>Log</h2>
+          {isPortraitForced() && (
+            <button
+              aria-label="Close log"
+              className={styles.logClose}
+              type="button"
+              onClick={() => setSidePanel(null)}
+            >
+              ×
+            </button>
+          )}
+        </header>
         <div
           className={styles.logLines}
           ref={logRef}

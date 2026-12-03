@@ -91,6 +91,10 @@ export const SLIDER_MAX = {
   lgy: 2000,
   ldx: 2000,
   ldy: 2000,
+  // Portrait hand stack
+  lts: 3,
+  ltx: 2000,
+  lty: 2000,
   // Energy bar
   les: 3,
   lex: 1500,
@@ -1125,6 +1129,32 @@ export const NUMS: Num[] = [
     min: -SLIDER_MAX.ldy,
     max: SLIDER_MAX.ldy,
     css: CSS_FNS.ldy,
+    read: () => 0,
+  },
+  // The portrait hand stack (only on ?device=phone-portrait).
+  {
+    key: 'lts',
+    label: 'Portrait hand stack scale (x)',
+    min: 0.5,
+    max: SLIDER_MAX.lts,
+    step: 0.05,
+    css: CSS_FNS.lts,
+    read: () => 1,
+  },
+  {
+    key: 'ltx',
+    label: 'Portrait hand stack X offset (0.1% of table width)',
+    min: -SLIDER_MAX.ltx,
+    max: SLIDER_MAX.ltx,
+    css: CSS_FNS.ltx,
+    read: () => 0,
+  },
+  {
+    key: 'lty',
+    label: 'Portrait hand stack Y offset (0.1% of table width)',
+    min: -SLIDER_MAX.lty,
+    max: SLIDER_MAX.lty,
+    css: CSS_FNS.lty,
     read: () => 0,
   },
   // The energy bar: scale and an X / Y offset from where /play puts it (just

@@ -151,3 +151,8 @@ $end-turn-disabled-look: (
     background-image: url('/images/board-assets/end-turn-button/gray.png');
   }
 }
+
+// Phone held upright only (`?device=phone-portrait`).
+.portrait {
+  transform: scale(0.8);
+}

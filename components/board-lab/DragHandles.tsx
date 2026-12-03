@@ -1,7 +1,7 @@
 import type { ParsedUrlQuery } from 'querystring';
 import { useEffect, useRef, useState } from 'react';
 
-import { BAR, CLS } from '../play-board/layout-css';
+import { BAR, CLS, TRAY_STACK } from '../play-board/layout-css';
 import { one } from './lab-model';
 import { labLayout } from './lab-layout';
 
@@ -63,6 +63,14 @@ const TARGETS: Target[] = [
     widthKey: 'lhw1',
     xKey: 'lhx1',
     yKey: 'lhy1',
+  },
+  {
+    id: 'handStack',
+    label: 'Portrait hand stack',
+    selector: TRAY_STACK,
+    scaleKey: 'lts',
+    xKey: 'ltx',
+    yKey: 'lty',
   },
   {
     id: 'energy',

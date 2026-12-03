@@ -1,0 +1,126 @@
+// The portrait-phone hand: a face-up stack, a sideways tray, a large view.
+$stack-width: 110px;
+$modal-layer: 1000; // above the board's overlays (see the z map in play-board)
+
+.stack {
+  position: relative;
+  z-index: 11; // above the hero ring (up to 10 on hover) so its glow stays behind
+  display: block;
+  width: $stack-width;
+  aspect-ratio: 1 / 1.4;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.4;
+  }
+}
+
+.peek {
+  position: absolute;
+  inset: 0;
+}
+
+.peek {
+  transform: translate(calc(var(--peek) * 10px), calc(var(--peek) * -4px))
+    rotate(calc(var(--peek) * 4deg));
+  filter: brightness(calc(1 - var(--peek) * 0.1));
+  animation: stack-in 0.3s ease-out;
+}
+
+// A newly drawn card lands on top of the stack from above.
+@keyframes stack-in {
+  from {
+    opacity: 0;
+    transform: translateY(-80px) scale(1.2);
+  }
+}
+
+.count {
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  min-width: 1.6rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  background: #000c;
+  color: #fff;
+  font-weight: bold;
+  text-align: center;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: $modal-layer;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: var(--ui-backdrop, #000a);
+}
+
+.tray {
+  padding: 0.5rem 0 1rem;
+  background: var(--ui-backdrop, #000a);
+  color: #fff;
+  position: relative;
+  z-index: $modal-layer + 1;
+}
+
+.trayHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1rem 0.5rem;
+}
+
+.close {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 1.4rem;
+}
+
+// Overflow-x: the row is wider than the screen and scrolls, one card per snap.
+.row {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+
+.rowCard {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  scroll-snap-align: center;
+
+  &[data-playable='false'] {
+    filter: grayscale(0.6) brightness(0.75);
+  }
+}
+
+.large {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  background: #000c;
+  z-index: $modal-layer + 2;
+}
+
+.largeButtons {
+  display: flex;
+  gap: 1rem;
+}

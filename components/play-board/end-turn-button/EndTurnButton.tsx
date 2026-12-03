@@ -1,5 +1,8 @@
 import appConfig from '../../../app.config';
+import cx from '../../../utils/cx';
 import { titleIf } from '../accessibility';
+import { isPortraitForced } from '../use-is-phone';
+
 import styles from './end-turn-button.module.scss';
 
 const VARIANT = appConfig.gameConfig.endTurnButtonVariant;
@@ -31,7 +34,10 @@ export const EndTurnButton = ({
 }) => {
   return (
     <button
-      className={VARIANT === 'png' ? styles.pngButton : styles.button}
+      className={cx(
+        VARIANT === 'png' ? styles.pngButton : styles.button,
+        isPortraitForced() && styles.portrait,
+      )}
       data-color={color}
       disabled={disabled}
       onClick={onClick}

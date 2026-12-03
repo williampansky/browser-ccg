@@ -71,6 +71,9 @@ export const SECTION_KEYS: Record<string, string[]> = {
   shadows: SHADOW_KEYS,
   table: ['ls', 'lw', 'lbx', 'lfelt'],
   hands: [
+    'lts',
+    'ltx',
+    'lty',
     'lhw0',
     'lhw1',
     'lhs',

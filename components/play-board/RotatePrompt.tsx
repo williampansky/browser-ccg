@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { CSSProperties, ReactElement } from 'react';
-import { isPhoneScreen } from './use-is-phone';
+import { isPhoneScreen, isPortraitForced } from './use-is-phone';
 
 /** The browser's window size lags these events, so measure after a pause. */
 const SETTLE_MS = 250;
@@ -49,7 +49,8 @@ export const RotatePrompt = (): ReactElement | null => {
     };
   }, []);
 
-  if (!isUpright) return null;
+  // The upright layout (`?device=phone-portrait`) is meant to be seen.
+  if (!isUpright || isPortraitForced()) return null;
 
   return (
     <div role="alert" style={overlay}>

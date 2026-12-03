@@ -159,6 +159,11 @@ $z-layers: (
   z-index: 2;
 }
 
+// Phone held upright only: room above the enemy board for the hero.
+.centerPortrait {
+  margin-top: 6rem;
+}
+
 .side {
   position: relative;
   display: flex;
@@ -603,6 +608,32 @@ $z-layers: (
   h2 {
     margin: 0 0 0.5rem;
   }
+}
+
+.logHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  h2 {
+    margin: 0 0 0.5rem;
+  }
+}
+
+.logClose {
+  margin: 0 0 0.5rem auto;
+  padding: 0 0.5rem;
+  font-size: 1.4rem;
+  line-height: 1.2;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+// Phone held upright only (`?device=phone-portrait`).
+.log.popupOpen.logPortrait {
+  width: min(24rem, calc(100vw - 1rem)) !important;
 }
 
 .logLines {
@@ -1607,7 +1638,8 @@ $po-green: var(--po-c, #5fd16a);
   z-index: z(hero-skills);
   --figW: 17cqw;
   width: 17cqw;
-  z-index: 1;
+  // Above the board strip (.center, 2): a lab layout can move the hero into it.
+  z-index: 3;
 }
 
 // The ring sizes itself (its width comes from the ring tune),

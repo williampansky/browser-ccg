@@ -220,7 +220,7 @@ export const HandsPanel = ({
   pick,
 }: PanelProps) => (
   <>
-    {sliders(['lhw0', 'lhw1', 'lhs'])}
+    {sliders(['lts', 'ltx', 'lty', 'lhw0', 'lhw1', 'lhs'])}
     <div style={groupStyle}>
       <b>Fan</b>
     </div>

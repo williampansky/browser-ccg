@@ -553,6 +553,19 @@
   transition: filter 300ms;
 }
 
+// The root box is bigger than the ring (it holds the sockets), so its empty
+// part must not catch the mouse: only the visible pieces do. Events from them
+// still bubble up to the root's handlers.
+.ring {
+  pointer-events: none;
+}
+
+.ringDisc,
+.ringSock,
+.ringPill {
+  pointer-events: auto;
+}
+
 .active.ring {
   filter: drop-shadow(0 0 12px rgba(255, 214, 120, 0.6))
     drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));

@@ -12,6 +12,8 @@ export const OVAL = '[class*="minion_oval__"]';
 export const MY_FIRST =
   '[class*="play-board_center__"] > section [class*="play-board_row__"] > :first-child';
 export const BAR = '[class*="energy-bar_bar__"]';
+// The portrait phone's face-up hand stack (HandTray).
+export const TRAY_STACK = '[class*="hand-tray_stack__"]';
 export const ORBS = '[class*="energy-bar_orbs__"]';
 
 export const CSS_FNS: Record<string, (v: number) => string> = {
@@ -179,6 +181,10 @@ export const CSS_FNS: Record<string, (v: number) => string> = {
   lgft: (v) => (v ? '' : `${CLS('page')}{--lg-font:system-ui,sans-serif}`),
   ldx: (v) => `${CLS('deckView')}{--lab-x:${v}px}`,
   ldy: (v) => `${CLS('deckView')}{--lab-y:${v}px}`,
+  // The portrait hand stack: scale and an X / Y offset (0.1cqw).
+  lts: (v) => `${TRAY_STACK}{scale:${v} !important}`,
+  ltx: (v) => `${TRAY_STACK}{--lab-x:calc(${v} * 0.1cqw)}`,
+  lty: (v) => `${TRAY_STACK}{--lab-y:calc(${v} * 0.1cqw)}`,
   les: (v) => `${BAR}{scale:${v} !important}`,
   lex: (v) => `${BAR}{--lab-x:calc(${v} * 0.1cqw)}`,
   ley: (v) => `${BAR}{--lab-y:calc(${v} * 0.1cqw)}`,
@@ -1127,7 +1133,32 @@ export const PLAY_LAYOUT_PHONE: Record<string, string> = {
  * "turn your phone sideways" prompt until this is ready to ship.
  */
 export const PLAY_LAYOUT_PORTRAIT: Record<string, string> = {
-  lm: '100',
+  lm: '200',
+  lex: '-1022',
+  ley: '-410',
+  lrx0: '80',
+  lry0: '38',
+  lhx0: '4',
+  lhy0: '-19',
+  les: '1.90',
+  ltx: '282',
+  lty: '1',
+  lts: '1.05',
+  lrx1: '323',
+  lry1: '197',
+  lrs1: '1.95',
+  lhw1: '132',
+  lhx1: '-269',
+  lhy1: '142',
+  lrbb: '300',
+  lrs0: '2.85',
+  lrbt: '162',
+  lcs: '1.4',
+  lcy: '0',
+  lcring: '0',
+  lg: '40',
+  lmdba: 'right',
+  lmdbdx: '46',
 };
 
 /**
@@ -1193,7 +1224,7 @@ export const buildLayoutCss = (
   // Offsets (hero figures and panels) ride on --lab-x / --lab-y so X and Y can
   // be set separately.
   const offsetCss =
-    [CLS('figMe'), CLS('figFoe'), CLS('log'), CLS('deckView'), BAR]
+    [CLS('figMe'), CLS('figFoe'), CLS('log'), CLS('deckView'), BAR, TRAY_STACK]
       .map(
         (s) => `${s}{translate:var(--lab-x,0px) var(--lab-y,0px) !important}`,
       )
