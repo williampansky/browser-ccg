@@ -4,6 +4,8 @@ What changed, newest first. Written from the git history; `git log` has the deta
 
 ## 2026-12-03
 
+- **Cleared transitive Dependabot alerts (security):** refreshed `yarn.lock` entries for `@adobe/css-tools`, `braces`, `picomatch`, `json5`, `immutable`, `@babel/runtime`, `lodash`, `yaml` and `source-map-js`, and added `resolutions` for `postcss` (Next 15.5.29 pins 8.4.31) and `@tootallnate/once` (jsdom pins 1.x). Tests, `tsc` and the build pass.
+
 - **Upgraded Next 12.3 to 15.5.29 and React 17 to 18 (security):** clears the Dependabot criticals on `next` (image optimizer RCE, rewrites SSRF, response injection) and the `ws` alerts. `swcMinify: false` is gone (Next 15 always uses SWC to minify), and the two unused `next/image` imports were removed. Build, `tsc` and the server build pass; `pixel-fx.test.ts` still fails to parse (`pixelfx` is ESM, failed before too). Spell effects need an eye in a production build.
 
 - **Removed the last zone-game leftovers:** the `/cards` page, `pages/api/users` and `tempUsers.ts`, the old card detail modal, `components/game-components/` (`Card`, `Minion`), the Redux store (`features/`, `store.ts`, `Dispatcher`, and the `@reduxjs/toolkit` and `react-redux` dependencies), `types/account.interface.ts`, and the `utils/` helpers for the old card shape. `Layout` now reads the address bar size from its hook directly. All are still at tag `snap-style-v0`.

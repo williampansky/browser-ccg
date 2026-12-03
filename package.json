@@ -1,6 +1,6 @@
 {
   "name": "browser-ccg",
-  "version": "0.5.4",
+  "version": "0.5.5",
   "private": true,
   "engines": {
     "node": ">=18"
@@ -80,5 +80,9 @@
     "sharp": "^0.35.5",
     "ts-jest": "^29.0.3",
     "ts-node": "^10.9.1"
+  },
+  "resolutions": {
+    "postcss": "^8.5.34",
+    "@tootallnate/once": "^3.0.1"
   }
 }
