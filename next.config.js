@@ -8,6 +8,8 @@ const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
   productionBrowserSourceMaps: true,
   reactStrictMode: true,
+  // A stray yarn.lock in the parent folder made Next guess the wrong root.
+  outputFileTracingRoot: __dirname,
   // The version shown in the UI (`VersionLabel`), read from package.json.
   env: { NEXT_PUBLIC_APP_VERSION: version },
 };
