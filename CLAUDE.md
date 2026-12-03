@@ -50,8 +50,8 @@ you read or edit something in it; if you start from somewhere else (a page, a sc
   history); the rule readings I had to choose are in `RULES.md` Appendix B. Still to build: the dedicated random-bot invariant suite (slice 7; a first
   version already runs in `legal-actions.test.ts`).
 - **Markdown pages:** Home renders `README.md`, News renders `ROADMAP.md` and Changelog renders `CHANGELOG.md` (`utils/render-markdown.ts` with `marked` in `getStaticProps`, shown by `MarkdownPage`; relative `.md` links point to GitHub). `/collection` is a browser of every playable card; `/deckbuilder` is separate. The bottom nav (`Footer`) has Home and highlights the current page. Keep `CHANGELOG.md` updated. The repo uses yarn: never leave a `package-lock.json`.
-- The site shell works: home, `collection`, `deckbuilder`, `cards`, `store`, `profile`, `news`,
-  `faq`, `changelog`, plus `pages/api/` for cards/users. The card renderers (`Card`, `Minion`) work.
+- The site shell works: home, `collection`, `deckbuilder`, `store`, `profile`, `news`,
+  `faq`, `changelog`, plus `pages/api/` for cards.
 - `data/*.json` is the Hearthstone-style card data (the old zone-game JSON was deleted from `data/` on 2026-11-12; it is
   at tag `snap-style-v0`). It is pulled from the new Airtable base (see "Airtable" below). `pages/api/cards` now serves the engine's cards from `data/` (it used to 500 on the deleted zone files), but the old site pages
   still expect the zone-game shape, and `utils/` reads
@@ -151,11 +151,10 @@ The author is **playtesting `/play`** and gives feedback in `PLAYTEST_NOTES.md`;
 
 ## Layout
 
-- `pages/` - Next routes. `pages/api/` serves cards/users.
+- `pages/` - Next routes. `pages/api/` serves cards.
 - `engine/` - the new Hearthstone-style rules engine (plain TypeScript, no React in the core). `engine/cards/` loads `data/` into normalised cards. Tests in `__tests__/`.
-- `components/game-components/` - `Card`, `Minion`, `Avatar` (the rest of the old board UI was
-  removed). `components/site-components/` - non-game UI.
-- `features/` - Redux Toolkit slices (store in `store.ts`). `hooks/`, `utils/`, `enums/`, `types/`.
+- `components/site-components/` - non-game UI. `hooks/`, `utils/` (only `cx` and a few helpers), `enums/`, `types/`.
+  There is no Redux store any more.
 - `app.config.ts` - site pages/nav config plus `gameConfig.numerics` (deck/hand sizes, energy).
 
 ## Things worth knowing

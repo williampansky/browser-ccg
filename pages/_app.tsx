@@ -1,14 +1,11 @@
 import '../node_modules/magic.css/dist/magic.min.css';
 import { Fragment, useEffect } from 'react';
-import { Provider } from 'react-redux';
 import Head from 'next/head';
 
 import type { AppProps } from 'next/app';
 
 import '../styles/site.scss';
-import { store } from '../store';
 import { siteConfig } from '../app.config';
-import { Dispatcher } from '../components';
 import { installUiSfx } from '../components/ui-theme/ui-sfx';
 import useAppHeight from '../hooks/useAppHeight';
 import useConfigCssVariables from '../hooks/useConfigCssVariables';
@@ -41,7 +38,6 @@ export default function App({ Component, pageProps }: AppProps) {
 
   return (
     <Fragment>
-      <Provider store={store}>
         <Head>
           {process.env.NODE_ENV !== 'production' && (
             <script
@@ -50,8 +46,6 @@ export default function App({ Component, pageProps }: AppProps) {
           )}
         </Head>
         <Component {...pageProps} />
-        <Dispatcher />
-      </Provider>
     </Fragment>
   );
 }

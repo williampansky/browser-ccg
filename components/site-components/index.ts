@@ -1,10 +1,6 @@
 export { Container } from './Container';
-export { Dispatcher } from './Dispatcher';
 export { Footer } from './Footer';
 export { Header } from './Header';
 export { Layout } from './Layout';
 export { Nav } from './Nav';
-export { Sidebar } from './Sidebar';
-export { ScrollToTop } from './ScrollToTop';
-export { DeckSlot } from './DeckSlot';
 export { MarkdownPage } from './MarkdownPage';

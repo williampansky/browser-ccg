@@ -50,15 +50,6 @@ export const sitePages: Pages = {
     showInFooter: true,
     showInNav: true,
   },
-  cards: {
-    description: 'All cards in the game',
-    name: 'Cards',
-    route: '/cards',
-    headline: 'All Cards',
-    title: 'All Cards',
-    showInFooter: false,
-    showInNav: false,
-  },
   collection: {
     description: 'Your personal card collection',
     name: 'Cards',
@@ -156,7 +147,7 @@ export const siteConfig: SiteConfig = {
   longName: 'Browser-CCG',
   pages: sitePages,
   footerButtons: footerButtons,
-  version: '0.5.1',
+  version: '0.5.2',
   disableRightClick: true,
 };
 
