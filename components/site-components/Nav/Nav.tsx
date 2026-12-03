@@ -13,9 +13,7 @@ export const Nav = () => (
         return page.showInNav ? (
           <Fragment key={key}>
             <li>
-              <Link href={page.route}>
-                <a>{page.name}</a>
-              </Link>
+              <Link href={page.route}>{page.name}</Link>
             </li>
 
             {/* {i !== Object.keys(pages).length - 1 && (

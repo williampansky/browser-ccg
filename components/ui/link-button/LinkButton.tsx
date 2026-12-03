@@ -16,10 +16,8 @@ export const LinkButton = ({
 }: Props & Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'href'>) => {
   const classNames = cx('ui-btn', variant && `ui-btn--${variant}`, className);
   return (
-    <Link href={href}>
-      <a className={classNames} {...rest}>
-        {children}
-      </a>
+    <Link href={href} className={classNames} {...rest}>
+      {children}
     </Link>
   );
 };

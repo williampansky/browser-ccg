@@ -52,14 +52,13 @@ export const Footer = () => {
 
             return (
               <li key={key}>
-                <Link href={page.route}>
-                  <a
-                    className={active ? 'item item--active' : 'item'}
-                    aria-current={active ? 'page' : undefined}
-                  >
-                    {getFooterIcon(page.name)}
-                    <span className="item__text">{page.name}</span>
-                  </a>
+                <Link
+                  href={page.route}
+                  className={active ? 'item item--active' : 'item'}
+                  aria-current={active ? 'page' : undefined}
+                >
+                  {getFooterIcon(page.name)}
+                  <span className="item__text">{page.name}</span>
                 </Link>
               </li>
             );

@@ -40,16 +40,16 @@
   &.little {
     &::-webkit-scrollbar {
       background: none;
-      width: $size / $little_version_ratio;
-      height: $size / $little_version_ratio;
+      width: calc($size / $little_version_ratio);
+      height: calc($size / $little_version_ratio);
     }
 
     &::-webkit-scrollbar-track {
-      border-radius: $size / $little_version_ratio;
+      border-radius: calc($size / $little_version_ratio);
     }
 
     &::-webkit-scrollbar-thumb {
-      border-radius: $size / $little_version_ratio;
+      border-radius: calc($size / $little_version_ratio);
     }
   }
 
