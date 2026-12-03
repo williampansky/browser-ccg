@@ -1030,7 +1030,7 @@
     "set": "%SET_002%",
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_FREE%",
-    "race": "%RACE_NONE%",
+    "race": "%RACE_ANDROID%",
     "cost": 4,
     "attack": 2,
     "health": 4,
@@ -1133,7 +1133,7 @@
     "cost": 2,
     "attack": 0,
     "health": 3,
-    "text": "%NO_ATTACK%.<br />\nAdjacent minions<br />\nhave +2 Attack",
+    "text": "%NO_ATTACK%.<br />\nAdjacent minions have +2 Attack",
     "mechanics": [
       "%SET_VALUE%",
       "%NO_ATTACK%",
@@ -1653,7 +1653,7 @@
     "type": "%TYPE_ITEM%",
     "rarity": "%RARITY_FREE%",
     "cost": 1,
-    "text": "Give a minion <strong>%RUSH%</strong><br />\n<small>Allows for immediate attack</small>",
+    "text": "Give a minion <strong>%RUSH%</strong><br />\n<small>Can attack immediately</small>",
     "mechanics": [
       "%BUFF%",
       "%RUSH%",
@@ -2833,7 +2833,7 @@
     "set": "%SET_002%",
     "type": "%TYPE_SPELL%",
     "rarity": "%RARITY_FREE%",
-    "cost": 2,
+    "cost": 1,
     "text": "%DESTROY% an already<br />\ndamaged minion",
     "mechanics": [
       "%DESTROY%",

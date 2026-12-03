@@ -57,7 +57,7 @@
   },
   {
     "id": "PRIME_275",
-    "name": "Spellward Golem",
+    "name": "Spellward Husk",
     "set": "%SET_003%",
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_COMMON%",
@@ -66,11 +66,15 @@
     "cost": 4,
     "attack": 3,
     "health": 5,
+    "text": "<strong>%BULWARK%</strong>",
     "mechanics": [
       "%BULWARK%"
     ],
     "availability": "STARTER",
-    "active": true
+    "active": true,
+    "artistName": "a-ravlik",
+    "artistUrl": "https://graphicriver.net/user/a-ravlik",
+    "artStatus": "FINAL"
   },
   {
     "id": "PRIME_168",
@@ -275,9 +279,10 @@
     "cost": 2,
     "attack": 4,
     "health": 5,
-    "text": "%NO_ATTACK%",
+    "text": "%NO_ATTACK%<br />\n<strong>%BULWARK%</strong>",
     "mechanics": [
-      "%NO_ATTACK%"
+      "%NO_ATTACK%",
+      "%BULWARK%"
     ],
     "availability": "COLLECTIBLE",
     "active": true,
@@ -1355,7 +1360,7 @@
     "cost": 5,
     "attack": 4,
     "health": 4,
-    "text": "%SUMMON% a 2/2<br />\nMinotaur Recruit",
+    "text": "%SUMMON% a 2/2 clone",
     "mechanics": [
       "%ON_PLAY%",
       "%SUMMON%"
@@ -2201,7 +2206,7 @@
   },
   {
     "id": "PRIME_078",
-    "name": "Infernal Nest",
+    "name": "Collapsing Mine",
     "set": "%SET_003%",
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_REMARKABLE%",
@@ -4030,7 +4035,7 @@
     "cost": 3,
     "attack": 3,
     "health": 3,
-    "text": "%DESTROY% all<br />\n%BUBBLE%s<br />\n<small>Gain +3/+3 for each</small>",
+    "text": "%DESTROY% all %BUBBLE%s and gain +3/+3 for each",
     "mechanics": [
       "%ON_PLAY%",
       "%SET_VALUE%"
@@ -5361,8 +5366,7 @@
     "active": true,
     "artistName": "Rexard",
     "artistUrl": "https://graphicriver.net/user/rexard",
-    "artStatus": "FINAL",
-    "description": "Gain +5 Attack only while this minion is damaged."
+    "artStatus": "FINAL"
   },
   {
     "id": "PRIME_010",
