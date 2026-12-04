@@ -1132,12 +1132,16 @@
     "text": "%RETURN% a friendly<br />\nminion to your hand",
     "mechanics": [
       "%ON_PLAY%",
+      "%TARGET%",
       "%RETURN%"
     ],
     "playType": "TARGETED",
     "playContext": "%RETURN%",
     "availability": "COLLECTIBLE",
-    "active": true
+    "active": true,
+    "artistName": "a-ravlik",
+    "artistUrl": "https://graphicriver.net/user/a-ravlik",
+    "artStatus": "FINAL"
   },
   {
     "id": "PRIME_218",
