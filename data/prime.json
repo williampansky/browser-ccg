@@ -1882,11 +1882,11 @@
   },
   {
     "id": "PRIME_049",
-    "name": "Fiery Axe Thrower",
+    "name": "Puff-Cheek Piper",
     "set": "%SET_003%",
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_SUPERIOR%",
-    "race": "%RACE_DEMONIC%",
+    "race": "%RACE_SPRITE%",
     "cost": 2,
     "attack": 2,
     "health": 2,
@@ -1899,7 +1899,10 @@
     "numberRandom": 1,
     "playContext": "%DAMAGE%",
     "availability": "COLLECTIBLE",
-    "active": true
+    "active": true,
+    "artistName": "a-ravlik",
+    "artistUrl": "https://graphicriver.net/user/a-ravlik",
+    "artStatus": "FINAL"
   },
   {
     "id": "PRIME_220",
