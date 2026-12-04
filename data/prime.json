@@ -4646,10 +4646,11 @@
   },
   {
     "id": "PRIME_087",
+    "name": "Wandering Waystone",
     "set": "%SET_003%",
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_MYTHIC%",
-    "race": "%RACE_NONE%",
+    "race": "%RACE_SPRITE%",
     "cost": 2,
     "attack": 1,
     "health": 1,
@@ -4662,7 +4663,10 @@
     "numberPrimary": 1,
     "availability": "COLLECTIBLE",
     "active": true,
-    "elite": true
+    "elite": true,
+    "artistName": "a-ravlik",
+    "artistUrl": "https://graphicriver.net/user/a-ravlik",
+    "artStatus": "FINAL"
   },
   {
     "id": "PRIME_051",
