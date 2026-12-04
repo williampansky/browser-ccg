@@ -2173,21 +2173,25 @@
   },
   {
     "id": "PRIME_089",
+    "name": "Vaelen, the Mana-Leaker",
     "set": "%SET_003%",
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_MYTHIC%",
     "race": "%RACE_NONE%",
     "cost": 2,
     "attack": 4,
-    "health": 4,
-    "text": "<strong>%ON_PLAY%:</strong> Enemy spells<br>\nhave no cost next turn",
+    "health": 8,
+    "text": "<strong>%ON_PLAY%:</strong> Enemy spells have no cost next turn",
     "mechanics": [
       "%ON_PLAY%",
       "%EVENT%"
     ],
     "availability": "COLLECTIBLE",
     "active": true,
-    "elite": true
+    "elite": true,
+    "artistName": "a-ravlik",
+    "artistUrl": "https://graphicriver.net/user/a-ravlik",
+    "artStatus": "FINAL"
   },
   {
     "id": "PRIME_078",
