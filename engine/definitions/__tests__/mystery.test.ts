@@ -325,8 +325,8 @@ describe('Mystery payoffs and removal', () => {
     expect(minion(r, '1', 0).keywords.hidden).toBe(false);
     expect(minion(r, '1', 0).health).toBe(2); // 3 - 1
   });
-  it('PRIME_067 takes the enemy Mystery for you', () => {
-    let s = armed('PRIME_143');
+  const playPrime067 = (withMystery: boolean) => {
+    let s = withMystery ? armed('PRIME_143') : endTurn(setup('PRIME_143'));
     s = {
       ...s,
       players: {
@@ -338,8 +338,17 @@ describe('Mystery payoffs and removal', () => {
         },
       },
     };
-    const r = act(s, { type: 'PlayCard', handIndex: 0 });
+    return act(s, { type: 'PlayCard', handIndex: 0 });
+  };
+  it('PRIME_067 steals the enemy Mystery and gains +3/+2', () => {
+    const r = playPrime067(true);
     expect(r.players['0'].mystery).toBeNull();
     expect(r.players['1'].mystery?.cardId).toBe('PRIME_143');
+    expect(stats(r, '1')).toEqual([[8, 6]]);
+  });
+  it('PRIME_067 loses 1/1 when the enemy has no Mystery', () => {
+    const r = playPrime067(false);
+    expect(r.players['1'].mystery).toBeFalsy();
+    expect(stats(r, '1')).toEqual([[4, 3]]);
   });
 });

@@ -307,8 +307,8 @@
   },
   {
     "symbol": "%STEAL%",
-    "description": "Transfers ownership of the targeted minion.",
-    "shortDescription": "Transfers minion ownership.",
+    "description": "Transfers ownership of the targeted minion or written effect.",
+    "shortDescription": "Transfers ownership.",
     "name": "Steal"
   },
   {

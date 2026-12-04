@@ -4175,22 +4175,28 @@
   },
   {
     "id": "PRIME_067",
-    "name": "Hollow Agent",
+    "name": "Mind-Siphon Mystic",
     "set": "%SET_003%",
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_SUPERIOR%",
-    "race": "%RACE_NONE%",
+    "race": "%RACE_DEMONIC%",
     "cost": 4,
     "attack": 5,
     "health": 4,
-    "text": "%ON_PLAY%: Take the<br>\nenemy's %MYSTERY%",
+    "text": "%ON_PLAY%: %STEAL% the enemy's active %MYSTERY% and gain +3/+2 stats; otherwise, lose -1/-1",
     "mechanics": [
       "%ON_PLAY%",
+      "%STEAL%",
       "%MYSTERY%",
-      "%STEAL%"
+      "%SET_VALUE%",
+      "%BOOLEAN%"
     ],
     "availability": "COLLECTIBLE",
-    "active": true
+    "active": true,
+    "artistName": "a-ravlik",
+    "artistUrl": "https://graphicriver.net/user/a-ravlik",
+    "artStatus": "FINAL",
+    "description": "Can only %STEAL% an enemy's %MYSTERY% if they have one active."
   },
   {
     "id": "PRIME_185",
