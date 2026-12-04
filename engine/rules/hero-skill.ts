@@ -9,7 +9,7 @@ import {
 } from '../state/types';
 import type { EngineContext } from './apply-action';
 import { getCardDef } from '../definitions';
-import { minionDef } from './minion';
+import { boardSpellDamage } from './auras';
 import { isLegalTarget, legalTargets } from './targeting';
 
 /**
@@ -82,10 +82,7 @@ export const useHeroSkill = (
       ...(def.target && target ? { target } : {}),
     });
     const defs = ctx.defs ?? getCardDef;
-    const spellDamage = p.board.reduce(
-      (sum, m) => sum + (minionDef(m, ctx.catalog, defs)?.spellDamage ?? 0),
-      0,
-    );
+    const spellDamage = boardSpellDamage(p.board, ctx.catalog, defs);
     for (const effect of def.effects) {
       effect({
         g,

@@ -15,6 +15,7 @@ import {
   MAX_BOARD,
   TargetRef,
 } from '../state/types';
+import { boardSpellDamage } from './auras';
 import { effectiveCost } from './cost';
 import { mysteryBeforeSpell } from './mystery';
 import { createMinion, minionDef } from './minion';
@@ -149,10 +150,7 @@ export const playCard = (
     // Spell damage only counts for spells, not On Play effects (RULES 8.3, Q16)
     const spellDamage =
       card.type === 'spell'
-        ? p.board.reduce(
-            (sum, m) => sum + (minionDef(m, catalog, defs)?.spellDamage ?? 0),
-            0,
-          )
+        ? boardSpellDamage(p.board, catalog, defs)
         : 0;
     const spellHealing =
       card.type === 'spell'

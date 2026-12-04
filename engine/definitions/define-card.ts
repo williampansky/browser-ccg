@@ -86,6 +86,8 @@ export interface Aura {
   }) => boolean;
   attack?: number;
   rush?: boolean;
+  /** Spell Damage on loan to each minion reached */
+  spellDamage?: number;
 }
 
 /**

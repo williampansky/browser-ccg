@@ -2,7 +2,7 @@ import type { Draft } from 'immer';
 import type { CardCatalog } from '../cards/types';
 import { getCardDef } from '../definitions';
 import type { DefLookup } from '../definitions/define-card';
-import type { GameState, PlayerId } from '../state/types';
+import type { GameState, MinionInstance, PlayerId } from '../state/types';
 import { minionDef } from './minion';
 
 /**
@@ -79,4 +79,31 @@ export const recomputeAuras = (
       }
     });
   }
+};
+
+/**
+ * The Spell Damage a player's spells get: each minion's own plus whatever
+ * neighbouring auras lend it. Worked out on demand, since it only matters
+ * at the moment a spell or hero skill resolves.
+ */
+export const boardSpellDamage = (
+  board: MinionInstance[],
+  catalog: CardCatalog,
+  defs: DefLookup = getCardDef,
+): number => {
+  return board.reduce((total, target, targetIndex) => {
+    const own = minionDef(target, catalog, defs)?.spellDamage ?? 0;
+    const targetRace = catalog.get(target.cardId)?.race;
+    const lent = board.reduce((sum, source, sourceIndex) => {
+      if (source === target) return sum;
+      const auras = minionDef(source, catalog, defs)?.auras ?? [];
+      const distance = Math.abs(sourceIndex - targetIndex);
+      const context = { source, target, sameSide: true, distance, targetRace };
+      return auras.reduce((auraSum, aura) => {
+        if (!aura.affects(context)) return auraSum;
+        return auraSum + (aura.spellDamage ?? 0);
+      }, sum);
+    }, 0);
+    return total + own + lent;
+  }, 0);
 };

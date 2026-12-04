@@ -1139,10 +1139,7 @@
     "playType": "TARGETED",
     "playContext": "%RETURN%",
     "availability": "COLLECTIBLE",
-    "active": true,
-    "artistName": "a-ravlik",
-    "artistUrl": "https://graphicriver.net/user/a-ravlik",
-    "artStatus": "FINAL"
+    "active": true
   },
   {
     "id": "PRIME_218",
@@ -1219,7 +1216,7 @@
   },
   {
     "id": "PRIME_065",
-    "name": "Spellward Guard",
+    "name": "Frost-Channeler",
     "set": "%SET_003%",
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_SUPERIOR%",
@@ -1227,9 +1224,9 @@
     "cost": 4,
     "attack": 2,
     "health": 5,
-    "text": "%BUFF% adjacent minions<br />\nwith +1 %SPELL_DAMAGE%",
+    "text": "<strong>%BOON%:</strong> Adjacent minions get +1 %SPELL_DAMAGE%",
     "mechanics": [
-      "%BUFF%",
+      "%BOON%",
       "%SPELL_DAMAGE%"
     ],
     "numberPrimary": 1,
@@ -1844,10 +1841,7 @@
     ],
     "availability": "REWARD",
     "active": true,
-    "elite": true,
-    "artistName": "a-ravlik",
-    "artistUrl": "https://graphicriver.net/user/a-ravlik",
-    "artStatus": "FINAL"
+    "elite": true
   },
   {
     "id": "PRIME_135",
@@ -1904,10 +1898,7 @@
     "numberRandom": 1,
     "playContext": "%DAMAGE%",
     "availability": "COLLECTIBLE",
-    "active": true,
-    "artistName": "a-ravlik",
-    "artistUrl": "https://graphicriver.net/user/a-ravlik",
-    "artStatus": "FINAL"
+    "active": true
   },
   {
     "id": "PRIME_220",
@@ -2774,10 +2765,7 @@
     "numberPrimary": 1,
     "availability": "COLLECTIBLE",
     "active": true,
-    "flavor": "Art tutorial available on Patreon at patreon.com/justingerard",
-    "artistName": "a-ravlik",
-    "artistUrl": "https://graphicriver.net/user/a-ravlik",
-    "artStatus": "FINAL"
+    "flavor": "Art tutorial available on Patreon at patreon.com/justingerard"
   },
   {
     "id": "PRIME_063",
@@ -3338,10 +3326,7 @@
       "%SET_VALUE%"
     ],
     "availability": "COLLECTIBLE",
-    "active": true,
-    "artistName": "a-ravlik",
-    "artistUrl": "https://graphicriver.net/user/a-ravlik",
-    "artStatus": "FINAL"
+    "active": true
   },
   {
     "id": "PRIME_144",
