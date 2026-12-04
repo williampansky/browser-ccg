@@ -3635,7 +3635,7 @@
   },
   {
     "id": "PRIME_276",
-    "name": "Hawk Scout",
+    "name": "Ashen Gore-Hound",
     "set": "%SET_003%",
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_COMMON%",
@@ -3644,11 +3644,15 @@
     "cost": 3,
     "attack": 3,
     "health": 2,
+    "text": "<strong>%RUSH%</strong>",
     "mechanics": [
       "%RUSH%"
     ],
     "availability": "STARTER",
-    "active": true
+    "active": true,
+    "artistName": "a-ravlik",
+    "artistUrl": "https://graphicriver.net/user/a-ravlik",
+    "artStatus": "FINAL"
   },
   {
     "id": "PRIME_154",
