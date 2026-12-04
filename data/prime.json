@@ -2175,7 +2175,6 @@
   },
   {
     "id": "PRIME_089",
-    "name": "Lord Verrin",
     "set": "%SET_003%",
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_MYTHIC%",
@@ -2190,10 +2189,7 @@
     ],
     "availability": "COLLECTIBLE",
     "active": true,
-    "elite": true,
-    "artistName": "a-ravlik",
-    "artistUrl": "https://graphicriver.net/user/a-ravlik",
-    "artStatus": "FINAL"
+    "elite": true
   },
   {
     "id": "PRIME_078",
@@ -4624,7 +4620,6 @@
   },
   {
     "id": "PRIME_087",
-    "name": "Medjai of Donarini",
     "set": "%SET_003%",
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_MYTHIC%",
