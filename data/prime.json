@@ -4516,7 +4516,10 @@
       "%DRAW_CARD%"
     ],
     "availability": "STARTER",
-    "active": true
+    "active": true,
+    "artistName": "a-ravlik",
+    "artistUrl": "https://graphicriver.net/user/a-ravlik",
+    "artStatus": "FINAL"
   },
   {
     "id": "PRIME_053",
