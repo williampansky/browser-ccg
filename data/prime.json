@@ -1267,7 +1267,7 @@
     "cost": 2,
     "attack": 2,
     "health": 2,
-    "text": "<strong>%COMBO%:</strong> Summon a 2/1 Defias Bandit",
+    "text": "<strong>%COMBO%:</strong> Summon a 2/1 minion",
     "mechanics": [
       "%COMBO%"
     ],
