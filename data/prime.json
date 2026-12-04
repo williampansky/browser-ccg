@@ -1445,7 +1445,6 @@
   },
   {
     "id": "PRIME_200",
-    "name": "Molten Golem",
     "set": "%SET_003%",
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_COMMON%",
@@ -1454,7 +1453,7 @@
     "cost": 1,
     "attack": 2,
     "health": 1,
-    "text": "<strong>%DOUBLE_ATTACK%</strong><br>\nDies at the end of your turn if<br>\nit attacked twice <strong>%OVERLOAD% (1)</strong>",
+    "text": "<strong>%DOUBLE_ATTACK%;</strong> dies at the end of your turn if\nit attacked twice<br />\n<strong>%OVERLOAD% (1)</strong>",
     "mechanics": [
       "%DOUBLE_ATTACK%",
       "%OVERLOAD%"
@@ -1462,10 +1461,7 @@
     "numberOvercharge": 1,
     "availability": "STARTER",
     "active": true,
-    "flavor": "He's on fire!",
-    "artistName": "a-ravlik",
-    "artistUrl": "https://graphicriver.net/user/a-ravlik",
-    "artStatus": "FINAL"
+    "flavor": "He's on fire!"
   },
   {
     "id": "PRIME_007",
