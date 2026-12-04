@@ -44,7 +44,7 @@
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_COMMON%",
     "cardClass": "0 %CLASS_NECROMANCER%",
-    "race": "%RACE_NONE%",
+    "race": "%RACE_DEMONIC%",
     "cost": 2,
     "attack": 2,
     "health": 2,
