@@ -446,7 +446,7 @@ describe('minions on the board', () => {
     );
     expect(r.players['1'].health + stats(r, '1')[0][1]).toBe(30 + 30 - 8);
   });
-  it('249 Hell Executioner kills a random enemy minion for every card you play (not itself)', () => {
+  it('249 kills one random other minion for every card you play (not itself)', () => {
     let s = setup('CORE_043', {
       mine: [[4, 7, 'PRIME_249']],
       theirs: [
@@ -464,7 +464,15 @@ describe('minions on the board', () => {
         [1, 1],
       ],
     });
-    expect(play(m).state.players['1'].board).toHaveLength(1); // a minion play counts, and 249 itself coming in does not (it was not on the board)
+    // A minion play counts, and either side's minion may die: 3 on the board
+    // plus the one played, minus one. 249 itself never dies.
+    const after = play(m).state;
+    const total =
+      after.players['0'].board.length + after.players['1'].board.length;
+    expect(total).toBe(3);
+    expect(
+      after.players['0'].board.some((minion) => minion.cardId === 'PRIME_249'),
+    ).toBe(true);
   });
   it('037 Skelly makes your minions cost 3 more while it is on your board', () => {
     const s = setup('CORE_043', { mine: [[7, 6, 'PRIME_037']] });

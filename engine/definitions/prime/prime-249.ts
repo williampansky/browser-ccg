@@ -1,11 +1,14 @@
 import { defineCard, on } from '../define-card';
 import { destroy } from '../../effects/primitives';
-import { randomEnemyMinions } from '../../effects/selectors';
+import { randomOtherMinions } from '../../effects/selectors';
 
-// PRIME_249 Hell Executioner: "Whenever you play a card, destroy a Random enemy
-// minion" (any card from hand, a Mystery included; not itself)
+// Chance that the random kill aims at the enemy's side.
+const ENEMY_BIAS_PERCENT = 60;
+
+// PRIME_249: "Whenever you play a card, destroy a Random minion" (any minion
+// on either side, never itself; any card from hand, a Mystery included)
 export default defineCard('PRIME_249', () => {
-  const kill = [destroy(randomEnemyMinions(1))];
+  const kill = [destroy(randomOtherMinions(1, ENEMY_BIAS_PERCENT))];
   return {
     triggers: [
       on('CardPlayed', { when: (e, c) => e.player === c.owner, do: kill }),

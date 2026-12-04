@@ -139,6 +139,49 @@ const isHidden = (ctx: Parameters<Selector>[0], id: number): boolean =>
   !!ctx.g.players[opponentOf(ctx.caster)].board.find((m) => m.instanceId === id)
     ?.keywords.hidden;
 
+const PERCENT = 100;
+
+/**
+ * Up to `count` distinct minions on either board, at random, never the minion
+ * this effect belongs to and never an enemy minion that is hidden.
+ *
+ * With `enemyBiasPercent` set, each pick first chooses a side (that percent
+ * chance of the enemy's), then a minion on it; an empty side hands the pick to
+ * the other one. Left out, every eligible minion is equally likely.
+ */
+export const randomOtherMinions =
+  (count: number, enemyBiasPercent?: number): Selector =>
+  (ctx) => {
+    const isOther = (target: TargetRef): boolean => {
+      if (target.kind !== 'minion') return false;
+      return (
+        target.instanceId !== ctx.self && !isHidden(ctx, target.instanceId)
+      );
+    };
+    const candidates = allMinions()(ctx).filter(isOther);
+    const isOwn = (target: TargetRef): boolean =>
+      target.kind === 'minion' &&
+      ctx.g.players[ctx.caster].board.some(
+        (minion) => minion.instanceId === target.instanceId,
+      );
+    if (enemyBiasPercent === undefined) {
+      return ctx.rng.shuffle(candidates).slice(0, count);
+    }
+
+    const own = candidates.filter(isOwn);
+    const theirs = candidates.filter((target) => !isOwn(target));
+    const picked: TargetRef[] = [];
+
+    while (picked.length < count && own.length + theirs.length > 0) {
+      const wantsEnemy = ctx.rng.int(PERCENT) < enemyBiasPercent;
+      const isSideEmpty = (wantsEnemy ? theirs : own).length === 0;
+      const pool = wantsEnemy !== isSideEmpty ? theirs : own;
+      picked.push(...pool.splice(ctx.rng.int(pool.length), 1));
+    }
+
+    return picked;
+  };
+
 /**
  * Up to `count` distinct minions of the caster's, at random. `where` narrows
  * who can be picked (the minion this effect belongs to is allowed).

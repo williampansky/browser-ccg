@@ -2075,10 +2075,10 @@
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_MYTHIC%",
     "race": "%RACE_DEMONIC%",
-    "cost": 10,
+    "cost": 6,
     "attack": 4,
     "health": 7,
-    "text": "%DESTROY% a %RANDOM% enemy minion any time you play a card",
+    "text": "%DESTROY% a %RANDOM% minion any time you play a card",
     "mechanics": [
       "%EVENT%",
       "%DESTROY%",
