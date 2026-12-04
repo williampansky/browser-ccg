@@ -4641,10 +4641,7 @@
     "numberPrimary": 1,
     "availability": "COLLECTIBLE",
     "active": true,
-    "elite": true,
-    "artistName": "a-ravlik",
-    "artistUrl": "https://graphicriver.net/user/a-ravlik",
-    "artStatus": "FINAL"
+    "elite": true
   },
   {
     "id": "PRIME_051",
