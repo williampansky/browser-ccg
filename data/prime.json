@@ -3286,6 +3286,7 @@
   },
   {
     "id": "PRIME_247",
+    "name": "Unshelled Behemoth",
     "set": "%SET_003%",
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_REMARKABLE%",
@@ -3298,7 +3299,10 @@
       "%COST%"
     ],
     "availability": "COLLECTIBLE",
-    "active": true
+    "active": true,
+    "artistName": "a-ravlik",
+    "artistUrl": "https://graphicriver.net/user/a-ravlik",
+    "artStatus": "FINAL"
   },
   {
     "id": "PRIME_068",
@@ -4352,7 +4356,10 @@
     "numberPrimary": 2,
     "playContext": "%DAMAGE%",
     "availability": "STARTER",
-    "active": true
+    "active": true,
+    "artistName": "a-ravlik",
+    "artistUrl": "https://graphicriver.net/user/a-ravlik",
+    "artStatus": "FINAL"
   },
   {
     "id": "PRIME_035",
