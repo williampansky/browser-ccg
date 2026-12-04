@@ -483,10 +483,7 @@
     "numberPrimary": 2,
     "availability": "REWARD",
     "active": true,
-    "flavor": "It's a little cold out here.",
-    "artistName": "a-ravlik",
-    "artistUrl": "https://graphicriver.net/user/a-ravlik",
-    "artStatus": "FINAL"
+    "flavor": "It's a little cold out here."
   },
   {
     "id": "PRIME_062",
