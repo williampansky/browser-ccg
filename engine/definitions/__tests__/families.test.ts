@@ -133,15 +133,21 @@ describe('choose-one cards', () => {
     expect(b.players['0'].hand.every((c) => c.costDelta === -1)).toBe(true);
     expect(s.players['0'].hand).toHaveLength(1);
   });
-  it('PRIME_123: draw 2 and take 2, or heal 5 and Bubble a friendly minion', () => {
+  it('PRIME_123: draw 2, 2 to the enemy hero, or heal 5 and Bubble', () => {
     const a = choose('PRIME_123', 0, {});
     expect([a.players['0'].hand.length, a.players['0'].health]).toEqual([
-      2, 28,
+      2, 30,
+    ]);
+    const enemyBefore = setup('PRIME_123', {}).players['1'].health;
+    const b = choose('PRIME_123', 1, {});
+    expect([b.players['0'].hand.length, b.players['1'].health]).toEqual([
+      0,
+      enemyBefore - 2,
     ]);
     const o = { mine: [[1, 1]] as [number, number][], heroHp: { '0': 20 } };
     const t = mref(setup('PRIME_123', o), '0', 0);
-    const b = choose('PRIME_123', 1, o, t);
-    expect([b.players['0'].health, minion(b, '0', 0).keywords.bubble]).toEqual([
+    const c = choose('PRIME_123', 2, o, t);
+    expect([c.players['0'].health, minion(c, '0', 0).keywords.bubble]).toEqual([
       25,
       true,
     ]);

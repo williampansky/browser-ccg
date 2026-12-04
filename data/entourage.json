@@ -337,6 +337,50 @@
     "isEntourage": true
   },
   {
+    "id": "PRIME_123a",
+    "name": "Gale of Insight",
+    "set": "%SET_003%",
+    "type": "%TYPE_SPELL%",
+    "rarity": "%RARITY_FREE%",
+    "cardClass": "0 %CLASS_WARDEN%",
+    "race": "%RACE_NONE%",
+    "cost": 0,
+    "text": "Draw %NUM1% cards",
+    "mechanics": [
+      "%DRAW_CARD%"
+    ],
+    "numberPrimary": 2,
+    "playType": "TARGETED",
+    "availability": "NONE",
+    "active": true,
+    "artistName": "a-ravlik",
+    "artistUrl": "https://graphicriver.net/user/a-ravlik",
+    "artStatus": "FINAL",
+    "isEntourage": true
+  },
+  {
+    "id": "PRIME_123b",
+    "name": "Bramble Surge",
+    "set": "%SET_003%",
+    "type": "%TYPE_SPELL%",
+    "rarity": "%RARITY_FREE%",
+    "cardClass": "0 %CLASS_WARDEN%",
+    "race": "%RACE_NONE%",
+    "cost": 0,
+    "text": "Deal %NUM1% damage to the enemy hero",
+    "mechanics": [
+      "%DAMAGE%"
+    ],
+    "numberPrimary": 2,
+    "playType": "TARGETED",
+    "availability": "NONE",
+    "active": true,
+    "artistName": "a-ravlik",
+    "artistUrl": "https://graphicriver.net/user/a-ravlik",
+    "artStatus": "FINAL",
+    "isEntourage": true
+  },
+  {
     "id": "PRIME_207a",
     "name": "Wardstone Guardian",
     "set": "%SET_003%",
@@ -951,6 +995,31 @@
     "cost": 2,
     "attack": 2,
     "health": 1,
+    "availability": "NONE",
+    "active": true,
+    "artistName": "a-ravlik",
+    "artistUrl": "https://graphicriver.net/user/a-ravlik",
+    "artStatus": "FINAL",
+    "isEntourage": true
+  },
+  {
+    "id": "PRIME_123c",
+    "name": "Warding Elixir",
+    "set": "%SET_003%",
+    "type": "%TYPE_SPELL%",
+    "rarity": "%RARITY_FREE%",
+    "cardClass": "0 %CLASS_WARDEN%",
+    "race": "%RACE_NONE%",
+    "cost": 0,
+    "text": "Heal your hero %NUM1% and give a friendly minion %BUBBLE%",
+    "mechanics": [
+      "%HEAL%",
+      "%TARGET%",
+      "%BUBBLE%"
+    ],
+    "numberPrimary": 5,
+    "playType": "TARGETED",
+    "playContext": "%BUBBLE%",
     "availability": "NONE",
     "active": true,
     "artistName": "a-ravlik",

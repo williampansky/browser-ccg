@@ -4,7 +4,7 @@ export const gameConfig: GameConfig = {
   cardCounts: {
     core: 136,
     prime: 278,
-    entourage: 67,
+    entourage: 70,
     game: 1,
   },
   endTurnButtonVariant: 'png',
