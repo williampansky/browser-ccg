@@ -823,7 +823,7 @@
     "cost": 3,
     "attack": 3,
     "health": 5,
-    "text": "<strong>%BULWARK%</strong><br>\n<strong>%DESTROY%</strong> one of your<br>\n%ENERGY_CRYSTAL%s",
+    "text": "<strong>%BULWARK%</strong> & <strong>%DESTROY%</strong> one of your %ENERGY_CRYSTAL%s",
     "mechanics": [
       "%BULWARK%",
       "%ON_PLAY%",
@@ -833,7 +833,8 @@
     "active": true,
     "artistName": "a-ravlik",
     "artistUrl": "https://graphicriver.net/user/a-ravlik",
-    "artStatus": "FINAL"
+    "artStatus": "FINAL",
+    "description": "Players gain 1 %ENERGY_CRYSTAL% at the start of their turn; so playing this simply drops you down a turn."
   },
   {
     "id": "PRIME_116",
