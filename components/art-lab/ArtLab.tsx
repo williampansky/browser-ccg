@@ -2,7 +2,10 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, Checkbox, Group, Select, TextInput } from '../ui';
 import { CardLookup } from './CardLookup';
 import { loadHsCards } from '../../engine';
+import { createMinion } from '../../engine/rules/minion';
 import { CardFace } from '../play-board/CardFace';
+import { MinionFace } from '../play-board/MinionFace';
+import minionStyles from '../minion/minion.module.scss';
 import {
   ArtKind,
   DEFAULT_FOCUS,
@@ -236,13 +239,34 @@ const FinalCard = ({ id }: { id: string }) => {
   return (
     <Group style={{ padding: 12, marginBottom: 12 }}>
       <strong>Final card</strong>
-      <div style={{ marginTop: 8 }}>
+      <div
+        style={{
+          display: 'flex',
+          gap: 48,
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          marginTop: 8,
+        }}
+      >
         {card ? (
           <CardFace card={card} width={260} />
         ) : (
           <span style={{ fontSize: 12, opacity: 0.7 }}>
             {id} is not in the game data (data/), so there is no card to draw.
           </span>
+        )}
+        {card && card.type === 'minion' && (
+          <div
+            className={minionStyles.slot}
+            style={{ ['--m-h' as string]: '150px' }}
+          >
+            <MinionFace
+              card={card}
+              m={createMinion(card, 1, 0, 1)}
+              turn={1}
+              sick={false}
+            />
+          </div>
         )}
       </div>
     </Group>
