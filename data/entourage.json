@@ -468,7 +468,6 @@
   },
   {
     "id": "PRIME_122a",
-    "name": "Wild Charger",
     "set": "%SET_003%",
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_COMMON%",
@@ -483,9 +482,6 @@
     ],
     "availability": "NONE",
     "active": true,
-    "artistName": "a-ravlik",
-    "artistUrl": "https://graphicriver.net/user/a-ravlik",
-    "artStatus": "FINAL",
     "isEntourage": true
   },
   {
