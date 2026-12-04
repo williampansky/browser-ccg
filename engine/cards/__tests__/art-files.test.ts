@@ -87,7 +87,6 @@ describe('SET_PRIME art', () => {
       'PRIME_254',
       'PRIME_254a',
       'PRIME_274',
-      'PRIME_277',
       'PRIME_278',
     ];
 
