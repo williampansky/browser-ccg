@@ -1,3 +1,4 @@
+import { ArtistCredit } from './ArtistCredit';
 import { CardEffects } from './CardEffects';
 import { CardTokens } from './CardTokens';
 import { createPortal } from 'react-dom';
@@ -9,7 +10,9 @@ import type { Card } from '../../engine';
 
 // The overlay's look is shared with the collection and the deck builder.
 import styles from '../deck-builder/deck-builder.module.scss';
-import { ArtistCredit } from './ArtistCredit';
+
+/** Might bring back; keeping in a variable for now */
+const SHOW_CLICK_TO_CLOSE_HINT = false;
 
 /**
  * The enlarged-card window: the tilting card, its text and effects, the flavour
@@ -50,15 +53,13 @@ export const CardDetailOverlay = ({
    * For an entourage card: the cards that make or offer it (an entourage card
    * has no tokens of its own to show).
    */
-  const parents = useMemo(
-    () =>
-      card.isToken
-        ? Array.from(byId.values()).filter(
-            (c) => !c.isToken && c.active && c.entourage.includes(card.id),
-          )
-        : [],
-    [card, byId],
-  );
+  const parents = useMemo(() => {
+    return card.isToken
+      ? Array.from(byId.values()).filter((c) => {
+          return !c.isToken && c.active && c.entourage.includes(card.id);
+        })
+      : [];
+  }, [card, byId]);
 
   /**
    * Copy the card's ID to the clipboard. The overlay is closed by clicking
@@ -96,24 +97,38 @@ export const CardDetailOverlay = ({
         <div className={styles.detailMain}>
           <TiltFace card={card} width={bigWidth} />
           <div className={styles.detailText}>
-            <h1>{card.name}</h1>
+            <section aria-label="Card meta">
+              <h1>{card.name}</h1>
 
-            <p className={styles.detailMeta}>
-              {card.source === 'prime' ? 'Prime' : 'Core'} ·{' '}
-              <span className={styles.cap}>{card.type}</span>
-            </p>
+              <div className={styles.detailMeta}>
+                <p>
+                  {card.source === 'prime' ? 'Prime' : 'Core'}
+                  {' · '}
+                  <span className={styles.cap}>{card.type}</span>
+                </p>
 
-            <button
-              type="button"
-              className={styles.cardId}
-              title="Click to copy"
-              onClick={onCardIdClick}
-            >
-              {copied === card.id ? 'Copied!' : card.id}
-            </button>
+                {card?.heroClass && (
+                  <p className={styles.cap}>
+                    &nbsp;{'· '}
+                    <strong>{card.heroClass}</strong>
+                  </p>
+                )}
+              </div>
+
+              <button
+                type="button"
+                className={styles.cardId}
+                title="Click to copy"
+                onClick={onCardIdClick}
+              >
+                {copied === card.id ? 'Copied!' : card.id}
+              </button>
+            </section>
 
             {card.flavor && (
-              <blockquote className={styles.flavor}>{card.flavor}</blockquote>
+              <section aria-label="Flavor text">
+                <blockquote className={styles.flavor}>{card.flavor}</blockquote>
+              </section>
             )}
 
             {card?.mechanics?.length !== 0 && <CardEffects card={card} />}
@@ -137,9 +152,11 @@ export const CardDetailOverlay = ({
               )
             )}
 
-            <p className={styles.closeHint}>
-              Click anywhere or press Esc to close
-            </p>
+            {SHOW_CLICK_TO_CLOSE_HINT && (
+              <p className={styles.closeHint}>
+                Click anywhere or press Esc to close
+              </p>
+            )}
 
             {card.artistName && (
               <ArtistCredit

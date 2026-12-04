@@ -18,7 +18,7 @@ export const CardTokens = ({
   onPick?: (card: Card) => void;
 }) => {
   return (
-    <div className={styles.tokens}>
+    <section className={styles.tokens} aria-label="Related cards">
       <h3>{heading}</h3>
       <div className={styles.tokenRow}>
         {tokens?.map((t) => {
@@ -48,6 +48,6 @@ export const CardTokens = ({
           );
         })}
       </div>
-    </div>
+    </section>
   );
 };
