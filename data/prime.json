@@ -3083,7 +3083,7 @@
     "cost": 5,
     "attack": 4,
     "health": 4,
-    "text": "<strong>%BULWARK%</strong><br />\n<strong>%ON_DEATH%:</strong> Deal 2 damage<br />\nto all enemies; your minions<br />\nget <strong>%BUBBLE%</strong>",
+    "text": "<strong>%BULWARK%</strong> & <strong>%ON_DEATH%:</strong> Deal 2 damage to all enemies; your minions get <strong>%BUBBLE%</strong>",
     "mechanics": [
       "%BULWARK%",
       "%ON_DEATH%",
@@ -3092,7 +3092,10 @@
     ],
     "numberPrimary": 2,
     "availability": "COLLECTIBLE",
-    "active": true
+    "active": true,
+    "artistName": "a-ravlik",
+    "artistUrl": "https://graphicriver.net/user/a-ravlik",
+    "artStatus": "FINAL"
   },
   {
     "id": "PRIME_005",
