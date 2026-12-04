@@ -1400,7 +1400,7 @@
     "cost": 5,
     "attack": 2,
     "health": 3,
-    "text": "<strong>%CHOOSE_ONE%:</strong><br>\n2 damage to a damaged minion;<br>\nor %SILENCE% a minion and give it -1 Attack",
+    "text": "<strong>%CHOOSE_ONE%:</strong> 2 damage to a damaged minion or %SILENCE% a minion and give it -1 Attack",
     "mechanics": [
       "%CHOOSE_ONE%",
       "%ON_PLAY%",
