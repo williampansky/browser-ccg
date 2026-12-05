@@ -5815,6 +5815,7 @@
   },
   {
     "id": "PRIME_073",
+    "name": "Cerebral Chronologist",
     "set": "%SET_003%",
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_SUPERIOR%",
@@ -5829,7 +5830,10 @@
     ],
     "numberPrimary": 1,
     "availability": "COLLECTIBLE",
-    "active": true
+    "active": true,
+    "artistName": "a-ravlik",
+    "artistUrl": "https://graphicriver.net/user/a-ravlik",
+    "artStatus": "FINAL"
   },
   {
     "id": "PRIME_260",
