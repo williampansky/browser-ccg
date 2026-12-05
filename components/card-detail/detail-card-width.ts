@@ -14,7 +14,7 @@ const PAD_H = 32 * 2 + 20 * 2;
 const TEXT_COLUMN = 340;
 /** Below this the text wraps under the card instead of sitting beside it. */
 const SIDE_BY_SIDE_FROM = 700;
-const MIN_WIDTH = 240;
+const MIN_WIDTH = 140;
 const MAX_WIDTH = 560;
 
 /**

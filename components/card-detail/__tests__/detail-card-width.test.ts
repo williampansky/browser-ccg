@@ -15,7 +15,7 @@ describe('detailCardWidth', () => {
 
   it('is limited by the width on a narrow screen (the text goes below), and has a floor', () => {
     expect(detailCardWidth(400, 1000)).toBe(400 - 104);
-    expect(detailCardWidth(200, 300)).toBe(240);
+    expect(detailCardWidth(200, 300)).toBe(140);
   });
 
   it('leaves room for the text column beside the card on a mid-width screen', () => {

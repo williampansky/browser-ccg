@@ -235,14 +235,50 @@
 }
 
 .detailText {
-  flex: 1;
+  // A fixed basis, not content-sized: the window is centred, so a text column
+  // that changes width between cards would shift the card sideways.
+  // `width` as well as the basis, so the window's own shrink-to-fit sizing
+  // counts 340px rather than the text's full length (which wrapped it).
+  flex: 0 1 340px;
+  width: 340px;
+  max-width: 100%;
   min-width: 220px;
-  max-width: 340px;
 
   h1,
   h2 {
     margin: 0 0 4px;
     font-size: 1.6rem;
+  }
+}
+
+// Short screens (phone landscape): the window does not scroll, so the card
+// stays put and only the text column scrolls. The column runs the full height
+// of the viewport (its padding is inside the scroll area), so text is not
+// cut off short of the screen edge.
+@media (max-height: 600px) {
+  .backdrop {
+    overflow: hidden;
+    padding: 0 12px;
+  }
+
+  .detail {
+    display: flex;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .detailMain {
+    flex: 1;
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+
+  .detailText {
+    align-self: stretch;
+    max-height: none;
+    padding: 24px 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 }
 

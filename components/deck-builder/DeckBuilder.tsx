@@ -220,7 +220,7 @@ export const DeckBuilder = () => {
                 <>
                   <div className={styles.detailMain}>
                     <CardFace card={c} width={bigWidth} />
-                    <div className={styles.detailText}>
+                    <div key={c.id} className={styles.detailText}>
                       <h2>{c.name}</h2>
                       <p className={styles.detailMeta}>
                         {c.source === 'prime' ? 'Prime' : 'Core'} ·{' '}

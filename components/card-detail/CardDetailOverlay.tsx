@@ -96,7 +96,7 @@ export const CardDetailOverlay = ({
       <div className={styles.detail} role="dialog" aria-label={card.name}>
         <div className={styles.detailMain}>
           <TiltFace card={card} width={bigWidth} />
-          <div className={styles.detailText}>
+          <div key={card.id} className={styles.detailText}>
             <section aria-label="Card meta">
               <h1>{card.name}</h1>
 
