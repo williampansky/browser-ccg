@@ -2252,7 +2252,7 @@
   },
   {
     "id": "PRIME_278",
-    "name": "Timber Stag",
+    "name": "Scrubland War-Boar",
     "set": "%SET_003%",
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_COMMON%",
@@ -2262,7 +2262,10 @@
     "attack": 4,
     "health": 5,
     "availability": "STARTER",
-    "active": true
+    "active": true,
+    "artistName": "a-ravlik",
+    "artistUrl": "https://graphicriver.net/user/a-ravlik",
+    "artStatus": "FINAL"
   },
   {
     "id": "PRIME_058",
