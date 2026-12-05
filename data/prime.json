@@ -103,6 +103,7 @@
   },
   {
     "id": "PRIME_101",
+    "name": "The Amethyst Breacher",
     "set": "%SET_003%",
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_MYTHIC%",
@@ -118,7 +119,10 @@
     "playContext": "%DESTROY%",
     "availability": "COLLECTIBLE",
     "active": true,
-    "elite": true
+    "elite": true,
+    "artistName": "a-ravlik",
+    "artistUrl": "https://graphicriver.net/user/a-ravlik",
+    "artStatus": "FINAL"
   },
   {
     "id": "PRIME_110",
