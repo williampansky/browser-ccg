@@ -432,6 +432,7 @@
   },
   {
     "id": "PRIME_072",
+    "name": "Arc-Tick Interceptor",
     "set": "%SET_003%",
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_SUPERIOR%",
@@ -445,7 +446,10 @@
       "%BUBBLE%"
     ],
     "availability": "COLLECTIBLE",
-    "active": true
+    "active": true,
+    "artistName": "a-ravlik",
+    "artistUrl": "https://graphicriver.net/user/a-ravlik",
+    "artStatus": "FINAL"
   },
   {
     "id": "PRIME_002",
