@@ -4085,11 +4085,14 @@
     "cost": 9,
     "attack": 8,
     "health": 8,
-    "text": "While this is on a board, your opponent's turns last only %NUM1% seconds",
+    "text": "Your opponent's turn lasts only %NUM1% seconds",
     "numberPrimary": 15,
     "availability": "COLLECTIBLE",
     "active": true,
-    "elite": true
+    "elite": true,
+    "artistName": "a-ravlik",
+    "artistUrl": "https://graphicriver.net/user/a-ravlik",
+    "artStatus": "FINAL"
   },
   {
     "id": "PRIME_066",
