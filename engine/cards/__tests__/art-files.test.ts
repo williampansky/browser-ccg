@@ -74,7 +74,6 @@ describe('SET_PRIME art', () => {
     const noArtYet: string[] = [
       'PRIME_105',
       'PRIME_107',
-      'PRIME_115',
       'PRIME_214',
       'PRIME_242',
       'PRIME_251',
