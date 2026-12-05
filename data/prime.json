@@ -5489,16 +5489,19 @@
   },
   {
     "id": "PRIME_125",
-    "name": "Gale-Wing Alpha",
+    "name": "Sylvaris, The Supreme",
     "set": "%SET_003%",
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_MYTHIC%",
     "cardClass": "0 %CLASS_WARDEN%",
-    "race": "%RACE_NONE%",
+    "race": "%RACE_DRAGON%",
     "cost": 9,
     "attack": 5,
     "health": 8,
-    "text": "<strong>%CHOOSE_ONE%:</strong> +2/+2 to your other minions; or %SUMMON% two 2/2 Sentries with %BULWARK%",
+    "text": "<strong>%CHOOSE_ONE%:</strong> +2/+2 to your other minions; or %SUMMON% two 2/2 minions with %BULWARK%",
+    "mechanics": [
+      "%CHOOSE_ONE%"
+    ],
     "availability": "REWARD",
     "active": true,
     "elite": true,
