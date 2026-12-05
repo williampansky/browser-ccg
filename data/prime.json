@@ -3242,6 +3242,7 @@
   },
   {
     "id": "PRIME_271",
+    "name": "Vorgath, Lord of the Rift",
     "set": "%SET_003%",
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_MYTHIC%",
@@ -3260,7 +3261,10 @@
     "availability": "REWARD",
     "active": true,
     "elite": true,
-    "entourage": "PRIME_271a"
+    "entourage": "PRIME_271a",
+    "artistName": "a-ravlik",
+    "artistUrl": "https://graphicriver.net/user/a-ravlik",
+    "artStatus": "FINAL"
   },
   {
     "id": "PRIME_213",
