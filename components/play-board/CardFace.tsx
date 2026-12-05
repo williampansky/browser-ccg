@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import { gameConfig } from '../../app.config';
 import type { Card } from '../../engine';
 import {
   artBackground,
@@ -23,10 +24,109 @@ import {
   VectorStat,
 } from './vector-frame';
 
+const isCardNameCurved = gameConfig.isCardNameCurved;
+
 // useLayoutEffect warns during server rendering; the fit only matters in the
 // browser.
 const useIsoLayoutEffect =
   typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+
+// The name box is 106 x 14 design units; the font is 10 units at scale 1.
+const NAME_BOX_WIDTH = 106;
+const NAME_BOX_HEIGHT = 14;
+const NAME_FONT_UNITS = 10;
+const NAME_BASELINE = 10.5;
+const NAME_DROP_PER_LETTER = 0.1;
+const NAME_MAX_DROP = 2.5;
+// The flat name's 0.16em outline, in the same units.
+const NAME_STROKE = 0.16 * NAME_FONT_UNITS;
+
+// A letter is about this wide, as a fraction of the font size.
+const NAME_LETTER_WIDTH = 0.5;
+// Past this estimated width a name goes on two lines, as the flat one wraps.
+const NAME_MAX_LINE_WIDTH = 100;
+const NAME_LINE_HEIGHT = 1;
+
+/**
+ * Splits a name onto two lines at the space nearest its middle, when one line
+ * would be too wide for the ribbon.
+ */
+function nameLines(name: string, fontSize: number): string[] {
+  const estimatedWidth = name.length * fontSize * NAME_LETTER_WIDTH;
+  if (estimatedWidth <= NAME_MAX_LINE_WIDTH) return [name];
+  const middle = name.length / 2;
+  const spaces = Array.from(name.matchAll(/ /g), (match) => match.index ?? 0);
+  if (!spaces.length) return [name];
+  const split = spaces.reduce((best, index) => {
+    return Math.abs(index - middle) < Math.abs(best - middle) ? index : best;
+  });
+  return [name.slice(0, split), name.slice(split + 1)];
+}
+
+/** Whether the curved name needs two lines. */
+function isNameWrapped(name: string): boolean {
+  const fontSize = NAME_FONT_UNITS * fontSizeBasedOnCharacterLength(name);
+  return nameLines(name, fontSize).length > 1;
+}
+
+/**
+ * The name as runs of text on shallow arches (ends lower than the middle), so
+ * the font's own spacing is kept. The drop at the ends grows with the number of
+ * letters in the line, up to a cap. A long name wraps onto a second arch.
+ */
+function CurvedName({ name }: { name: string }): JSX.Element {
+  const id = React.useId();
+  const fontSize = NAME_FONT_UNITS * fontSizeBasedOnCharacterLength(name);
+  const lines = nameLines(name, fontSize);
+  const lineGap = fontSize * NAME_LINE_HEIGHT;
+  return (
+    <svg
+      aria-label={name}
+      style={{
+        filter: 'drop-shadow(0 0.05em 0.14em #0005)',
+        overflow: 'visible',
+      }}
+      viewBox={`0 0 ${NAME_BOX_WIDTH} ${NAME_BOX_HEIGHT}`}
+      width="100%"
+      height="100%"
+    >
+      {lines.map((line, index) => {
+        const baseline =
+          NAME_BASELINE + (index - (lines.length - 1) / 2) * lineGap;
+        const drop = Math.min(
+          NAME_MAX_DROP,
+          line.length * NAME_DROP_PER_LETTER,
+        );
+        const endY = baseline + drop;
+        const controlY = baseline - drop;
+        const lineId = `${id}-${index}`;
+        return (
+          <React.Fragment key={lineId}>
+            <path
+              d={`M0,${endY} Q${NAME_BOX_WIDTH / 2},${controlY} ${NAME_BOX_WIDTH},${endY}`}
+              fill="none"
+              id={lineId}
+            />
+            <text
+              fill="currentColor"
+              fontSize={fontSize}
+              paintOrder="stroke"
+              stroke="#000"
+              strokeLinejoin="round"
+              strokeWidth={NAME_STROKE}
+              style={{ WebkitTextStroke: 0 }}
+              textAnchor="middle"
+            >
+              <textPath href={`#${lineId}`} startOffset="50%">
+                {line}
+              </textPath>
+            </text>
+          </React.Fragment>
+        );
+      })}
+    </svg>
+  );
+}
 
 interface CardFaceProps {
   card: Card;
@@ -113,6 +213,7 @@ export const CardFace = ({
   // Shrink the description until it sits inside its box (long text wrapped to
   // five lines and ran over the badges).
   const textRef = useRef<HTMLSpanElement | null>(null);
+  const isNameTwoLines = isCardNameCurved && isNameWrapped(card.name ?? '');
   useIsoLayoutEffect(() => {
     const box = textRef.current;
     const inner = box?.firstElementChild as HTMLElement | null;
@@ -216,14 +317,20 @@ export const CardFace = ({
         )}
       </span>
 
-      <span className={`${styles.name} ${styles.val}`}>
-        <span
-          style={{
-            fontSize: `${fontSizeBasedOnCharacterLength(card.name ?? '')}em`,
-          }}
-        >
-          {card.name}
-        </span>
+      <span
+        className={`${styles.name} ${styles.val} ${isNameTwoLines ? styles.nameTwoLines : ''}`}
+      >
+        {isCardNameCurved ? (
+          <CurvedName name={card.name ?? ''} />
+        ) : (
+          <span
+            style={{
+              fontSize: `${fontSizeBasedOnCharacterLength(card.name ?? '')}em`,
+            }}
+          >
+            {card.name}
+          </span>
+        )}
       </span>
       <span
         ref={textRef}

@@ -8,6 +8,7 @@ export const gameConfig: GameConfig = {
     game: 1,
   },
   endTurnButtonVariant: 'png',
+  isCardNameCurved: true,
   numerics: {
     actionPointsPerTurn: 1,
     actionPointsTotal: 10,

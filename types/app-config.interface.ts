@@ -9,6 +9,9 @@ export interface GameConfig {
 
   /** Default is a standard html/css button */
   endTurnButtonVariant: 'default' | 'png' | string;
+
+  /** Whether card names sit on an arch (CardFace.tsx) instead of a straight line. */
+  isCardNameCurved: boolean;
   
   numerics: {
     actionPointsPerTurn: number;

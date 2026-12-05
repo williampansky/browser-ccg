@@ -136,7 +136,7 @@
 
 .name {
   position: absolute;
-  bottom: u(72);
+  bottom: u(72.5);
   left: u(36);
   width: u(106);
   height: u(14);
@@ -146,6 +146,11 @@
   font-size: u(10);
   text-align: center;
   z-index: 3;
+}
+
+// A curved name on two lines sits a little higher on the ribbon.
+.nameTwoLines {
+  bottom: u(73.5);
 }
 
 // One line of card text (the text between hard breaks): its own block, wrapped evenly so no word is left alone on the last row.
