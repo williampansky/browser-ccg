@@ -72,7 +72,6 @@ describe('SET_PRIME art', () => {
     const have = new Set(files('SET_PRIME'));
 
     const noArtYet: string[] = [
-      'PRIME_105',
       'PRIME_242',
       'PRIME_251',
       'PRIME_251a',
