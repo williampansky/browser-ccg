@@ -416,6 +416,7 @@
   },
   {
     "id": "PRIME_100",
+    "name": "Karkadon, Terror of the Churning Deep",
     "set": "%SET_003%",
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_MYTHIC%",
@@ -423,16 +424,19 @@
     "cost": 6,
     "attack": 9,
     "health": 7,
-    "text": "<strong>%ON_DEATH%:</strong> %SUMMON% a 3/3 %RACE_CREATURE% for your opponent",
+    "text": "<strong>%DOUBLE_ATTACK%</strong><br />\n<strong>%ON_DEATH%:</strong> %SUMMON% a 3/3 %RACE_CREATURE% for your opponent",
     "mechanics": [
+      "%DOUBLE_ATTACK%",
       "%ON_DEATH%",
       "%SUMMON%"
     ],
-    "playContext": "%SUMMON%",
     "availability": "COLLECTIBLE",
     "active": true,
     "elite": true,
-    "entourage": "PRIME_100a"
+    "entourage": "PRIME_100a",
+    "artistName": "a-ravlik",
+    "artistUrl": "https://graphicriver.net/user/a-ravlik",
+    "artStatus": "FINAL"
   },
   {
     "id": "PRIME_072",
