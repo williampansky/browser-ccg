@@ -2252,7 +2252,7 @@
   },
   {
     "id": "PRIME_105",
-    "name": "Nightmare",
+    "name": "Azathor, Arbiter of Flesh",
     "set": "%SET_003%",
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_MYTHIC%",
@@ -2260,7 +2260,7 @@
     "cost": 9,
     "attack": 10,
     "health": 5,
-    "text": "<strong>%ON_PLAY%:</strong> Set both<br>\nheroes' Health to 18",
+    "text": "<strong>%ON_PLAY%:</strong> Set both<br>\nheroes' Health to %NUM1%",
     "mechanics": [
       "%ON_PLAY%",
       "%SET_VALUE%"
@@ -2269,7 +2269,10 @@
     "availability": "COLLECTIBLE",
     "active": true,
     "elite": true,
-    "description": "Players affected by this card may still regain Health greater than the initial 15 value that is set."
+    "artistName": "a-ravlik",
+    "artistUrl": "https://graphicriver.net/user/a-ravlik",
+    "artStatus": "FINAL",
+    "description": "Players affected by this card may still regain Health greater than the initial %NUM1% value that is set."
   },
   {
     "id": "PRIME_278",
