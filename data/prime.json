@@ -1852,7 +1852,7 @@
     "race": "%RACE_ELEMENT%",
     "cost": 8,
     "attack": 3,
-    "health": 6,
+    "health": 8,
     "text": "%BULWARK%, %BUBBLE%, %RUSH%, %DOUBLE_ATTACK%",
     "mechanics": [
       "%BULWARK%",
@@ -1862,7 +1862,10 @@
     ],
     "availability": "REWARD",
     "active": true,
-    "elite": true
+    "elite": true,
+    "artistName": "a-ravlik",
+    "artistUrl": "https://graphicriver.net/user/a-ravlik",
+    "artStatus": "FINAL"
   },
   {
     "id": "PRIME_135",
