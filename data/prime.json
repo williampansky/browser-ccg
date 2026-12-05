@@ -126,6 +126,7 @@
   },
   {
     "id": "PRIME_110",
+    "name": "Nihilor, Ash of Eternity",
     "set": "%SET_003%",
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_MYTHIC%",
@@ -133,10 +134,13 @@
     "cost": 10,
     "attack": 12,
     "health": 12,
-    "text": "<strong>%ON_PLAY%:</strong> Destroy all other minions and discard your hand.",
+    "text": "<strong>%ON_PLAY%:</strong> %DESTROY% all other minions and discard your hand",
     "availability": "COLLECTIBLE",
     "active": true,
-    "elite": true
+    "elite": true,
+    "artistName": "a-ravlik",
+    "artistUrl": "https://graphicriver.net/user/a-ravlik",
+    "artStatus": "FINAL"
   },
   {
     "id": "PRIME_223",
