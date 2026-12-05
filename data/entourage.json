@@ -21,7 +21,7 @@
     "rarity": "%RARITY_COMMON%",
     "cardClass": "0 %CLASS_WARDEN%",
     "cost": 0,
-    "text": "<strong>%SUMMON%</strong> two 2/2 Wheatwood Sentries<br>\nwith %BULWARK%",
+    "text": "<strong>%SUMMON%</strong> two 2/2 Supreme Sentries<br>\nwith %BULWARK%",
     "mechanics": [
       "%SUMMON%"
     ],
@@ -57,12 +57,12 @@
   },
   {
     "id": "PRIME_125c",
-    "name": "Wheatwood Sentry",
+    "name": "Supreme Sentry",
     "set": "%SET_003%",
     "type": "%TYPE_MINION%",
     "rarity": "%RARITY_COMMON%",
     "cardClass": "0 %CLASS_WARDEN%",
-    "race": "%RACE_CREATURE%",
+    "race": "%RACE_SPRITE%",
     "cost": 2,
     "attack": 2,
     "health": 2,
