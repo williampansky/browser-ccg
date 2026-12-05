@@ -135,7 +135,7 @@ describe('PRIME_247 Volcanic Giant (12): 1 less per Armor your hero has lost', (
   });
 });
 
-describe('PRIME_214 (3/6 Guard, Bubble, Rush, Onslaught)', () => {
+describe('PRIME_214 (3/8 Guard, Bubble, Rush, Onslaught)', () => {
   it('has all four keywords on itself and gives no other minion Rush', () => {
     const r = play(
       setup('PRIME_214', { mine: [[1, 1]], theirs: [[1, 1]] }),
@@ -148,7 +148,7 @@ describe('PRIME_214 (3/6 Guard, Bubble, Rush, Onslaught)', () => {
       spirit.keywords.bubble,
       spirit.keywords.rush,
       spirit.keywords.doubleAttack,
-    ]).toEqual([3, 6, true, true, true, true]);
+    ]).toEqual([3, 8, true, true, true, true]);
     expect(
       r.players['0'].board.find((m) => m.cardId !== 'PRIME_214')!.keywords.rush,
     ).toBe(false);
