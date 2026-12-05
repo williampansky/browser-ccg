@@ -42,9 +42,9 @@ const NAME_MAX_DROP = 2.5;
 const NAME_STROKE = 0.16 * NAME_FONT_UNITS;
 
 // A letter is about this wide, as a fraction of the font size.
-const NAME_LETTER_WIDTH = 0.5;
+const NAME_LETTER_WIDTH = 0.8;
 // Past this estimated width a name goes on two lines, as the flat one wraps.
-const NAME_MAX_LINE_WIDTH = 100;
+const NAME_MAX_LINE_WIDTH = 200;
 const NAME_LINE_HEIGHT = 1;
 
 /**
